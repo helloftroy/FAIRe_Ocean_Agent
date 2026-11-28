@@ -39,8 +39,16 @@ if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fi
   exit 3
 fi
 
-echo "=== export-faire ==="
-python -m fair_ocean_agent.cli export-faire --output "${OUT}"
+if [ -n "${MERGE_SHARDS:-}" ]; then
+  # Merge mode (cluster/run_export_sharded.sh): the per-study tables were
+  # exported in parallel shards; join them, then write the two global tables.
+  echo "=== merge ${MERGE_SHARDS} export shards ==="
+  python scripts/merge_export_shards.py "${OUT}_shards" "${MERGE_SHARDS}" "${OUT}"
+  python -m fair_ocean_agent.cli export-faire --output "${OUT}" --table field_reference --table api_paper_corrections
+else
+  echo "=== export-faire ==="
+  python -m fair_ocean_agent.cli export-faire --output "${OUT}"
+fi
 echo "=== strict FAIRe copy ==="
 python scripts/faire_strict/correct_to_faire.py "${OUT}" "${STRICT}"
 if [ -f "${MISSING_PDFS}" ]; then

@@ -557,13 +557,30 @@ def export_faire_command(
         help="Only build and write this table (repeatable): projectMetadata, sampleMetadata, "
         "experimentRunMetadata, field_reference, api_paper_corrections. Default: all.",
     ),
+    shard: str = typer.Option(
+        None,
+        "--shard",
+        help="I/N: export only every N-th study (sorted by study_id) starting at I, for parallel "
+        "jobs; join with scripts/merge_export_shards.py (cluster/run_export_sharded.sh).",
+    ),
 ) -> None:
     """Exports FAIRe StandardizedValues (run `enqueue-mapping-backfill` +
     `worker` first to generate them) as one CSV per FAIRe class, matching
     the FULLtemplate.xlsx sheet layout. See exports/faire.py's docstring
     for which classes have real data vs. header-only placeholders."""
     with session_scope() as session:
-        counts = export_faire(session, output, tables=table or None)
+        study_ids = None
+        if shard:
+            from sqlalchemy import select
+
+            from fair_ocean_agent.database.models import Study
+
+            index, count = (int(x) for x in shard.split("/"))
+            if not 0 <= index < count:
+                raise typer.BadParameter(f"--shard {shard}: need 0 <= I < N")
+            study_ids = list(session.scalars(select(Study.study_id).order_by(Study.study_id)))[index::count]
+            console.print(f"shard {index}/{count}: {len(study_ids):,} studies")
+        counts = export_faire(session, output, study_ids=study_ids, tables=table or None)
     for class_name, count in counts.items():
         console.print(f"Wrote {count} row(s) to {output / (class_name + '.csv')}")
 
