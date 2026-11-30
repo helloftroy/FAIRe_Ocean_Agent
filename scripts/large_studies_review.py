@@ -12,7 +12,10 @@ Per study with >= --min-samples samples and a pending/running MAP_FAIRE task:
 
 Writes OUT_TSV (default data/audits/large_studies_review.tsv).
 
-Usage: python scripts/large_studies_review.py [--min-samples 1000] [--out OUT_TSV]
+With --all: every study that reaches the export (not merged, not flagged
+not_relevant), not only those waiting for MAP_FAIRE.
+
+Usage: python scripts/large_studies_review.py [--min-samples 1000] [--all] [--out OUT_TSV]
 """
 from __future__ import annotations
 
@@ -47,16 +50,22 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-samples", type=int, default=1000)
     ap.add_argument("--out", default="data/audits/large_studies_review.tsv")
+    ap.add_argument("--all", action="store_true", help="every exported study, not only those waiting for MAP_FAIRE")
     a = ap.parse_args()
     conn = sqlite3.connect(f"file:{db_path()}?mode=ro", uri=True)
 
-    waiting = {s for (s,) in conn.execute(
-        "select study_id from tasks where task_type='MAP_FAIRE' and status in ('pending','retry_pending','running')")}
+    if a.all:
+        waiting = {s for (s,) in conn.execute(
+            "select study_id from studies where canonical_status != 'merged' "
+            "and marine_relevance_status != 'not_relevant'")}
+    else:
+        waiting = {s for (s,) in conn.execute(
+            "select study_id from tasks where task_type='MAP_FAIRE' and status in ('pending','retry_pending','running')")}
     counts = conn.execute(
         "select es.study_id, count(*) from entity_studies es join entities e using (entity_id) "
         "where e.entity_level='sample' group by es.study_id").fetchall()
     big = sorted(((n, s) for s, n in counts if s in waiting and n >= a.min_samples), reverse=True)
-    print(f"{len(big)} waiting studies with >= {a.min_samples:,} samples")
+    print(f"{len(big)} studies with >= {a.min_samples:,} samples")
 
     rows = []
     for n, s in big:
