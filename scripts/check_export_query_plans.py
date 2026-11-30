@@ -28,6 +28,8 @@ print("sqlite_stat1 present:", bool(conn.execute(
 QUERIES = {
     "_entity_values": ("select target_field, standardized_value from standardized_values "
                        "where entity_id = ? and target_schema = 'faire'"),
+    "_entity_values (fixed)": ("select target_field, standardized_value from standardized_values "
+                               "where entity_id = ? and target_schema || '' = 'faire'"),
     "_linked_entity": ("select e.entity_id from entities e join entity_relationships r on r.to_entity_id = e.entity_id "
                        "where r.from_entity_id = ? and r.relationship_type = 'same_physical_sample_as'"),
     "_alias_entities": ("select e.entity_id from entities e join entity_relationships r on r.from_entity_id = e.entity_id "

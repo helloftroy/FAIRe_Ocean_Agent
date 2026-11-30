@@ -736,7 +736,12 @@ def _entity_values(session: Session, entity_id: str) -> dict[str, str]:
     rows = session.execute(
         select(StandardizedValue.target_field, StandardizedValue.standardized_value).where(
             StandardizedValue.entity_id == entity_id,
-            StandardizedValue.target_schema == TARGET_SCHEMA,
+            # `+ ""` keeps SQLite off the (target_schema, study_id,
+            # target_field) index, which every row matches on its first
+            # column: found live (2026-11-30), the cluster database chose
+            # it and spent ~21 s per exported sample instead of using the
+            # entity_id index -- weeks for the full export.
+            (StandardizedValue.target_schema + "") == TARGET_SCHEMA,
         )
     ).all()
     return {
