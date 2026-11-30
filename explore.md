@@ -1,0 +1,292 @@
+# Exploring the FAIRe dataset: figure and deep-dive ideas for the paper
+
+Started 2026-11-30. Working notes for the paper. Each idea gives the question,
+the data that answers it, a first result where one was cheap to get, the
+caveats, and the cost.
+
+The paper has two messages:
+1. Papers and repositories often leave out the details needed to repeat a
+   study or reuse its data.
+2. Methods differ between studies and over time, in ways that matter
+   when data are combined.
+
+## The dataset
+
+Final strict-FAIRe copy: `data/snapshots/faire_2026-11-30_strict/`, exported
+2026-11-30 after curation, the BioSample fill, the remap and the host_species
+fix.
+
+| | Count |
+|---|---|
+| Studies | 7,102 |
+| Study × assay rows (projectMetadata) | 7,546. 231 studies have 2–21 assays. |
+| Distinct project accessions (PRJ*/ERP/SRP/DRP) | 3,769 |
+| Samples (sampleMetadata) | 439,045 |
+| Studies with ≥1 sample | 4,883. Median 18 samples; max 20,296; 1,093 studies have 1 sample. |
+| Samples linked to more than one study | 38,435 |
+| Sequencing libraries (experimentRunMetadata) | 386,851, in 3,291 studies |
+| Studies with neither samples nor runs | 2,262 |
+| Paper access (all 10,100 studies) | full text 5,165; paywalled 1,131; no linked paper 3,804 |
+
+**Validation.**
+- Our profiler finds no non-conforming values beyond the three deliberate
+  ones: `checkls_ver 1.0.2`, `lib_layout none` and `µL`.
+- FAIRe-fier spot check (30 random studies, 1,289 samples): see
+  `correct_to_faire.md`, Status 2026-11-30.
+
+**Fill figure.**
+`data/snapshots/faire_strict_work/fill_summary_2026-11-30/fill_ecology.{pdf,svg,png}`.
+
+**Per-study table for everything below.**
+`data/snapshots/faire_strict_work/explore/study_table.csv`, made by
+`scripts/explore/study_table.py`. It has one row per study:
+- sample and run counts;
+- median sampling year;
+- paper access;
+- project-level methods;
+- the most common sample type, kit, pore size and storage;
+- mean lat/lon;
+- two completeness scores: the share of 17 key sample terms and of 15 key
+  method terms that the study reports anywhere.
+
+"Year" below is the **median sampling year** (eventDate). Only 3,326
+studies have one, and publication year is not in the export. Periods after
+2023 are small (142 studies).
+
+---
+
+## A. What is missing (reproducibility and reuse)
+
+### A1. The reproducibility funnel (headline figure)
+
+Of the 1,437 metabarcoding studies with samples, how many report each of 10
+basics needed to repeat the study or reuse its data? The funnel below is
+cumulative: each row counts studies that report that field and every
+field above it.
+
+| + field | Studies | % |
+|---|---|---|
+| latitude/longitude | 1,038 | 72.2 |
+| collection date | 1,026 | 71.4 |
+| target gene | 947 | 65.9 |
+| platform | 945 | 65.8 |
+| forward primer sequence | 299 | 20.8 |
+| reverse primer sequence | 274 | 19.1 |
+| extraction kit | 225 | 15.7 |
+| filter pore size | 118 | 8.2 |
+| volume or mass extracted | 79 | 5.5 |
+| negative controls reported | 39 | **2.7** |
+
+- **The finding:** only 39 of 1,437 (2.7%) report all ten.
+- **Biggest drop:** primer sequences, from 66% to 21%. Many papers name the
+  primer or cite it instead of giving the sequence.
+- **Plot:** a funnel, or a horizontal bar per field showing the cumulative
+  share. Add a second bar per field for its own (non-cumulative) share, so
+  the order chosen does not drive the story.
+- **Caveats:**
+  - Pore size only applies to filtered water, so split water and sediment.
+  - All 1,437 have a full-text paper, because assay_type comes from the
+    paper. A version without that condition needs another way to find
+    metabarcoding studies (target_gene or library strategy).
+- **Cost:** small (minutes). The code is inline in this session; make it
+  `scripts/explore/funnel.py`.
+
+### A2. Where does each detail live: repository, paper, or both?
+
+For each key field, what share of studies has it only in the BioSample or
+ENA record, only in the paper text, or in both? This is the paper's core
+argument: without reading the papers, X% of methods would be lost; without
+the repository, Y% of sample context would be.
+
+- **Data:** the database (`raw_facts.support_type`, plus the source of each
+  standardized value). It is not in the export. This needs a read-only
+  script run on the cluster with the immutable flag.
+- **Plot:** one stacked bar per field: repository only, paper only, both,
+  and neither.
+- **Cost:** medium. One script; the cluster run should be fast.
+
+### A3. Access and completeness
+
+How much does a paywalled paper cost in metadata? Medians from study_table:
+
+| Access | Studies with samples | Sample completeness | Method completeness |
+|---|---|---|---|
+| Full text | 2,364 | 0.47 | 0.40 |
+| Paywalled | 373 | 0.18 | 0.00 |
+| No linked paper | 2,099 | 0.24 | 0.13 |
+
+Method completeness counts studies with any assay row (3,625, 965 and
+2,512). For paywalled studies, nearly all methods are invisible.
+
+- **Plot:** violin or box plots of the two scores by access.
+- **Caveat:** this partly measures our own pipeline, which could not read
+  the paper. That is the point, but say so.
+- **Cost:** small.
+
+### A4. Has reporting improved over time?
+
+Median completeness by sampling period:
+
+| Period | Studies | Sample completeness | Method completeness |
+|---|---|---|---|
+| ≤2010 | 327 | 0.41 | 0.13 |
+| 2011–14 | 727 | 0.41 | 0.27 |
+| 2015–17 | 664 | 0.47 | 0.40 |
+| 2018–20 | 875 | 0.35 | 0.13 |
+| 2021–23 | 591 | 0.35 | 0.13 |
+| 2024+ | 142 | 0.29 | 0.13 |
+
+At first sight, reporting peaked in 2015–17 and then fell. **This is likely
+confounded:**
+- newer data more often has no paper yet (no_publication);
+- the paper corpus may be older.
+
+Re-do it within full-text studies only before believing it. If it holds, it
+is a strong point: the MIxS and MIMARKS standards did not stop the decline.
+
+- **Plot:** a line per score, with a band for the interquartile range.
+- **Cost:** small.
+
+### A5. Same thing, many spellings (the vocabulary problem)
+
+- How many distinct strings name the same extraction kit? For example,
+  "DNeasy PowerSoil Kit (Qiagen, Hilden, Germany)", "DNeasy PowerSoil Kit
+  (Qiagen)", "PowerSoil", and so on.
+- Of the `other:` values left by the strict correction, how many collapse
+  to a controlled term? See `review_other.csv`: 29,185 distinct values in
+  1,095,831 cells.
+- **Plot:** for the 10 most common kits, the number of variant spellings,
+  next to the number of studies.
+- **Cost:** small. Normalise with the regexes used in A7.
+
+### A6. Map of what is known
+
+- **Plot:** a global map of sample locations (mean lat/lon per study, or
+  every sample), coloured by completeness, with a marginal histogram of
+  depth.
+- **What it shows:** coverage gaps (Southern Ocean, the Indian Ocean, the
+  deep sea), and whether well-sampled regions are also well reported.
+- **Cost:** small. Use cartopy, or plain lat/lon with coastlines.
+
+## B. How methods differ (between papers and over time)
+
+### B1. Technology shifts
+
+Share of studies using each technology, by sampling period. Shares are among
+studies reporting the field.
+
+| Share | ≤2010 | 2011–14 | 2015–17 | 2018–20 | 2021–23 |
+|---|---|---|---|---|---|
+| 454 | 36 | 22 | 4 | 1 | 0 |
+| Illumina | 67 | 83 | 97 | 95 | 94 |
+| MiSeq | 24 | 49 | 65 | 38 | 35 |
+| NovaSeq | 8 | 7 | 15 | 51 | 48 |
+| Nanopore | 2 | 3 | 3 | 5 | 4 |
+| PacBio | 7 | 6 | 6 | 5 | 4 |
+
+Base: platform reported in 4,460 studies, instrument in 3,288. These are
+clean, textbook transitions: 454 → Illumina, then MiSeq → NovaSeq.
+
+- **Plot:** stacked area by year.
+- **Caveat:** "Pre-2010 NovaSeq" means old samples sequenced later, so
+  sampling year is not sequencing year. Prefer run or release date from
+  ENA/SRA, which the database has.
+
+### B2. Bioinformatics shifts
+
+| Share | ≤2010 | 2011–14 | 2015–17 | 2018–20 | 2021–23 |
+|---|---|---|---|---|---|
+| ASV/zOTU (vs OTU) | 4 | 6 | 15 | 25 | 35 |
+| SILVA | 40 | 38 | 52 | 61 | 66 |
+| Greengenes | 10 | 19 | 10 | 3 | 3 |
+| PR2 | 4 | 5 | 8 | 8 | 8 |
+
+Base: clustering approach in 2,371 studies, reference database in 2,483.
+This shows the OTU → ASV transition (DADA2 appeared in 2016) and
+Greengenes being abandoned (last update 2013, until Greengenes2 in 2022).
+
+**Point for the paper:** combining studies across this transition mixes
+non-comparable units.
+
+### B3. Marker genes over time
+
+- 16S is steady, at about 75–85% of studies.
+- 18S is about 20–27%.
+- COI rises from 4% to 12% by 2018–20.
+- 12S (fish eDNA) goes from 0% to 8%.
+
+The 2024+ numbers are too few to use. A finer split is worth doing:
+- 16S region (V4 515F/806R vs V3–V4 vs V1–V3), from target_subfragment
+  or the primers;
+- primer-pair diversity: the number of distinct pairs per marker, and how
+  dominant 515F/806R is.
+
+### B4. Does sample type drive processing?
+
+Most common extraction kit by sample type. Study level; the shares are
+within each column (kits named in 771 studies).
+
+| Kit | Water (409) | Sediment (224) | Host/tissue (138) |
+|---|---|---|---|
+| PowerSoil | 18% | **46%** | 22% |
+| PowerWater | **13%** | 1% | 1% |
+| Blood & Tissue | 11% | 2% | 15% |
+| FastDNA | 3% | 11% | 5% |
+| Other / unnamed kits | 37% | 29% | 33% |
+
+As expected, PowerSoil dominates for sediment and PowerWater is used almost
+only for water. But PowerSoil is also the most used kit for water, at 18%.
+
+- **Next:**
+  - do the same at sample level;
+  - add pore size: the median is 0.22 µm everywhere, so show the
+    distribution instead (0.22 / 0.45 / size-fractionated);
+  - look at storage: preservative by sample type and by period;
+  - look at depth.
+- **Plot:** a heatmap of kit × sample type, or a mosaic plot.
+
+### B5. Do platforms (or other methods) change the biology we see? (needs data)
+
+Do platform, primer, kit or pipeline change observed richness or
+composition?
+
+- **Raw reads:** downloading reads and reprocessing is weeks of compute and
+  storage. It is a project of its own.
+- **Cheaper route: MGnify.** MGnify has already run its uniform taxonomy
+  pipeline on many ENA amplicon and metagenome runs. We can fetch
+  per-run taxonomic abundance tables over its API, without raw reads, and
+  join them on run accession. MGnify is already in the repository
+  (seed_discovery). The first step is to count how many of our 386,851
+  runs have an MGnify analysis; that is a short internet job on the
+  cluster.
+- **Confounding is severe.** Richness depends on sequencing depth, marker
+  and region, sample type, and the pipeline. Two designs are honest:
+  - Within-study contrasts: studies that ran the same samples on two
+    platforms or with two primer sets. A2-style queries can find them.
+    These are few but clean.
+  - A mixed model: richness ~ platform + marker + sample type + depth
+    (rarefied) + (1 | study). It controls for study, and uses MGnify
+    output so the pipeline is constant.
+- **Plot:** rarefied richness by platform, within a marker and sample type,
+  with study random effects. A forest plot of the effects.
+- **Cost:** large. Do it last, and only if the MGnify coverage count looks
+  good.
+
+### B6. Short ideas, not yet checked
+
+- How often negative and positive controls are reported, by period and by
+  journal or field.
+- Replication: biological and PCR replicates by period.
+- Data deposition: lag between sampling and release (needs ENA dates).
+- Studies that reuse other studies' samples: the 38,435 shared samples.
+  Which datasets are reused most, and do the reusing studies restate the
+  original metadata?
+
+## Suggested order
+
+1. A1 (funnel), A3 (access), B1 and B2 (technology shifts). Cheap, clear,
+   publishable.
+2. A2 (where details live). The core argument; one cluster script.
+3. A5 and B4. Small polish on top of the study table.
+4. A4, after the confounding check.
+5. B5: count MGnify coverage, then decide.

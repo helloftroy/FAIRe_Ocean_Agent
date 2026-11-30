@@ -1,6 +1,6 @@
 # Correcting the FAIRe export to strict FAIRe (NOAA fill-in)
 
-Status: **in progress. Sessions 1-2 (2026-11-10) done; new export 2026-11-28, host_species re-export pending (see Status 2026-11-30).**
+Status: **done for the NOAA copy (2026-11-30). Final export: `data/snapshots/faire_2026-11-30_strict/`. See Status 2026-11-30 and explore.md.**
 
 Please check this document before the original CSVs are deleted. Each rule has an
 id (R01, R02, …), which also appears in the `rule` column of the change logs, so
@@ -835,8 +835,12 @@ platform 64.9, instrument 49.0). The biggest losses are small: biological_rep
   when there is no host attribute.
 - Fixed in the export (7163cec): any host_species item equal to the sample's
   own organism is dropped, and the test proves it.
-- **Needs a re-export.** The host_species bar in the Nov 28 figure is wrong
-  until then.
+- **Re-exported as `faire_2026-11-30`**, which is the final copy, at
+  `data/snapshots/faire_2026-11-30_strict/`. host_species went from 85.33%
+  to 22.61% (99,256 samples). The top values are now real hosts: Scomber
+  japonicus 1,426, Zostera marina 912, Acropora tenuis 911, and so on. A few
+  submitter errors remain ("lake", "Lagoon_Water", "marine sediment"). No
+  other term changed. Row counts are identical to Nov 28.
 
 **Validation.** `profile_export.py` was run on the new strict copy; output is
 in `faire_strict_work/profile_strict_2026-11-28/`. The only non-conforming
@@ -851,8 +855,66 @@ values are still the deliberate ones:
 1,131; no_publication 3,804. In the export, sample rows break down as 17,828
 in paywalled studies and 84,931 with no linked paper.
 
-**Fill figure.** `faire_strict_work/fill_summary_2026-11-28/fill_ecology.{pdf,svg,png}`,
-regenerated after the re-export.
+**Final counts** (2026-11-30 export):
+- 7,102 studies, in 7,546 projectMetadata rows: one per study × assay; 231
+  studies have 2–21 assays.
+- 3,769 distinct project accessions.
+- 439,045 samples, in 4,883 studies; 38,435 samples are linked to more than
+  one study.
+- 386,851 libraries, in 3,291 studies.
+- 2,262 studies have neither samples nor runs.
+
+**Validation of the final copy.**
+- `profile_strict_2026-11-30/` gives exactly the same three deliberate
+  exceptions and counts as on Nov 28.
+
+**Fill figure.**
+- At `faire_strict_work/fill_summary_2026-11-30/fill_ecology.{pdf,svg,png}`.
+- Panel b's axis now reads "% of study × assay records (n = 7,546)". It
+  used to say "% of studies", but projectMetadata has one row per study and
+  assay.
+
+**FAIRe-fier spot check (2026-11-30).**
+- **Tool:** the official validator, CSIRO FAIRe-fier,
+  https://github.com/csiro/FAIRe-fier, commit 15a24a9. It is cloned to
+  `~/tools/FAIRe-fier`, with its own Python 3.10 venv (requirements plus
+  jinja2).
+- **Run:** `scripts/faire_strict/fairefier_spotcheck.py`, against our pinned
+  checklist v1.0.2, on 30 random studies (seed 20261130) with 1,289 samples.
+  Output: `faire_strict_work/fairefier_2026-11-30/`, holding summary.csv,
+  issues_by_term.csv and the per-study workbooks and outputs.
+- **Scope:** FAIRe-fier checks only projectMetadata and sampleMetadata.
+- **Numbers must be numbers.** The script writes numeric cells as Excel
+  numbers. FAIRe-fier's text parser rejects any number stored as text with
+  a "." or "-" ("37.520000", "-2"); the first run's lat/lon and elev
+  "errors" were this artefact.
+
+Results:
+- sampleMetadata: 11 of 30 studies pass with no errors.
+- projectMetadata: 0 of 30 pass, but only because of the deliberate
+  decisions below.
+
+Every error traced to a known decision or a validator limitation:
+- `checkls_ver` "1.0.2": rejected in 30/30 studies. The v1.0.2 checklist
+  itself types checkls_ver as *numeric*, so "1.0.2" can never pass. This is
+  a FAIRe inconsistency (D1).
+- `lib_layout none`: 5 studies (D2).
+- `other: ...` in ontology, numeric and duration fields (D0):
+  - env_medium, 175 cells in 12 studies;
+  - env_local_scale, 117 cells in 6;
+  - env_broad_scale, 140 cells in 4;
+  - samp_store_dur, samp_vol_we_dna_ext, concentration and pool_dna_num,
+    in 2–4 studies.
+
+  FAIRe-fier accepts `other:` only for controlled-vocabulary terms.
+- `samp_store_temp` lists ("-80 | 4", "-20 | other: flash frozen ..."): 2
+  studies. These are a real but minor non-conformance: the term holds a
+  single value, and these samples report several temperatures.
+- `samp_store_dur` "PT48H": 1 study. This is a **FAIRe-fier bug**: its regex
+  needs a digit right after "P", but PT48H is valid ISO 8601.
+
+Warnings: lat/lon with fewer than 5 decimals, in 16 studies. That is the
+precision the submitters gave; nothing to fix.
 
 ## Work remaining (next sessions)
 
@@ -882,8 +944,7 @@ yet checked).
    review in `review_other.csv`.
 
    Still to do:
-   - Optionally run FAIRe-fier (the official validator) on a sample of
-     studies.
+   - ~~Optionally run FAIRe-fier~~: done 2026-11-30 (see Status 2026-11-30).
 
 ## Coverage gaps found 2026-11-10 (not fixed yet; need the user's go-ahead)
 

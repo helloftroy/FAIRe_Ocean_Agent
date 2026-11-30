@@ -4,7 +4,8 @@ are filled in the strict-FAIRe copy.
 
 Reads fill_summary.csv (scripts/faire_strict/fill_summary.py) and writes
 fill_ecology.{pdf,svg,png} next to it. Two panels: sample-level terms
-(% of samples) and study / library-level terms (% of studies or libraries).
+(% of samples) and study / library-level terms (% of study x assay records
+-- projectMetadata has one row per study and assay -- or of libraries).
 Each bar: FAIRe-conforming value | present but non-standard ("other:") |
 not reported, paper paywalled (study's article full text never retrieved;
 needs the ACCESS_CSV columns of fill_summary.py) | not reported. No title
@@ -182,7 +183,7 @@ def main() -> None:
     right = fig.add_axes([0.695, 0.115, 0.25, 0.77])
     draw_panel(left, SAMPLE_GROUPS, data, f"% of samples (n = {n_samples:,})")
     draw_panel(right, STUDY_GROUPS, data,
-               f"% of studies (n = {n_studies:,})\nraw data: % of libraries (n = {n_libs:,})")
+               f"% of study × assay records (n = {n_studies:,})\nraw data: % of libraries (n = {n_libs:,})")
     for ax, letter in ((left, "a"), (right, "b")):
         ax.text(-0.80, 1.035, letter, transform=ax.transAxes, fontsize=9, fontweight="bold",
                 color=INK, va="bottom")
