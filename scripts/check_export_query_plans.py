@@ -46,3 +46,14 @@ for name, sql in QUERIES.items():
         conn.execute(sql, (e,)).fetchall()
     per = (time.time() - t0) / max(len(samples), 1)
     print(f"\n{name}: {per:.3f} s per sample\n  plan: {plan}")
+
+# Once per study (2026-11-30, host_species fix): sample organisms.
+sql = ("select entity_id, raw_value from raw_facts where study_id = ? "
+       "and fact_type_candidate = 'organism' and entity_level = 'sample'")
+studies = [s for (s,) in conn.execute("select study_id from entities where entity_id in (%s)"
+                                      % ",".join("?" * len(samples)), samples)]
+plan = " | ".join(r[-1] for r in conn.execute("explain query plan " + sql, ("x",)))
+t0 = time.time()
+for s in studies:
+    conn.execute(sql, (s,)).fetchall()
+print(f"\n_sample_organisms: {(time.time() - t0) / max(len(studies), 1):.3f} s per study\n  plan: {plan}")

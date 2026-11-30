@@ -754,6 +754,34 @@ def _entity_values(session: Session, entity_id: str) -> dict[str, str]:
     }
 
 
+def _sample_organisms(session: Session, study_id: str) -> dict[str, str]:
+    """{sample entity_id: its BioSample organism, lowercased}. sources/
+    ncbi.py copies the organism into host_species when the BioSample has
+    no host attribute, so ~85% of samples exported "marine metagenome",
+    "seawater metagenome", ... as their host (found 2026-11-30). FAIRe's
+    host_species is the host organism, so the export drops any
+    host_species item equal to the sample's own organism."""
+    rows = session.execute(
+        select(RawFact.entity_id, RawFact.raw_value).where(
+            RawFact.study_id == study_id,
+            RawFact.fact_type_candidate == "organism",
+            RawFact.entity_level == EntityLevel.SAMPLE.value,
+        )
+    ).all()
+    return {entity_id: value.strip().lower() for entity_id, value in rows if entity_id and value}
+
+
+def _drop_organism_host(row: dict[str, str], organism: str | None) -> None:
+    value = row.get("host_species")
+    if not value or not organism:
+        return
+    kept = [item for item in value.split("|") if item.strip().lower() != organism]
+    if kept:
+        row["host_species"] = "|".join(kept)
+    else:
+        row.pop("host_species")
+
+
 def _linked_entity(
     session: Session,
     from_entity_id: str,
@@ -1116,6 +1144,7 @@ def _export_faire(
         sample_entities = session.scalars(
             select(Entity).where(Entity.study_id == study.study_id, Entity.entity_level == EntityLevel.SAMPLE.value)
         )
+        organisms = _sample_organisms(session, study.study_id)
         for entity in sample_entities:
             # A supplement-derived alias entity (identity/
             # sample_alias_reconciliation.py) never emits its own row --
@@ -1155,6 +1184,7 @@ def _export_faire(
                 linked_study_ids.update(_linked_study_ids(session, alias.entity_id))
             if alias_sample_ids:
                 row[INTERNAL_ALIAS_SAMPLE_IDS_FIELD] = "|".join(alias_sample_ids)
+            _drop_organism_host(row, organisms.get(entity.entity_id))
 
             row[INTERNAL_STUDY_ID_FIELD] = "|".join(sorted(linked_study_ids))
             sample_rows.append(row)
