@@ -1,6 +1,6 @@
 # Correcting the FAIRe export to strict FAIRe (NOAA fill-in)
 
-Status: **in progress. Session 1 and session 2 (2026-11-10) done.**
+Status: **in progress. Sessions 1-2 (2026-11-10) done; new export 2026-11-28, host_species re-export pending (see Status 2026-11-30).**
 
 Please check this document before the original CSVs are deleted. Each rule has an
 id (R01, R02, …), which also appears in the `rule` column of the change logs, so
@@ -785,6 +785,74 @@ where they are 63% and 47% filled.
     by `scripts/faire_strict/fill_summary.py`;
   - manuscript figure: `fill_ecology.pdf/.svg/.png` in the same folder,
     made by `scripts/faire_strict/plot_fill.py`.
+
+## Status (2026-11-30): new export after curation, BioSample fill and remap
+
+The coverage gaps below were fixed through these steps:
+- curation: non-marine samples removed, studies flagged not_relevant;
+- the capped BioSamples fetched;
+- the gap-2 mapping rules;
+- a full MAP_FAIRE remap.
+
+The bovine-milk study `STUDY-24f090471a33` was flagged not_relevant.
+`large_studies_review.py --all` was reviewed by the user on 2026-11-30, and
+no further studies were dropped. Decision: aquatic non-marine studies stay,
+for example glacier-stream sediment in Switzerland.
+
+**Export.** `faire_2026-11-28`, a sharded export with 24 shards. It took
+about 20 minutes after the `_entity_values` index fix (029003d). The strict
+copy is local at `data/snapshots/faire_2026-11-28_strict/`.
+
+| Table | Rows (2026-11-10) | Rows (2026-11-28) |
+|---|---|---|
+| projectMetadata | 9,503 | 7,546 |
+| sampleMetadata | 1,009,389 | 439,045 |
+| experimentRunMetadata | 896,819 | 386,851 |
+
+**Fill (% of sample rows present, Nov 10 → Nov 28)**:
+
+| Term | Nov 10 | Nov 28 |
+|---|---|---|
+| decimalLatitude/Longitude | 25.5 | 68.8 |
+| geo_loc_name | 40.1 | 78.3 |
+| eventDate | 30.8 | 83.8 |
+| minimumDepthInMeters | 20.5 | 49.7 |
+| env_broad_scale | 15.4 | 49.1 |
+| env_local_scale | 14.1 | 45.7 |
+| env_medium | 28.3 | 75.7 |
+| samp_vol_we_dna_ext | 20.2 | 32.8 |
+| assay_name (sample) | 34.3 | 49.2 |
+
+Project-level terms changed by +0.3 to +2.3 points (target_gene 41.4,
+platform 64.9, instrument 49.0). The biggest losses are small: biological_rep
+−2.4, assay_name (run) −2.1, lib_id −1.3.
+
+**host_species bug (found 2026-11-30).**
+- The export showed host_species 85% filled (+50.6). The top values were
+  "marine metagenome" (54,790), "seawater metagenome" (22,312), "marine
+  sediment metagenome" (17,651), and so on.
+- Cause: `sources/ncbi.py` copies the BioSample organism into host_species
+  when there is no host attribute.
+- Fixed in the export (7163cec): any host_species item equal to the sample's
+  own organism is dropped, and the test proves it.
+- **Needs a re-export.** The host_species bar in the Nov 28 figure is wrong
+  until then.
+
+**Validation.** `profile_export.py` was run on the new strict copy; output is
+in `faire_strict_work/profile_strict_2026-11-28/`. The only non-conforming
+values are still the deliberate ones:
+- `checkls_ver 1.0.2`: 7,419 studies;
+- `lib_layout none`: 3,939;
+- `µL` units: 14,934 cells.
+
+`other:` totals 1,095,831 cells, 29,185 distinct values in `review_other.csv`.
+
+**Paper access** (10,100 studies): fulltext 5,165; no_fulltext (paywalled)
+1,131; no_publication 3,804. In the export, sample rows break down as 17,828
+in paywalled studies and 84,931 with no linked paper.
+
+**Fill figure.** `faire_strict_work/fill_summary_2026-11-28/fill_ecology.{pdf,svg,png}`,
+regenerated after the re-export.
 
 ## Work remaining (next sessions)
 
