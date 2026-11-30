@@ -63,6 +63,7 @@ from fair_ocean_agent.mapping.primer_library import (
     study_primer_name,
 )
 from fair_ocean_agent.standards.faire_registry import build_faire_registry
+from fair_ocean_agent.logging_setup import get_logger
 
 FAIRE_SCHEMA_DIR = REPO_ROOT / "schemas" / "faire"
 
@@ -671,6 +672,9 @@ def _exportable_experiment_columns() -> list[str]:
 # and per run, and for a study with many entities the lookup is slow
 # (found live: ~165ms, so days for 900k runs). Only set while an export
 # runs, so nothing else ever reads a stale cached value.
+logger = get_logger(__name__)
+_PROGRESS_EVERY = 250
+
 _STUDY_WIDE_CACHE_KEY = "faire_export_study_wide_cache"
 
 
@@ -989,7 +993,9 @@ def _export_faire(
 
     project_columns = _exportable_project_columns()
     project_rows = []
-    for study in studies if "projectMetadata" in tables else []:
+    for n_done, study in enumerate(studies if "projectMetadata" in tables else []):
+        if n_done % _PROGRESS_EVERY == 0:
+            logger.info("projectMetadata: %d/%d studies", n_done, len(studies))
         # Analysis-only paper: links to shared samples/runs (EntityStudy)
         # but is home to none of them -- did no original data collection of
         # its own, just reanalysis. Still exists in the network (Study row,
@@ -1095,7 +1101,9 @@ def _export_faire(
 
     sample_columns = _exportable_sample_columns()
     sample_rows = []
-    for study in studies if "sampleMetadata" in tables else []:
+    for n_done, study in enumerate(studies if "sampleMetadata" in tables else []):
+        if n_done % _PROGRESS_EVERY == 0:
+            logger.info("sampleMetadata: %d/%d studies, %d rows", n_done, len(studies), len(sample_rows))
         # entities are keyed by home study_id (Entity.study_id, unchanged),
         # so a shared entity is still visited exactly once here, under its
         # home study -- no double-counting despite an entity now possibly
@@ -1161,7 +1169,9 @@ def _export_faire(
 
     experiment_columns = _exportable_experiment_columns()
     experiment_rows = []
-    for study in studies if "experimentRunMetadata" in tables else []:
+    for n_done, study in enumerate(studies if "experimentRunMetadata" in tables else []):
+        if n_done % _PROGRESS_EVERY == 0:
+            logger.info("experimentRunMetadata: %d/%d studies, %d rows", n_done, len(studies), len(experiment_rows))
         experiment_entities = session.scalars(
             select(Entity).where(
                 Entity.study_id == study.study_id,

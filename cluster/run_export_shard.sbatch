@@ -9,7 +9,7 @@
 # Partition: morrill (CPU, no internet).
 #SBATCH --partition=morrill
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=24G
+#SBATCH --mem=32G
 #SBATCH --time=48:00:00
 #SBATCH --output=logs/export_shard_%A_%a.out
 #SBATCH --error=logs/export_shard_%A_%a.err
@@ -26,6 +26,15 @@ export FAIR_OCEAN_SKIP_SQLITE_WAL=1
 source cluster/env_activate.sh
 DB_FILE="${DB_FILE:-$(pwd)/data/fair_ocean.db}"
 export FAIR_OCEAN_DATABASE_URL="sqlite:///${DB_FILE}"
+# Read-only, no SQLite locking (2026-11-30: with locking, parallel shards on
+# Lustre failed with "locking protocol" or ran past 48 h). Safe only while
+# nothing writes the database, so refuse to start if a writer job runs.
+export FAIR_OCEAN_SQLITE_IMMUTABLE=1
+export FAIR_OCEAN_SQLITE_CACHE_MB="${FAIR_OCEAN_SQLITE_CACHE_MB:-8192}"
+if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|discovery|discovery_parallel)$"; then
+  echo "A job that writes the database is running: export after it finishes." >&2
+  exit 3
+fi
 I="${SLURM_ARRAY_TASK_ID:?submit as an array job}"
 ROOT="data/exports/${EXPORT_NAME}_shards"
 DONE="${ROOT}/shard_${I}"

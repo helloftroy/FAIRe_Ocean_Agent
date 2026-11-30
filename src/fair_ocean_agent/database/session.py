@@ -53,6 +53,9 @@ _SQLITE_BUSY_TIMEOUT_MS = 30_000
 # already known not to support it, so this lets it be skipped outright
 # instead of tried-then-caught -- set on clusters where WAL is known broken.
 _SKIP_WAL_ENV_VAR = "FAIR_OCEAN_SKIP_SQLITE_WAL"
+# Set to open the SQLite database read-only and immutable (no locking):
+# only for read-only jobs while no other process writes the database.
+_IMMUTABLE_ENV_VAR = "FAIR_OCEAN_SQLITE_IMMUTABLE"
 
 
 def get_engine() -> Engine:
@@ -61,10 +64,21 @@ def get_engine() -> Engine:
         url = load_config().database.url
         connect_args = {}
         is_sqlite = url.startswith("sqlite")
+        engine_kwargs = {}
         if is_sqlite:
             connect_args["check_same_thread"] = False
             url = _resolve_sqlite_url(url)
-        _engine = create_engine(url, connect_args=connect_args, future=True)
+            if os.environ.get(_IMMUTABLE_ENV_VAR):
+                # Read-only jobs (the sharded export) while nothing writes:
+                # immutable=1 skips SQLite's file locking entirely. Found
+                # live (2026-11-30): 24 parallel export shards on Lustre
+                # failed with "locking protocol" or crawled past 48 h,
+                # taking and dropping a lock on every read.
+                db_file = url.split("sqlite:///", 1)[-1]
+                engine_kwargs["creator"] = lambda: sqlite3.connect(
+                    f"file:{db_file}?mode=ro&immutable=1", uri=True, check_same_thread=False
+                )
+        _engine = create_engine(url, connect_args=connect_args, future=True, **engine_kwargs)
         if is_sqlite:
             _register_sqlite_pragmas(_engine)
     return _engine
