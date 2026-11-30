@@ -34,8 +34,26 @@ fix.
 - FAIRe-fier spot check (30 random studies, 1,289 samples): see
   `correct_to_faire.md`, Status 2026-11-30.
 
-**Fill figure.**
-`data/snapshots/faire_strict_work/fill_summary_2026-11-30/fill_ecology.{pdf,svg,png}`.
+**Fill figure (final).**
+`data/snapshots/faire_strict_work/fill_summary_2026-11-30/with_data/fill_ecology.{pdf,svg,png}`.
+
+Panel b counts only studies linked to deposited samples or libraries:
+5,379 study × assay rows from 4,883 studies. This is the same population
+as panel a. It was made with `fill_summary.py --with-data-only`, decided
+2026-11-30.
+
+The 2,262 studies left out are papers with no linked data:
+- 1,259 have full text;
+- 592 are paywalled;
+- 411 have no paper either.
+
+With the new denominator, most method terms barely move (primers 11.7 /
+13.1%, negative controls 24.8%). Platform rises from 64.9 to 76.0% and
+instrument from 49.0 to 68.7%, because these come from run records, which
+the no-data papers lack.
+
+That 1,259 full-text papers have no deposited data we could link is a
+finding in its own right (see A1).
 
 **Per-study table for everything below.**
 `data/snapshots/faire_strict_work/explore/study_table.csv`, made by
@@ -54,6 +72,78 @@ studies have one, and publication year is not in the export. Periods after
 2023 are small (142 studies).
 
 ---
+
+## User feedback (2026-11-30)
+
+- **Keep:** the funnel (A1).
+- **Not interesting:** the paywall comparison (A3) and the method shifts
+  (B1–B3). Keep them only as supporting numbers.
+- **Wanted:** a breakdown of what kinds of samples the dataset holds
+  (location, year, marker, sample type). This is figure O1 below.
+
+## O1. Dataset overview: what kinds of samples (done)
+
+`data/snapshots/faire_strict_work/explore/dataset_overview.{pdf,svg,png}`
+(counts in `dataset_overview_counts.csv`), made by
+`scripts/explore/plot_dataset_overview.py`. All four panels count samples
+(439,045). A shared sample counts once, under its home study.
+
+- **a. Map.** 15,735 distinct locations at 0.1°, covering 301,362 samples.
+  137,683 samples (31%) have no coordinates. Cruise tracks are visible:
+  Tara, Malaspina, and the GO-SHIP / Bio-GO-SHIP lines. There are dense
+  clusters in North America, Europe and China, and many inland points
+  (lakes, rivers, aquifers).
+- **b. Collection year (eventDate).** Most samples are from 2010–2022, with
+  a peak in 2017 (about 42,600).
+  - 7,537 are from before 1990. The genuine ones run back to the 1820s, with
+    a cluster in the 1950s–60s, probably museum, herbarium or core material.
+  - 7 have impossible future dates: 2027 (1) and 2059 (6).
+  - 71,017 (16%) have no date.
+- **c. Sample type.** Classes come from env_medium, then env_local_scale and
+  env_broad_scale, then host_species, using keyword rules in the script.
+
+  | Sample type | Samples | % |
+  |---|---|---|
+  | Seawater | 126,584 | 29 |
+  | Estuarine & brackish water | 9,108 | 2 |
+  | Freshwater | 27,102 | 6 |
+  | Water, habitat not stated | 13,259 | 3 |
+  | Marine sediment | 31,302 | 7 |
+  | Estuarine & freshwater sediment | 17,695 | 4 |
+  | Sediment, habitat not stated | 7,006 | 2 |
+  | Host-associated | 65,842 | 15 |
+  | Vents, seeps & subsurface | 17,507 | 4 |
+  | Soil, biofilm & other | 36,059 | 8 |
+  | Controls | 3,036 | 1 |
+  | Not reported | 84,545 | 19 |
+
+  "Soil, biofilm & other" also holds junk values ("other: 2225",
+  "other: K:DNA_bank", "environmental system"), so it means "other or
+  unclear".
+- **d. Marker gene.** This is the study's target_gene(s), applied to each of
+  its samples.
+
+  | Marker | Samples | % |
+  |---|---|---|
+  | 16S rRNA | 105,835 | 24 |
+  | 18S rRNA | 10,864 | 2 |
+  | ITS | 6,073 | 1 |
+  | COI | 1,885 | <1 |
+  | 12S rRNA | 922 | <1 |
+  | 23S / 28S rRNA | 695 | <1 |
+  | Other marker | 4,751 | 1 |
+  | Several markers | 78,893 | 18 |
+  | Metagenome (no marker) | 56,351 | 13 |
+  | Not reported | 172,776 | 39 |
+
+  "Not reported" is large because target_gene is a paper-level term: no
+  paper, or a paywalled one, means no marker.
+
+Possible follow-ups:
+- A per-sample marker using sample-level assay_name, which is 49% filled.
+- Sample type × marker and sample type × year as small multiples.
+- Studies, not samples, as the unit, as a second version: a few giant
+  studies dominate the sample counts.
 
 ## A. What is missing (reproducibility and reuse)
 
@@ -282,11 +372,12 @@ composition?
   Which datasets are reused most, and do the reusing studies restate the
   original metadata?
 
-## Suggested order
+## Suggested order (revised 2026-11-30, after user feedback)
 
-1. A1 (funnel), A3 (access), B1 and B2 (technology shifts). Cheap, clear,
-   publishable.
+1. O1 (done) and A1 (funnel): turn A1 into a script and a figure.
 2. A2 (where details live). The core argument; one cluster script.
-3. A5 and B4. Small polish on top of the study table.
-4. A4, after the confounding check.
+3. B4 (sample type → processing), building on O1's sample-type classes.
+4. A5 and A6.
 5. B5: count MGnify coverage, then decide.
+
+A3 and B1–B3 stay as supporting numbers only.

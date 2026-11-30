@@ -15,7 +15,13 @@ no_fulltext > no_publication), and missing cells are split by it:
 missing_no_fulltext / missing_no_publication, plus rows_no_fulltext /
 rows_no_publication.
 
-Usage: python scripts/faire_strict/fill_summary.py STRICT_DIR OUT_CSV [ACCESS_CSV]
+With --with-data-only (2026-11-30): projectMetadata counts only the rows
+of studies linked to at least one sample or library, so the study-level
+denominator is the same population as the sample-level one. Leaves out
+papers with no deposited data linked (2,262 of 7,102 studies in the
+2026-11-30 export).
+
+Usage: python scripts/faire_strict/fill_summary.py [--with-data-only] STRICT_DIR OUT_CSV [ACCESS_CSV]
 """
 from __future__ import annotations
 
@@ -65,9 +71,23 @@ def row_access(access: dict[str, str], study_ids: str) -> str:
     return min(kinds, key=_ACCESS_RANK.__getitem__) if kinds else "no_publication"
 
 
+def studies_with_data(src: Path) -> set[str]:
+    """Every study id linked to a sample or library row (home or shared)."""
+    found: set[str] = set()
+    for table in ("sampleMetadata", "experimentRunMetadata"):
+        with (src / f"{table}.csv").open(newline="") as handle:
+            reader = csv.reader(handle)
+            sid = next(reader).index("internal_study_id")
+            for row in reader:
+                found.update(s.strip() for s in row[sid].split("|") if s.strip())
+    return found
+
+
 def main() -> None:
-    src, out = Path(sys.argv[1]), Path(sys.argv[2])
-    access = load_access(Path(sys.argv[3])) if len(sys.argv) > 3 else None
+    args = [a for a in sys.argv[1:] if a != "--with-data-only"]
+    src, out = Path(args[0]), Path(args[1])
+    access = load_access(Path(args[2])) if len(args) > 2 else None
+    keep = studies_with_data(src) if "--with-data-only" in sys.argv else None
     terms = load_checklist()
     rows = []
     for table in TABLES:
@@ -79,6 +99,8 @@ def main() -> None:
             by_access = collections.Counter()
             sid = header.index("internal_study_id")
             for row in reader:
+                if keep is not None and table == "projectMetadata" and row[sid] not in keep:
+                    continue
                 n += 1
                 acc = row_access(access, row[sid]) if access is not None else "fulltext"
                 by_access[acc] += 1

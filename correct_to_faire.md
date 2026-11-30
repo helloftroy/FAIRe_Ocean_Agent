@@ -869,7 +869,10 @@ in paywalled studies and 84,931 with no linked paper.
   exceptions and counts as on Nov 28.
 
 **Fill figure.**
-- At `faire_strict_work/fill_summary_2026-11-30/fill_ecology.{pdf,svg,png}`.
+- Final version: `faire_strict_work/fill_summary_2026-11-30/with_data/fill_ecology.{pdf,svg,png}`.
+- Panel b now covers only studies with deposited samples or libraries:
+  5,379 rows from 4,883 studies (`fill_summary.py --with-data-only`). The
+  all-studies version is in the parent folder.
 - Panel b's axis now reads "% of study × assay records (n = 7,546)". It
   used to say "% of studies", but projectMetadata has one row per study and
   assay.
