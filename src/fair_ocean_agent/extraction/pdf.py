@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
+from fair_ocean_agent.extraction.primer_text import normalize_primer_glyphs
 from fair_ocean_agent.extraction.sections import (
     MIN_FRAGMENT_CHARS,
     RELEVANT_SECTION_TITLE_PATTERNS,
@@ -238,7 +239,9 @@ def _text_quality_score(text: str) -> float:
 
 
 def _normalize_unicode(text: str) -> str:
-    return unicodedata.normalize("NFKC", text.translate(_LIGATURES))
+    # normalize_primer_glyphs: "5 0-ACGT...-30" / "5 /H11032-" font damage
+    # back to 5'-...-3' (extraction/primer_text.py, 2026-11-30).
+    return normalize_primer_glyphs(unicodedata.normalize("NFKC", text.translate(_LIGATURES)))
 
 
 def _repeated_page_furniture(raw_pages: list[str]) -> set[str]:

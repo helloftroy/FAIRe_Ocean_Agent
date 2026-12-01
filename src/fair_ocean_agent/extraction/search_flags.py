@@ -13,6 +13,7 @@ from typing import Iterable
 
 from fair_ocean_agent.config import MIN_LLM_MAX_OUTPUT_TOKENS
 from fair_ocean_agent.database.enums import EntityLevel, SupportType
+from fair_ocean_agent.extraction.primer_text import normalize_primer_glyphs
 from fair_ocean_agent.llm.base import LLMBackend, LLMBackendError
 from fair_ocean_agent.sources.base import RawFactCandidate
 
@@ -2179,6 +2180,108 @@ _PRIMER_TABLE_FLAT_ROW_RE = re.compile(
 )
 
 
+# --- 2026-11-30 hand check of 20 papers (explore.md A2b) -------------------
+# Primer names joined by "and" were never paired (the pair regexes above
+# only accept "/" or "-"): "515F (Parada) and 806R (Apprill) primers",
+# "the universal primers 341F and 806R", "primers 341F (5'-...-3') and
+# 805R (...)", "23F and 958R primers", "primers: Euk1391f: (...) and
+# EukBr". Direction comes from the name's own F/R ending, never from word
+# order. A primer-like token ends in F/R (any case), optionally followed by
+# a short upper-case variant suffix (515F-Y, 806RB), and must contain a
+# digit or two capitals (_looks_like_primer_name), so English words such
+# as "archaeal" (from "bacterial/archaeal forward primer 515f") are never
+# taken as names.
+_PRIMER_TOKEN = r"[A-Za-z0-9][A-Za-z0-9_.\-]{0,28}?[FfRr](?:-?[A-Z]{1,2})?"
+_PRIMER_PAREN = r"(?:\s*:?\s*\([^()]{0,90}\))?"
+_PRIMER_AND_PAIR_RES = (
+    re.compile(
+        rf"\bprimers?(?:\s+(?:pairs?|sets?))?\s*:?\s+(?:[A-Za-z][A-Za-z-]*\s+){{0,3}}?"
+        rf"(?P<first>{_PRIMER_TOKEN}){_PRIMER_PAREN}\s*(?:,|/|and|&)\s*(?P<second>{_PRIMER_TOKEN})\b"
+    ),
+    re.compile(
+        rf"\b(?P<first>{_PRIMER_TOKEN}){_PRIMER_PAREN}\s*(?:/|and|&)\s*"
+        rf"(?P<second>{_PRIMER_TOKEN}){_PRIMER_PAREN}\s+primers?\b"
+    ),
+)
+# "518F forward primer", "three 926R reverse primers", "forward primer
+# 515f and reverse primer 806r": the direction word itself names the
+# direction, wherever it sits in the sentence (the forward/reverse window
+# split cut "926R" off from its own "reverse primers").
+_PRIMER_NAME_DIRECTION_WORD_RES = (
+    re.compile(rf"\b(?P<name>{_PRIMER_TOKEN})\s+(?P<direction>forward|reverse)\s+primers?\b", re.IGNORECASE),
+    re.compile(rf"\b(?P<direction>forward|reverse)\s+primers?\s*:?\s+(?P<name>{_PRIMER_TOKEN})\b", re.IGNORECASE),
+)
+# "27F (5'-AGAG...-3')", "Euk1391f: (5'-GTAC...-3')": a sequence printed
+# right after a primer name belongs to that name's direction. Sequences may
+# carry spaces and line-break hyphens ("CCT AYG GGRBG- CASCAG").
+_NAMED_PRIMER_SEQUENCE_RE = re.compile(
+    rf"\b(?P<name>{_PRIMER_TOKEN})\s*:?\s*\(?\s*5\s*[′'’`]\s*[-–—‐]?\s*"
+    r"(?P<sequence>[ACGTRYSWKMBDHVNI][ACGTRYSWKMBDHVNI\s\-–‐]{8,}?)\s*[-–—‐]?\s*3\s*[′'’`]"
+)
+# 454-era protocols print adaptor / key / MID sequences in the same
+# sentence as the primers ("Adaptor A: 5'-CCATCTCATCCCTGC...-3', Key:
+# 5'-TCAG-3'"); those were exported as reverse primer sequences.
+_NON_PRIMER_SEQUENCE_LABEL_RE = re.compile(
+    r"\b(?:adapt[eo]r(?:\s+[A-Z0-9])?|key|MID|barcode|linker|index)\s*:\s*\(?\s*"
+    r"(?:5\s*[′'’`]\s*[-–—‐]?\s*)?$",
+    re.IGNORECASE,
+)
+_MIN_PRIMER_SEQUENCE_LENGTH = 12
+
+
+def _primer_name_direction(name: str) -> str | None:
+    """F/R ending decides; a final F/R always wins over a variant-suffix
+    reading ("ATP6porF" is forward, not "r" + suffix "F"). Otherwise a
+    short upper-case variant suffix is skipped: 515F-Y, 806RB."""
+    if name[-1:] in ("F", "f", "R", "r"):
+        letter = name[-1]
+    else:
+        match = re.search(r"([FfRr])(?:-[A-Z]{1,2}|[A-Z]{1,2})$", name)
+        if not match:
+            return None
+        letter = match.group(1)
+    return "forward" if letter.upper() == "F" else "reverse"
+
+
+def _looks_like_primer_name(name: str) -> bool:
+    if not 2 <= len(name) <= 30 or name.casefold() in _PRIMER_NAME_EXCLUSIONS:
+        return False
+    if re.search(r"\d[FfRr][-/][A-Za-z]*\d", name):  # "B27F-B357R": a hyphen-joined pair, not one name
+        return False
+    return any(ch.isdigit() for ch in name) or sum(ch.isupper() for ch in name) >= 2
+
+
+def _and_joined_primer_pairs(snippet: str) -> list[tuple[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    for pattern in _PRIMER_AND_PAIR_RES:
+        for match in pattern.finditer(snippet):
+            names = [_clean_primer_name(match.group("first")), _clean_primer_name(match.group("second"))]
+            if not all(_looks_like_primer_name(n) for n in names):
+                continue
+            directions = [_primer_name_direction(n) for n in names]
+            if sorted(d or "" for d in directions) != ["forward", "reverse"]:
+                continue
+            forward, reverse = names if directions[0] == "forward" else names[::-1]
+            pairs.append((forward, reverse))
+    return pairs
+
+
+def _named_primer_sequences(snippet: str) -> list[tuple[str, str, str]]:
+    """(name, direction, sequence) for every "NAME (5'-SEQ-3')" in snippet."""
+    found = []
+    for match in _NAMED_PRIMER_SEQUENCE_RE.finditer(snippet):
+        name = _clean_primer_name(match.group("name"))
+        direction = _primer_name_direction(name)
+        sequence = _clean_primer_sequence(match.group("sequence"))
+        if direction and _looks_like_primer_name(name) and len(sequence) >= _MIN_PRIMER_SEQUENCE_LENGTH:
+            found.append((name, direction, sequence))
+    return found
+
+
+def _is_labelled_non_primer(window: str, start: int) -> bool:
+    return bool(_NON_PRIMER_SEQUENCE_LABEL_RE.search(window[max(0, start - 30):start]))
+
+
 @dataclass(frozen=True)
 class _PrimerTableRow:
     name: str
@@ -2614,9 +2717,12 @@ def _primer_pair_uses(
             if "primer" not in folded and "amplified" not in folded and "pcr" not in folded:
                 continue
             pair_matches = [*_PRIMER_PAIR_RE.finditer(snippet), *_PRIMER_PAIR_CONTINUATION_RE.finditer(snippet)]
-            for match in pair_matches:
-                forward_name = _clean_primer_name(match.group("forward"))
-                reverse_name = _clean_primer_name(match.group("reverse"))
+            name_pairs = [
+                (_clean_primer_name(match.group("forward")), _clean_primer_name(match.group("reverse")))
+                for match in pair_matches
+            ]
+            name_pairs.extend(_and_joined_primer_pairs(normalize_primer_glyphs(snippet)))
+            for forward_name, reverse_name in name_pairs:
                 if not forward_name or not reverse_name:
                     continue
                 key = (forward_name.casefold(), reverse_name.casefold())
@@ -2697,15 +2803,84 @@ def _match_primer_phrase(
     match_metadata: list[dict] = []
     seen_values: set[str] = {value.casefold() for value in pair_values}
 
+    if value_kind == "sequence":
+        # 2026-11-30: a sequence printed right after a primer name goes to
+        # that name's direction. When any exist, they replace the
+        # forward/reverse window heuristic below, which assigned every
+        # sequence after the first R-name to the reverse primer (sequencing
+        # primers 338F/907R included). With amplification pairs known, only
+        # their own sequences are kept.
+        pairs, _table_rows = _primer_pair_uses(text_items, locator_prefix)
+        pair_names = {name.casefold() for pair in pairs for name in (pair.forward_name, pair.reverse_name)}
+        named: list[tuple[str, str, str, str]] = []
+        for title, text in text_items:
+            for snippet_index, snippet in _snippets(text):
+                if "primer" not in snippet.casefold():
+                    continue
+                for name, seq_direction, sequence in _named_primer_sequences(normalize_primer_glyphs(snippet)):
+                    if seq_direction == direction:
+                        named.append((name, sequence, snippet, f"{locator_prefix}:{title}:sentence[{snippet_index}]"))
+        if pair_names:
+            # Keep names and sequences consistent: "515F/806R" amplicons
+            # plus host-barcoding "ATP6porF (5'-...-3')" must not export
+            # the ATP6 sequence as the study's forward primer.
+            named = [item for item in named if item[0].casefold() in pair_names]
+        if named:
+            for name, sequence, snippet, locator in named:
+                if sequence.casefold() in seen_values:
+                    continue
+                seen_values.add(sequence.casefold())
+                values.append(sequence)
+                if snippet not in evidence_quotes:
+                    evidence_quotes.append(snippet)
+                match_metadata.append(
+                    {
+                        "matched_value": sequence,
+                        "matched_pattern": _NAMED_PRIMER_SEQUENCE_RE.pattern,
+                        "primer_name": name,
+                        "source_locator": locator,
+                    }
+                )
+            return [*pair_values, *values], [*pair_quotes, *evidence_quotes], [*pair_metadata, *match_metadata]
+
     for title, text in text_items:
-        for snippet_index, snippet in _snippets(text):
-            if "primer" not in snippet.casefold():
+        for snippet_index, raw_snippet in _snippets(text):
+            if "primer" not in raw_snippet.casefold():
                 continue
+            snippet = normalize_primer_glyphs(raw_snippet)
+            if value_kind == "name":
+                # "518F forward primer", "926R reverse primers", "forward
+                # primer 515f": the direction word decides, whole sentence.
+                for pattern in _PRIMER_NAME_DIRECTION_WORD_RES:
+                    for match in pattern.finditer(snippet):
+                        name = _clean_primer_name(match.group("name"))
+                        if match.group("direction").casefold() != direction or not _looks_like_primer_name(name):
+                            continue
+                        if _primer_name_direction(name) not in (None, direction):
+                            continue
+                        if name.casefold() in seen_values:
+                            continue
+                        seen_values.add(name.casefold())
+                        values.append(name)
+                        if raw_snippet not in evidence_quotes:
+                            evidence_quotes.append(raw_snippet)
+                        match_metadata.append(
+                            {
+                                "matched_value": name,
+                                "matched_pattern": pattern.pattern,
+                                "source_locator": f"{locator_prefix}:{title}:sentence[{snippet_index}]",
+                            }
+                        )
             window = _primer_window(snippet, direction)
             if not window:
                 continue
             if value_kind == "sequence":
-                primary_matches = list(_PRIMER_SEQUENCE_RE.finditer(window))
+                primary_matches = [
+                    match
+                    for match in _PRIMER_SEQUENCE_RE.finditer(window)
+                    if not _is_labelled_non_primer(window, match.start())
+                    and len(_clean_primer_sequence(match.group("sequence"))) >= _MIN_PRIMER_SEQUENCE_LENGTH
+                ]
                 matches = [
                     (_clean_primer_sequence(match.group("sequence")), _PRIMER_SEQUENCE_RE.pattern)
                     for match in primary_matches
@@ -2713,6 +2888,8 @@ def _match_primer_phrase(
                 covered_spans = [match.span() for match in primary_matches]
                 for match in _PRIMER_SEQUENCE_NO_CLOSING_MARKER_RE.finditer(window):
                     if any(start <= match.start() < end for start, end in covered_spans):
+                        continue
+                    if _is_labelled_non_primer(window, match.start()):
                         continue
                     matches.append(
                         (_clean_primer_sequence(match.group("sequence")), _PRIMER_SEQUENCE_NO_CLOSING_MARKER_RE.pattern)
@@ -2726,6 +2903,8 @@ def _match_primer_phrase(
                 for match in _BARE_NUCLEOTIDE_RUN_RE.finditer(window):
                     if any(start <= match.start() < end for start, end in covered_spans):
                         continue
+                    if _is_labelled_non_primer(window, match.start()):
+                        continue
                     matches.append((_clean_primer_sequence(match.group(0)), _BARE_NUCLEOTIDE_RUN_RE.pattern))
                     covered_spans.append(match.span())
             else:
@@ -2733,7 +2912,10 @@ def _match_primer_phrase(
                 for pattern in (_PRIMER_NAME_BEFORE_DIRECTION_RE, _PRIMER_NAME_MATCHES_RE):
                     for match in pattern.finditer(window):
                         name = match.group("name").strip(" .;,")
-                        if name.casefold() not in _PRIMER_NAME_EXCLUSIONS:
+                        # 2026-11-30: "bacterial/archaeal forward primer"
+                        # gave the name "archaeal"; a name needs a digit or
+                        # two capitals.
+                        if name.casefold() not in _PRIMER_NAME_EXCLUSIONS and _looks_like_primer_name(name):
                             name_matches.append((name, pattern.pattern))
                 direction_letter = "F" if direction == "forward" else "R"
                 for match in _PRIMER_DIRECTIONAL_NAME_RE.finditer(window):
@@ -2746,8 +2928,8 @@ def _match_primer_phrase(
                     continue
                 seen_values.add(key)
                 values.append(value)
-                if snippet not in evidence_quotes:
-                    evidence_quotes.append(snippet)
+                if raw_snippet not in evidence_quotes:
+                    evidence_quotes.append(raw_snippet)
                 match_metadata.append(
                     {
                         "matched_value": value,
