@@ -17,7 +17,7 @@ Stops on its own when:
 Progress: BUNDLE/run_log.txt; session output: BUNDLE/sessions/.
 Standard library only.
 
-Usage: python3 run_codex_batches.py BUNDLE_DIR [--batch 10] [--workers 2]
+Usage: python3 run_codex_batches.py BUNDLE_DIR [--batch 10] [--workers 2] [--effort low]
 """
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ from pathlib import Path
 
 CODEX_GLOB = str(Path.home() / ".vscode/extensions/openai.chatgpt-*/bin/macos-aarch64/codex")
 MIN_NEW = 5
+EFFORT = "medium"  # set from --effort
 USAGE_LIMIT = "hit your usage limit"
 QUOTA_LOCK = threading.Lock()
 PROMPT = (
@@ -67,7 +68,7 @@ def run_session(codex: str, bundle: Path, queue: Path) -> tuple[int, str]:
     out = bundle / "sessions" / f"{queue.stem}_{time.strftime('%H%M%S')}.txt"
     with open(out, "w") as fh:
         proc = subprocess.run(
-            [codex, "exec", "--json", "-C", str(bundle), "-s", "workspace-write", "--skip-git-repo-check",
+            [codex, "exec", "--json", "-c", f"model_reasoning_effort=\"{EFFORT}\"", "-C", str(bundle), "-s", "workspace-write", "--skip-git-repo-check",
              "-o", str(out.with_suffix(".last.txt")), PROMPT.format(queue=f"queues/{queue.name}")],
             stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
     return proc.returncode, out.read_text(errors="replace")[-4000:]
@@ -112,7 +113,10 @@ def main() -> None:
     ap.add_argument("bundle")
     ap.add_argument("--batch", type=int, default=10)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--effort", default="low", choices=["low", "medium", "high"])
     args = ap.parse_args()
+    global EFFORT
+    EFFORT = args.effort
     bundle = Path(args.bundle).resolve()
     codex = sorted(glob.glob(CODEX_GLOB))[-1]
     (bundle / "queues").mkdir(exist_ok=True)
@@ -127,7 +131,7 @@ def main() -> None:
         q.write_text("\n".join(todo[i:i + args.batch]) + "\n")
         queues.append(q)
     log(bundle, f"start: {len(done)} valid, {len(todo)} to do in {len(queues)} queues, "
-                f"{args.workers} workers, codex {Path(codex).parts[-4]}")
+                f"{args.workers} workers, effort {args.effort}, codex {Path(codex).parts[-4]}")
 
     state = {"weak_streak": 0, "stop": False}
     continue_attempts: list[Path] = []
