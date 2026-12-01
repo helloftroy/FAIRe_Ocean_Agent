@@ -253,6 +253,36 @@ name OR its sequence is given** (a named primer can be looked up).
 reported 78 (5.3%, was 55 / 3.7%). Among these 1,472 full-text studies:
 primer sequence 456, name only 171, neither 845.
 
+**ENA-defined funnel (2026-11-30, final population).** Population: studies
+with samples and >= 1 ENA run with library_strategy AMPLICON
+(`data/audits/detail_sources/library_strategy.csv`); primer = name or
+sequence. Figure: `data/snapshots/faire_strict_work/explore/funnel/funnel.{pdf,svg,png,csv}`.
+
+| Field | a: all (n = 1,756) reports / cumulative % | b: full text (n = 1,200) |
+|---|---|---|
+| Latitude / longitude | 84.2 / 84.2 | 85.6 / 85.6 |
+| Collection date | 96.6 / 83.3 | 96.7 / 84.5 |
+| Target gene | 60.0 / 50.6 | 87.8 / 74.0 |
+| Sequencing platform | 98.3 / 50.6 | 98.0 / 74.0 |
+| Forward primer | 27.9 / 22.7 | 40.8 / 33.2 |
+| Reverse primer | 27.7 / 20.3 | 40.6 / 29.7 |
+| Extraction kit | 51.5 / 16.9 | 74.6 / 24.7 |
+| Filter pore size (water; 743 water studies) | 74.3 / 14.3 | 82.7 / 20.9 |
+| Volume / mass extracted | 39.2 / 9.3 | 55.2 / 13.6 |
+| Negative controls | 26.7 / 4.3 | 35.8 / 6.2 |
+
+All ten: 75 studies (4.3% of a; 6.2% of b).
+
+Caveat before using it in the paper: target gene and primers are 0% in the
+556 amplicon studies without full text, because the export fills them only
+from paper text (see A2c). The panel-a numbers are a lower bound until the
+repository-side mapping is fixed.
+
+Population overlap (studies with samples): ENA AMPLICON 1,726 vs paper
+assay_type metabarcoding 1,472; both 1,018; ENA only 708 (no paper 482,
+full text 158, paywalled 68); paper only 454 (candidates for the
+non-amplicon mislabelling found in A2b).
+
 ### A2. Where does each detail live: repository, paper, or both?
 
 For each key field, what share of studies has it only in the BioSample or
@@ -350,6 +380,34 @@ values with their evidence to `data/audits/gap_check/`.
    not spend the 40,000-character budget on Results.
 4. Assay type: a non-amplicon guard (species descriptions in IJSEM,
    culture work) before labelling metabarcoding.
+
+### A2c. Which source fills which field (2026-11-30)
+
+From `data/audits/detail_sources/value_sources.csv` (study x field x
+source type, present FAIRe values only; counts are study x field x source
+rows):
+
+| Field | article_fulltext | repository_api |
+|---|---|---|
+| target_gene | 3,741 | 0 |
+| pcr_primer_forward | 1,034 | 0 |
+| pcr_primer_name_forward | 577 | 0 |
+| neg_cont_0_1 | 5,017 | 129 |
+| platform | 3,768 | 3,560 |
+| instrument | 0 | 3,560 |
+
+So target gene and primers are never taken from repository records, and
+instrument is never taken from papers. ENA runs carry `target_gene` (the
+seed-discovery client already reads it:
+`seed_discovery/clients/ena_portal.py`) and MIMARKS BioSamples often carry
+target_gene / target_subfragment / pcr_primers. Mapping gaps, not author
+silence.
+
+Next: `scripts/explore/repo_fact_types.py` (cluster:
+`sbatch --account=191001-364393 cluster/run_repo_fact_types.sbatch`,
+read-only, one full scan of raw_facts) lists every source type x fact type
+x raw field with counts, to see which repository fields are stored as raw
+facts but never mapped, and which are not fetched at all.
 
 ### A3. Access and completeness
 
