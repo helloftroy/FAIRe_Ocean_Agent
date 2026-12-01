@@ -29,6 +29,7 @@ MAX_QUOTE = 400
 
 
 def squash(text: str) -> str:
+    text = text.replace("\x00", "�")  # bundles before 2026-12-01 kept PDF NUL glyphs
     text = unicodedata.normalize("NFKC", text)
     text = text.replace("’", "'").replace("′", "'").replace("‘", "'")
     text = re.sub(r"[‐-―]", "-", text)
@@ -78,8 +79,8 @@ def validate(result_path: Path) -> list[str]:
     if not isinstance(assays, list):
         errors.append("assays must be a list")
         assays = []
-    if isinstance(kind, dict) and kind.get("value") != "amplicon" and assays:
-        errors.append("assays must be empty unless study_kind is amplicon")
+    if isinstance(kind, dict) and kind.get("value") in ("isolate_or_culture", "qpcr_ddpcr") and assays:
+        errors.append("assays must be empty when study_kind is isolate_or_culture or qpcr_ddpcr")
     for i, assay in enumerate(assays):
         if not isinstance(assay, dict):
             errors.append(f"assays[{i}] must be an object")

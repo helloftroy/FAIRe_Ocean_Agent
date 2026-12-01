@@ -494,6 +494,36 @@ Pilot: a hand-written result for 10.1007/s00227-023-04235-y validates;
 the validator rejects invented quotes, bad sequences, missing keys and
 non-0/1 control values.
 
+**Bundle (2026-12-01).** 3,600 paper files (2,805 local PDF, 795 Europe
+PMC XML; priority 1: 1,630, priority 2: 733, priority 3: 1,237); 25
+studies skipped (24 no PDF and no PMCID, 1 no sections). Median 12,919
+characters per file, 53.8 MB in total (about 13M tokens). Unpacked at
+data/llm_rerun_2026-11-30/ (git-ignored: paywalled full text). Messages:
+review_notes.md (reviewer → Codex, read each session) and codex_log.md
+(Codex → reviewer).
+
+**Codex pilot (2026-12-01): 18 of the 20 hand-checked papers** (one has no
+text in the bundle, one is the worked example). All 18 validate.
+
+| Hand-check finding (A2b) | Codex pilot |
+|---|---|
+| 4 non-amplicon papers labelled metabarcoding | 4/4 caught: 3 isolate_or_culture (02eab5, 77de6d, e08a07), 1 metatranscriptome (2eecc4) |
+| Primer names in Methods, not extracted (6 in bundle) | 341F/806R, 515F/806R, 23F/958R + nested 334F/915R, 9F/541R, 518F/926R found; 6250c0 classed "other" (Symbiodinium genotyping by Sanger, defensible) |
+| Sequences printed, not extracted | fa115f: Euk1391f/EukBr and LR0R/LR2 sequences extracted. 51fed2: hand check was wrong, the printed sequences are 454 adaptors and LSU1 is only in Table S1. f4ce6c: an isolate study (Mn-oxidizing isolates), not amplicon |
+| d7cf3f Methods never sent | now sent: neg_cont 1 ("PCR negative control"), COI + 18S V1-V2 + V9, MiSeq v3 |
+| e08a07 false neg_cont 1 (culture water blank) | null |
+| fa115f neg_cont 0 with nonsense evidence | null |
+| 11142a instrument blank | HiSeq 4000 (shotgun); the 515F/806R MiSeq amplicon was dropped because assays were only allowed for amplicon papers (rule changed) |
+
+Rule changes after the pilot (AGENTS.md, validator): amplicon assays are
+listed whatever the main study_kind (empty only for isolate/qPCR);
+samp_store_sol excludes liquid nitrogen / dry ice; extraction kit excludes
+clean-up kits; a set-only primer name goes in both directions; several
+instruments joined with " | ". 232 paper files had NUL glyphs (grep sees
+them as binary): replaced by U+FFFD in the bundle and in build_bundle.py;
+the validator maps NUL to U+FFFD so old quotes still match. Six pilot
+results are to be redone, then 30 papers in manifest order.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

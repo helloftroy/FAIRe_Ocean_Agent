@@ -96,10 +96,12 @@ cleaned form in `value`.
 - `qpcr_ddpcr`: targeted detection or quantification (qPCR, ddPCR).
 - `other`, `unclear`
 
-### assays (list; empty when study_kind is not amplicon)
+### assays (list; empty for isolate_or_culture and qpcr_ddpcr)
 
 One entry per amplified marker that was sequenced for the study's
-community data. Leave out primers used only for something else (host
+community data, whatever the main study_kind: a shotgun metagenome paper
+that also sequenced 16S amplicons lists that amplicon assay. Amplicon data
+from earlier papers that is only re-analysed goes in `notes`, not here. Leave out primers used only for something else (host
 barcoding, Sanger sequencing of clones or isolates, qPCR standards,
 sequencing primers): mention them in `notes`.
 
@@ -108,7 +110,9 @@ sequencing primers): mention them in `notes`.
 - `target_subfragment`: hypervariable region or named fragment, e.g.
   "V4", "V3-V4", "V9", "ITS2". Never a primer name.
 - `pcr_primer_name_forward` / `_reverse`: as written ("515F", "Uni519F",
-  "mlCOIintF"). Direction as the paper gives it.
+  "mlCOIintF"). Direction as the paper gives it. If the paper names only
+  the primer set ("LSU1"), give that name for both, without adding
+  "forward"/"reverse".
 - `pcr_primer_forward` / `_reverse`: 5'->3' sequence, upper-case IUPAC
   letters only (ACGTRYSWKMBDHVNI), no spaces, no adapters, barcodes or
   linkers. Only when the paper prints the sequence; never from memory.
@@ -135,11 +139,16 @@ sequencing primers): mention them in `notes`.
   unit ("1 L", "0.25 g").
 - `samp_store_temp`, `samp_store_sol`, `samp_store_dur`: storage
   temperature ("-80 C"), solution ("RNAlater"), duration ("until
-  extraction", "6 months").
-- `nucl_acid_ext_kit`: kit name and maker; `nucl_acid_ext_lysis`: lysis
-  method if stated (bead beating, enzymatic ...).
+  extraction", "6 months"). `samp_store_sol` is a preservative the sample
+  sits in (RNAlater, ethanol, DESS, Longmire, lysis buffer); flash-freezing
+  in liquid nitrogen or on dry ice is not a solution (null).
+- `nucl_acid_ext_kit`: the DNA/RNA extraction kit, name and maker; not
+  clean-up, concentration or PCR-purification kits. `nucl_acid_ext_lysis`:
+  lysis method if stated (bead beating, enzymatic ...).
 - `platform`: e.g. "Illumina", "Ion Torrent", "PacBio", "Oxford
-  Nanopore", "454". `instrument`: model, e.g. "Illumina MiSeq".
+  Nanopore", "454". `instrument`: model, e.g. "Illumina MiSeq". When the
+  paper used different instruments for different data (HiSeq for
+  metagenomes, MiSeq for amplicons), give both joined with " | ".
   `seq_kit`: e.g. "MiSeq Reagent Kit v3 (600 cycles)".
 - `otu_seq_comp_appr`: how reads were clustered or denoised, with tool
   ("DADA2 ASVs", "97% OTUs with UPARSE").

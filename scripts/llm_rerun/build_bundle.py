@@ -94,7 +94,9 @@ def render(paper_id: str, studies: list[str], doi: str | None, pmcid: str | None
             break
         out += [f"### {s['title']}", "", text, ""]
         used += len(text)
-    return "\n".join(out)
+    # PDF text can hold NUL glyphs (often a minus sign); they make grep treat
+    # the file as binary, so mark them as unknown characters instead.
+    return "\n".join(out).replace("\x00", "�")
 
 
 def load_text(pdf_path: Path | None, xml: str | None):
