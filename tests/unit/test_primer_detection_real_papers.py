@@ -93,3 +93,20 @@ def test_sequences_of_other_primers_do_not_replace_the_amplicon_pair():
     assert got["forward_primer_name"].startswith("515F")
     assert "forward_primer_sequence" not in got
     assert "reverse_primer_sequence" not in got
+
+
+def test_species_description_with_universal_primers_is_not_metabarcoding():
+    # 10.1099/ijs.0.055517-0 (a "sp. nov." paper): 16S of one isolate
+    text = (
+        "Strain JLT2008T is proposed as the type strain of Erythrobacter sp. nov. "
+        "The 16S rRNA gene was amplified by PCR using two universal primers (B8F and B1510)."
+    )
+    facts = detect_controlled_search_facts(
+        (("Methods", text),), locator_prefix="paper:test", active_flags=frozenset({"pcr_0_1"})
+    )
+    assert "metabarcoding" not in {f.raw_value for f in facts if f.fact_type_candidate == "assay_type"}
+    community = "Bacterial communities were amplified with universal primers and sequenced on an Illumina MiSeq."
+    facts = detect_controlled_search_facts(
+        (("Methods", community),), locator_prefix="paper:test", active_flags=frozenset({"pcr_0_1"})
+    )
+    assert "metabarcoding" in {f.raw_value for f in facts if f.fact_type_candidate == "assay_type"}

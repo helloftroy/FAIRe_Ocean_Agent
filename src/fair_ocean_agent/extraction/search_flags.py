@@ -3182,6 +3182,27 @@ def _match_checksum_method(
     return values, evidence_quotes, match_metadata
 
 
+# 2026-11-30 (explore.md A2b): "two universal primers (B8F ...)" in
+# species descriptions (IJSEM "sp. nov." papers: 16S of one isolate,
+# Sanger-sequenced) made these papers "metabarcoding". The weak cues below
+# count only when the paper shows community sequencing somewhere, and
+# never in a species description.
+_WEAK_METABARCODING_TERMS = frozenset({"universal primers", "multiple taxa", "biodiversity assessment"})
+_COMMUNITY_SEQUENCING_EVIDENCE_RE = re.compile(
+    r"\bOTUs?\b|\bASVs?\b|operational\s+taxonomic\s+units?|amplicon\s+sequence\s+variants?|"
+    r"\bQIIME\b|\bDADA2\b|\bmothur\b|\bUSEARCH\b|\bVSEARCH\b|\bUPARSE\b|"
+    r"\bIllumina\b|\bMiSeq\b|\bHiSeq\b|\bNovaSeq\b|\bpyrosequenc|\bIon\s+(?:Torrent|PGM|S5)\b|"
+    r"\bmetabarcod|\bcommunity\s+(?:composition|structure|analysis)",
+    re.IGNORECASE,
+)
+_SPECIES_DESCRIPTION_RE = re.compile(r"\b(?:sp|gen|comb|fam)\.\s*nov\b|\btype\s+strain\b", re.IGNORECASE)
+
+
+def _weak_metabarcoding_cues_allowed(texts: tuple[tuple[str, str], ...]) -> bool:
+    joined = " ".join(text for _, text in texts)
+    return bool(_COMMUNITY_SEQUENCING_EVIDENCE_RE.search(joined)) and not _SPECIES_DESCRIPTION_RE.search(joined)
+
+
 def _classify_assay_type(
     field: ControlledSearchField,
     texts: Iterable[tuple[str, str]],
@@ -3191,11 +3212,19 @@ def _classify_assay_type(
     evidence_quotes: list[str] = []
     match_metadata: list[dict] = []
     seen_values: set[str] = set()
+    texts = tuple(texts)
+    weak_cues_allowed = _weak_metabarcoding_cues_allowed(texts)
     for title, text in texts:
         for snippet_index, snippet in _snippets(text):
             for assay_type, patterns in _ASSAY_TYPE_CUES:
                 matches = _snippet_matches(patterns, snippet)
                 if not matches or assay_type in seen_values:
+                    continue
+                if (
+                    assay_type == "metabarcoding"
+                    and not weak_cues_allowed
+                    and all(match.casefold() in _WEAK_METABARCODING_TERMS for match in matches)
+                ):
                     continue
                 if (
                     assay_type == "targeted"
