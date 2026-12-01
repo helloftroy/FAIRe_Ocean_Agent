@@ -584,6 +584,35 @@ papers are valid, after two weak sessions in a row (fewer than 5 new valid
 results: usage limit or error), or when BUNDLE/STOP exists. Progress in
 BUNDLE/run_log.txt.
 
+**Usage limit and token savings (2026-12-01).** The first unattended run
+did 2 queues of 50 (8-9 min each, all valid; audit: one spaced-sequence
+miss, one sequence quoted from an unrelated sentence) and then hit the
+Codex usage limit at 11:02 with 201 papers done. Changes:
+- Runner waits out the limit (parses "try again at", probes every 15 min)
+  instead of stopping.
+- Validator: a primer sequence must be printed in its own quote. AGENTS.md:
+  every regex-hint sequence goes into assays or is explained in notes.
+- `trim_bundle.py` on papers without a valid result: drops statistics,
+  data availability, supplement, acknowledgement, phylogeny, taxonomic
+  description and intro/results/discussion sections (unless the title
+  names sequencing, sampling, DNA or PCR work) and caps abstracts at 1,500
+  characters: 50.8 MB -> 44.6 MB. Intro/results/discussion were already
+  under 1% of the bundle (the section selector keeps Methods). Untrimmed
+  copy: data/llm_rerun_2026-11-30_papers_untrimmed/.
+- Sessions of 10 papers (context, and so input tokens, grow with every
+  paper in a session) and low reasoning effort (`--effort low`).
+
+Low-effort audit, first 6 queues (60 papers, 11:12-11:28, 4-6 min per
+10-paper session): 60/60 valid; 46 amplicon, 9 shotgun, 2 isolate, 2
+other (a meta-analysis, a CRISPR-locus amplicon study), 1
+metatranscriptome. No sequence outside its quote; numbers not literally
+quoted are sums of two-phase programmes. Every unused hint primer is
+explained in notes (T-RFLP, isolates, cDNA synthesis, positive-control
+primers, Illumina index adapters). 10_1016_j_isci_2023_108588 records
+jgHCO2198 as forward and mlCOIintF-XT as reverse because the paper labels
+them so (an author error; candidate for a direction check in the loader).
+Quality matches medium effort.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
