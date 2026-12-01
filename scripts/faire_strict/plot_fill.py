@@ -7,9 +7,13 @@ fill_ecology.{pdf,svg,png} next to it. Two panels: sample-level terms
 (% of samples) and study / library-level terms (% of study x assay records
 -- projectMetadata has one row per study and assay -- or of libraries).
 Each bar: FAIRe-conforming value | present but non-standard ("other:") |
-not reported, paper paywalled (study's article full text never retrieved;
-needs the ACCESS_CSV columns of fill_summary.py) | not reported. No title
-baked in (caption goes in the manuscript).
+not reported, paper paywalled (study's article full text never retrieved)
+| not reported, no paper (no publication linked to the study) | not
+reported although the full text was read (or not applicable). The two
+access segments need the ACCESS_CSV columns of fill_summary.py; 2026-11-30
+the no-paper segment was added so the full denominator (all studies,
+including those without deposited data) shows why a value can be missing.
+No title baked in (caption goes in the manuscript).
 
 Usage: python scripts/faire_strict/plot_fill.py FILL_SUMMARY_CSV
 """
@@ -38,8 +42,9 @@ INK_3 = "#8a8983"
 SURFACE = "#ffffff"
 C_VALUE = "#2a78d6"   # categorical slot 1
 C_OTHER = "#eb6834"   # categorical slot 2 (validated pair)
-C_PAYWALL = "#a9a8a1"  # neutral, darker: not reported, paper paywalled
-C_NONE = "#e7e6e1"    # neutral track: not reported
+C_PAYWALL = "#8a8983"  # neutral, darkest: not reported, paper paywalled
+C_NOPAPER = "#bdbcb5"  # neutral, middle: not reported, no paper
+C_NONE = "#e7e6e1"    # neutral track: not reported, full text read
 
 # (group, [(table, term, label)]). Order = reading order.
 SAMPLE_GROUPS = [
@@ -109,6 +114,7 @@ def load(path: Path) -> dict[tuple[str, str], dict[str, float]]:
                 "value": int(r["value"]) / n * 100,
                 "other": int(r["other"]) / n * 100,
                 "paywall": int(r.get("missing_no_fulltext") or 0) / n * 100,
+                "nopaper": int(r.get("missing_no_publication") or 0) / n * 100,
                 "rows": n,
             }
         return out
@@ -136,11 +142,18 @@ def draw_panel(ax, groups, data, unit_note: str, n_libs_note: str = "") -> None:
                 if v > 0:
                     ax.plot([v, v], [y - bar_h / 2, y + bar_h / 2], color=SURFACE, lw=0.9, zorder=3,
                             solid_capstyle="butt")
-            if pw > 0:
-                ax.barh(y, pw, left=v + o, height=bar_h, color=C_PAYWALL, linewidth=0, zorder=2)
-                if v + o > 0:
-                    ax.plot([v + o, v + o], [y - bar_h / 2, y + bar_h / 2], color=SURFACE, lw=0.9, zorder=3,
+            left = v + o
+            for width, color in ((pw, C_PAYWALL), (d["nopaper"], C_NOPAPER)):
+                if width <= 0:
+                    continue
+                ax.barh(y, width, left=left, height=bar_h, color=color, linewidth=0, zorder=2)
+                if left > 0:
+                    ax.plot([left, left], [y - bar_h / 2, y + bar_h / 2], color=SURFACE, lw=0.9, zorder=3,
                             solid_capstyle="butt")
+                left += width
+            if 0 < left < 100:
+                ax.plot([left, left], [y - bar_h / 2, y + bar_h / 2], color=SURFACE, lw=0.9, zorder=3,
+                        solid_capstyle="butt")
             present = v + o
             text = f"{present:.0f}%" if present >= 1 else ("<1%" if present > 0 else "0%")
             ax.text(101.5, y, text, va="center", ha="left", fontsize=6.5, color=INK, zorder=4)
@@ -179,8 +192,8 @@ def main() -> None:
     n_studies = data[("projectMetadata", "project_id")]["rows"]
     n_libs = data[("experimentRunMetadata", "lib_id")]["rows"]
     fig = plt.figure(figsize=(7.2, 5.2), facecolor=SURFACE)
-    left = fig.add_axes([0.205, 0.115, 0.25, 0.77])
-    right = fig.add_axes([0.695, 0.115, 0.25, 0.77])
+    left = fig.add_axes([0.205, 0.115, 0.25, 0.745])
+    right = fig.add_axes([0.695, 0.115, 0.25, 0.745])
     draw_panel(left, SAMPLE_GROUPS, data, f"% of samples (n = {n_samples:,})")
     draw_panel(right, STUDY_GROUPS, data,
                f"% of study × assay records (n = {n_studies:,})\nraw data: % of libraries (n = {n_libs:,})")
@@ -190,10 +203,11 @@ def main() -> None:
     handles = [
         Patch(color=C_VALUE, label="FAIRe-conforming value"),
         Patch(color=C_OTHER, label="Reported, non-standard (other:)"),
-        Patch(color=C_PAYWALL, label="Not reported, paper paywalled"),
-        Patch(color=C_NONE, label="Not reported"),
+        Patch(color=C_PAYWALL, label="Not reported: paper paywalled"),
+        Patch(color=C_NOPAPER, label="Not reported: no paper"),
+        Patch(color=C_NONE, label="Not reported: full text read"),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.985), ncol=4, frameon=False,
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.99), ncol=3, frameon=False,
                fontsize=7, handlelength=1.2, handleheight=0.9, columnspacing=1.4, labelcolor=INK)
     out = path.parent / "fill_ecology"
     for ext in ("pdf", "svg"):

@@ -34,13 +34,40 @@ fix.
 - FAIRe-fier spot check (30 random studies, 1,289 samples): see
   `correct_to_faire.md`, Status 2026-11-30.
 
-**Fill figure (final).**
-`data/snapshots/faire_strict_work/fill_summary_2026-11-30/with_data/fill_ecology.{pdf,svg,png}`.
+**Fill figure (final, revised 2026-11-30 evening).**
+`data/snapshots/faire_strict_work/fill_summary_2026-11-30/fill_ecology.{pdf,svg,png}`.
 
-Panel b counts only studies linked to deposited samples or libraries:
-5,379 study × assay rows from 4,883 studies. This is the same population
-as panel a. It was made with `fill_summary.py --with-data-only`, decided
-2026-11-30.
+Decision (user, 2026-11-30): keep the full denominator (panel b: all 7,546
+study × assay records) and instead show *why* a value is missing. Each
+bar now has five parts: FAIRe value | other: | not reported, paper
+paywalled | not reported, no paper (no publication linked) | not reported
+although the full text was read (this last part also holds the few
+"not applicable" cells). `plot_fill.py` reads the existing
+`missing_no_publication` column of `fill_summary.py`.
+
+Shares of the 7,546 records (present / paywalled / no paper / full text
+read but missing):
+
+| Term | Present | Paywalled | No paper | Missing despite full text |
+|---|---|---|---|---|
+| target_gene | 41.4 | 12.8 | 33.3 | 12.5 |
+| pcr_primer_forward | 11.5 | 12.8 | 33.3 | 42.4 |
+| neg_cont_0_1 | 24.3 | 12.7 | 32.8 | 30.2 |
+| platform | 64.9 | 10.5 | 15.9 | 8.7 |
+| instrument | 49.0 | 10.5 | 16.0 | 24.5 |
+
+Samples (n = 439,045): decimalLatitude 68.8 / 1.1 / 8.0 / 22.1;
+nucl_acid_ext_kit 42.8 / 4.1 / 19.3 / 33.8; size_frac 23.6 / 4.0 / 19.1 /
+53.3.
+
+The "missing despite full text" part is the one to check for mapping
+misses (user's bet: the instrument gap is not the only one). Primers at
+42.4% are the first suspect; A2 (where each detail lives) and a manual
+check of ~20 full-text papers with no primer value will tell paper
+silence apart from extraction/mapping misses.
+
+Superseded version: `with_data/` (panel b only studies with deposited
+data, 5,379 rows from 4,883 studies, `fill_summary.py --with-data-only`).
 
 The 2,262 studies left out are papers with no linked data:
 - 1,259 have full text;
