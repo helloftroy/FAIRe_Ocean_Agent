@@ -75,3 +75,27 @@ def test_biosample_pcr_primers_and_target_gene_map_to_project_fields(db_session)
     assert project_value("pcr_primer_name_reverse") == "U806R"
     assert "16S rRNA" in project_value("target_gene")
     assert project_value("target_subfragment") == "V3-V4"
+
+
+def test_paper_sequencing_platform_fills_instrument_with_ena_model_names(db_session):
+    from fair_ocean_agent.mapping.paper_instruments import canonical_instruments
+
+    assert canonical_instruments("Illumina Hiseq 2500") == "Illumina HiSeq 2500"
+    assert canonical_instruments("FLX Titanium Roche/454 Genome Sequencer") == "454 GS FLX Titanium"
+    assert canonical_instruments("Ion Torrent Personal Genome Machine") == "Ion Torrent PGM"
+    for not_a_model in ("Illumina", "Macrogen Inc.", "QIIME 2", "LightCycler 480", "ABI 3730"):
+        assert canonical_instruments(not_a_model) is None
+
+    study = Study(title="Paper-only instrument")
+    db_session.add(study)
+    db_session.flush()
+    db_session.add(RawFact(
+        study_id=study.study_id, raw_field_name="sequencing_platform", raw_value="Illumina MiSeq platform",
+        fact_type_candidate="sequencing_platform", entity_level=EntityLevel.STUDY.value,
+        support_type=SupportType.EXPLICIT.value,
+    ))
+    db_session.commit()
+    map_study_to_faire(db_session, study.study_id)
+    db_session.commit()
+    row = db_session.query(StandardizedValue).filter_by(study_id=study.study_id, target_field="instrument").one()
+    assert row.standardized_value == "Illumina MiSeq"

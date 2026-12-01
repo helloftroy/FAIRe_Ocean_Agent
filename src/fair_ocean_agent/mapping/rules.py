@@ -106,7 +106,7 @@ from typing import Callable
 
 from fair_ocean_agent.database.enums import EntityLevel, MappingMethod
 from fair_ocean_agent.extraction.faire_fields import assay_scoped_field_names, native_name_to_faire_hint
-from fair_ocean_agent.mapping import mimarks_primers
+from fair_ocean_agent.mapping import mimarks_primers, paper_instruments
 from fair_ocean_agent.mapping.envo import expand_envo_terms
 from fair_ocean_agent.mapping.units import (
     to_decimal_latitude,
@@ -833,6 +833,13 @@ _EXPLICIT_RULES: tuple[MappingRule, ...] = (
                 "samp_store_method_additional", MappingMethod.SUGGESTED_SEMANTIC.value, review_required=True),
     MappingRule("sequencing_platform", EntityLevel.STUDY.value, "projectMetadata", "platform",
                 MappingMethod.SUGGESTED_SEMANTIC.value, enum_name="platform_enum", review_required=True),
+    # 2026-11-30 (explore.md A2c): instrument came only from run records;
+    # the same paper fact usually names the model ("Illumina MiSeq").
+    # paper_instruments.canonical_instruments keeps only recognised HTS
+    # models, as ENA instrument_model names.
+    MappingRule("sequencing_platform", EntityLevel.STUDY.value, "projectMetadata", "instrument",
+                MappingMethod.SUGGESTED_SEMANTIC.value, transform=paper_instruments.canonical_instruments,
+                enum_name="instrument_enum", review_required=True),
     MappingRule("seq_kit", EntityLevel.STUDY.value, "projectMetadata", "seq_kit",
                 MappingMethod.SUGGESTED_SEMANTIC.value, review_required=True),
     MappingRule("sterilise_method", EntityLevel.STUDY.value, "projectMetadata", "sterilise_method",
