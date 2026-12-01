@@ -123,14 +123,26 @@ def _add_evidence_for_facts(session: Session, evidence_seen: "EvidenceSeen", sta
         _add_evidence(session, evidence_seen, standardized_value_id, fact.fact_id)
 
 
+# (session, study_id) -> {external_identifier: Entity}, filled once per
+# map_study_to_faire call (cleared there). Speed fix 2026-12-01: this lookup
+# ran once per materialSampleID fact, and SQLite can answer it from the
+# study_id index, scanning every entity of the study each time.
+_SAMPLE_BY_EXTERNAL_ID: dict[tuple[int, str], dict[str, Entity]] = {}
+
+
 def _find_sample_entity_by_external_id(session: Session, study_id: str, external_id: str) -> Entity | None:
-    return session.scalar(
-        select(Entity).where(
-            Entity.study_id == study_id,
-            Entity.entity_level == EntityLevel.SAMPLE.value,
-            Entity.external_identifier == external_id,
-        )
-    )
+    key = (id(session), study_id)
+    lookup = _SAMPLE_BY_EXTERNAL_ID.get(key)
+    if lookup is None:
+        lookup = {}
+        for entity in session.scalars(
+            select(Entity).where(Entity.study_id == study_id, Entity.entity_level == EntityLevel.SAMPLE.value)
+        ):
+            if entity.external_identifier is not None:
+                lookup.setdefault(entity.external_identifier, entity)
+        _SAMPLE_BY_EXTERNAL_ID.clear()
+        _SAMPLE_BY_EXTERNAL_ID[key] = lookup
+    return lookup.get(external_id)
 
 
 def _resolve_entity_id(session: Session, study_id: str, fact: RawFact, rule: MappingRule) -> str | None:
@@ -730,6 +742,39 @@ def _detect_sample_type_from_quote(raw_value: str, quote: str | None) -> str | N
     return None
 
 
+def _sample_types_for_entities(session: Session, study_id: str) -> dict[str, str | None]:
+    """_sample_type_for_entity for every authoritative sample of the study
+    in one query (speed fix 2026-12-01: it ran one to three queries per
+    sample). Same rule: per entity, the first fact type in
+    _SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN with a value, oldest fact first,
+    that says sediment or water."""
+    first: dict[tuple[str, str], str] = {}
+    for entity_id, fact_type, value in session.execute(
+        select(RawFact.entity_id, RawFact.fact_type_candidate, RawFact.raw_value)
+        .where(
+            RawFact.entity_id.in_(_authoritative_sample_ids(study_id)),
+            RawFact.fact_type_candidate.in_(_SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN),
+            RawFact.review_status != ReviewStatus.REJECTED.value,
+        )
+        .order_by(RawFact.created_at)
+    ):
+        first.setdefault((entity_id, fact_type), value)
+    types: dict[str, str | None] = {}
+    for entity_id in {e for e, _ in first}:
+        types[entity_id] = None
+        for fact_type in _SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN:
+            value = first.get((entity_id, fact_type))
+            if not value:
+                continue
+            if _SEDIMENT_KEYWORD_RE.search(value):
+                types[entity_id] = "sediment"
+                break
+            if _WATER_KEYWORD_RE.search(value):
+                types[entity_id] = "water"
+                break
+    return types
+
+
 def _sample_type_for_entity(session: Session, entity_id: str) -> str | None:
     for fact_type in _SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN:
         value = session.scalar(
@@ -1042,18 +1087,24 @@ def _apply_source_unmapped_attributes(
     sample_entities = session.scalars(
         select(Entity).where(Entity.study_id == study_id, Entity.entity_level == EntityLevel.SAMPLE.value)
     ).all()
+    # One query for every sample of the study, grouped here (speed fix
+    # 2026-12-01: one query per sample, which SQLite could answer from the
+    # study_id index by scanning all of the study's facts each time).
+    facts_by_entity: dict[str, list[RawFact]] = {}
+    for fact in session.scalars(
+        select(RawFact)
+        .where(
+            RawFact.study_id == study_id,
+            RawFact.entity_id.is_not(None),
+            RawFact.entity_level == EntityLevel.SAMPLE.value,
+            RawFact.support_type.in_(_API_SUPPORT_TYPES),
+            RawFact.review_status != ReviewStatus.REJECTED.value,
+        )
+        .order_by(RawFact.created_at)
+    ):
+        facts_by_entity.setdefault(fact.entity_id, []).append(fact)
     for entity in sample_entities:
-        facts = session.scalars(
-            select(RawFact)
-            .where(
-                RawFact.study_id == study_id,
-                RawFact.entity_id == entity.entity_id,
-                RawFact.entity_level == EntityLevel.SAMPLE.value,
-                RawFact.support_type.in_(_API_SUPPORT_TYPES),
-                RawFact.review_status != ReviewStatus.REJECTED.value,
-            )
-            .order_by(RawFact.created_at)
-        ).all()
+        facts = facts_by_entity.get(entity.entity_id, [])
         parts: list[str] = []
         evidence_fact_id: str | None = None
         seen_names: set[str] = set()
@@ -1213,7 +1264,8 @@ def _apply_sample_type_routed_facts(
     """
     created = 0
     sample_entities = _authoritative_sample_entities(session, study_id)
-    entity_types = {entity.entity_id: _sample_type_for_entity(session, entity.entity_id) for entity in sample_entities}
+    types_by_id = _sample_types_for_entities(session, study_id)
+    entity_types = {entity.entity_id: types_by_id.get(entity.entity_id) for entity in sample_entities}
     known_entity_types = {sample_type for sample_type in entity_types.values() if sample_type is not None}
     corroboration_count = len(routed_facts_by_field)
 
@@ -1479,6 +1531,7 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
     """Idempotent: re-derives every FAIRe StandardizedValue for a study
     from scratch each time it's called (delete-then-recreate), so it's safe
     to call again after new raw_facts arrive or after a rules.py change."""
+    _SAMPLE_BY_EXTERNAL_ID.clear()
     materialize_legacy_experiment_runs(session, study_id)
     reconcile_sample_aliases(session, study_id)
     resolve_primer_sequences_from_corpus(session, study_id)

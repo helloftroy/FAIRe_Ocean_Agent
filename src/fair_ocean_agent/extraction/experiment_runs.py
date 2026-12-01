@@ -119,15 +119,18 @@ def materialize_legacy_experiment_runs(session: Session, study_id: str) -> int:
             )
         )
     )
-    for run in runs:
-        linked_experiment = session.scalar(
-            select(EntityRelationship.entity_relationship_id).where(
-                EntityRelationship.study_id == study_id,
-                EntityRelationship.to_entity_id == run.entity_id,
-                EntityRelationship.relationship_type == EntityRelationshipType.SEQUENCED_IN_RUN.value,
-            )
+    # One query for the study instead of one per run (speed fix 2026-12-01:
+    # the per-run lookup could use the (study_id, relationship_type) index,
+    # which every SEQUENCED_IN_RUN row of the study matches, i.e. a scan of
+    # all of them for every run).
+    linked_runs = set(session.scalars(
+        select(EntityRelationship.to_entity_id).where(
+            EntityRelationship.study_id == study_id,
+            EntityRelationship.relationship_type == EntityRelationshipType.SEQUENCED_IN_RUN.value,
         )
-        if linked_experiment is not None:
+    ))
+    for run in runs:
+        if run.entity_id in linked_runs:
             continue
 
         facts = list(session.scalars(select(RawFact).where(RawFact.entity_id == run.entity_id)))
