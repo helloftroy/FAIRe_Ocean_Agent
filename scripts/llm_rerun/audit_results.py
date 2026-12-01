@@ -35,6 +35,6 @@ for p in sorted(glob.glob(f'{B}/results/*.json')):
         if k.endswith('primer_name'):
             for s in val.split(' | '):
                 if s.lower() not in names and d['study_kind']['value']=='amplicon': prob.append((pid,k,'hint name unused',s))
-    if d['study_kind']['value']!='amplicon': prob.append((pid,'study_kind',d['study_kind']['value'],d['study_kind']['quote'][:160]+' || '+d.get('notes','')[:160]))
+    if d['study_kind']['value']!='amplicon': prob.append((pid,'study_kind',d['study_kind']['value'],qs(d['study_kind'])[:160]+' || '+d.get('notes','')[:160]))
 print(kinds)
 for x in prob: print(' | '.join(map(str,x)))

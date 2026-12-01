@@ -669,6 +669,22 @@ the two do not duplicate.
 - Remaining 2,542 papers submitted in one batch, estimate $37.62
   (measured cost per paper + 15%); projected total $46.77.
 
+**Rerun finished (2026-12-01 evening).** 3,573 of 3,600 papers have a
+valid result (558 Codex, 3,015 Claude); 27 have none (failed validation
+twice; 6 priority 1, 6 priority 2, 15 priority 3; list in
+`missing_after_claude.txt` in the bundle). Claude spend $40.49 (pilot
+$0.73, first passes $36.28, retries $3.48). Main batch: 2,384 / 2,542
+valid at first; retries recovered 62 / 70 and 139 / 158.
+
+study_kind over all 3,573: amplicon 2,240; shotgun metagenome 556;
+isolate or culture 385; other 238; metatranscriptome 112; qPCR / ddPCR
+29; unclear 13. `audit_results.py`: no primer sequence outside its own
+quote (now enforced by the validator); 147 numbers not literally in
+their quote (sums of two-phase PCR programmes, PDF-split numbers); 15
+controls coded "0" (paper says none used); unused regex hints (541 names,
+463 sequences) are the qPCR / isolate / clone / adapter primers the
+results explain in notes.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
