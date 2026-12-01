@@ -23,8 +23,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import glob
 import json
+import re
+import threading
 import subprocess
 import sys
 import time
@@ -33,6 +36,8 @@ from pathlib import Path
 
 CODEX_GLOB = str(Path.home() / ".vscode/extensions/openai.chatgpt-*/bin/macos-aarch64/codex")
 MIN_NEW = 5
+USAGE_LIMIT = "hit your usage limit"
+QUOTA_LOCK = threading.Lock()
 PROMPT = (
     "Follow AGENTS.md. Read review_notes.md first. In this session do exactly the papers listed in {queue} "
     "(one paper_id per line; skip any that already has a valid result), validate each, then append your "
@@ -58,14 +63,48 @@ def valid_ids(bundle: Path, ids: list[str]) -> set[str]:
     return out
 
 
-def run_session(codex: str, bundle: Path, queue: Path) -> int:
+def run_session(codex: str, bundle: Path, queue: Path) -> tuple[int, str]:
     out = bundle / "sessions" / f"{queue.stem}_{time.strftime('%H%M%S')}.txt"
     with open(out, "w") as fh:
         proc = subprocess.run(
-            [codex, "exec", "-C", str(bundle), "-s", "workspace-write", "--skip-git-repo-check",
+            [codex, "exec", "--json", "-C", str(bundle), "-s", "workspace-write", "--skip-git-repo-check",
              "-o", str(out.with_suffix(".last.txt")), PROMPT.format(queue=f"queues/{queue.name}")],
             stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-    return proc.returncode
+    return proc.returncode, out.read_text(errors="replace")[-4000:]
+
+
+def quota_ok(codex: str) -> bool:
+    probe = subprocess.run([codex, "exec", "--json", "-s", "read-only", "--skip-git-repo-check",
+                            "Reply with the word ok."], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    return USAGE_LIMIT not in probe.stdout + probe.stderr
+
+
+def wait_for_quota(bundle: Path, codex: str, text: str) -> None:
+    """Sleep until the time in "try again at 3:03 PM" (+3 min), else 1 h; then
+    probe with a tiny request until it works. Respects STOP. Probes first, so
+    a worker that queued behind another worker's wait returns at once."""
+    if quota_ok(codex):
+        return
+    m = re.search(r"try again at (\d{1,2}):(\d{2})\s*([AP]M)", text)
+    wait = 3600.0
+    if m:
+        h, mi = int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0), int(m.group(2))
+        now = datetime.datetime.now()
+        target = now.replace(hour=h, minute=mi, second=0, microsecond=0)
+        if target <= now:
+            target += datetime.timedelta(days=1)
+        wait = (target - now).total_seconds() + 180
+    while True:
+        log(bundle, f"usage limit: waiting {wait / 60:.0f} min")
+        end = time.time() + wait
+        while time.time() < end:
+            if (bundle / "STOP").exists():
+                return
+            time.sleep(60)
+        if quota_ok(codex):
+            log(bundle, "usage limit lifted")
+            return
+        wait = 1800.0
 
 
 def main() -> None:
@@ -91,6 +130,7 @@ def main() -> None:
                 f"{args.workers} workers, codex {Path(codex).parts[-4]}")
 
     state = {"weak_streak": 0, "stop": False}
+    continue_attempts: list[Path] = []
 
     def work(q: Path) -> None:
         for attempt in (1, 2):
@@ -101,12 +141,19 @@ def main() -> None:
             before = valid_ids(bundle, ids)
             if len(before) == len(ids):
                 return
+            with QUOTA_LOCK:  # another worker may be waiting out the quota
+                pass
             t0 = time.time()
-            rc = run_session(codex, bundle, q)
+            rc, tail = run_session(codex, bundle, q)
             after = valid_ids(bundle, ids)
             new = len(after) - len(before)
             log(bundle, f"{q.name} attempt {attempt}: rc={rc}, +{new} valid ({len(after)}/{len(ids)}), "
                         f"{(time.time() - t0) / 60:.0f} min")
+            if USAGE_LIMIT in tail:
+                with QUOTA_LOCK:
+                    wait_for_quota(bundle, codex, tail)
+                continue_attempts.append(q)
+                return
             if new < MIN_NEW and len(after) < len(ids):
                 state["weak_streak"] += 1
                 if state["weak_streak"] >= 2:
@@ -118,8 +165,12 @@ def main() -> None:
             if len(after) == len(ids):
                 return
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(work, queues))
+    pending = queues
+    while pending and not state["stop"]:
+        continue_attempts: list[Path] = []
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            list(pool.map(work, pending))
+        pending = continue_attempts
     final = valid_ids(bundle, order)
     log(bundle, f"end: {len(final)} of {len(order)} papers have a valid result")
 
