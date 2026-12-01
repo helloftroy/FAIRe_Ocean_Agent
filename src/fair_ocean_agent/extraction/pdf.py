@@ -137,13 +137,61 @@ def extract_pdf_text(content: bytes | str | Path | BinaryIO) -> str:
     return _PAGE_BREAK.join(page.text for page in pages if page.text).strip()
 
 
+# 2026-11-30 (explore.md A2b): when the heading detector misses the
+# Methods heading, PCR paragraphs end up in a section that is never sent
+# (10.1111/mec.15698: Introduction + Methods folded into "Abstract"; the
+# sent section was mostly Results; 10.1111/j.1755-0998.2011.03081.x: no
+# section sent at all). Sentences about primers/PCR/controls in unsent,
+# non-Results sections are recovered and sent first.
+_RECOVER_SENTENCE_RE = re.compile(
+    r"\bprimers?\b|\bPCRs?\b|\bamplif|negative\s+controls?|\bblanks?\b|no[-\s]template|"
+    r"DNA\s+(?:was|were)\s+extracted|extraction\s+kit|\bsequenced\s+(?:on|using|with)\b|library\s+prep",
+    re.IGNORECASE,
+)
+_NOT_RECOVERED_TITLE_RE = re.compile(
+    r"acknowledg|references|bibliography|literature\s+cited|results?|discussion|conclusions?|"
+    r"author\s+contributions|conflict|funding",
+    re.IGNORECASE,
+)
+_PDF_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[])")
+MAX_RECOVERED_CHARS = 12000
+
+
+def _recovered_method_sentences(sections: list["PdfSection"], selected_titles: set[str]) -> str:
+    chunks: list[str] = []
+    for section in sections:
+        if section.title in selected_titles or _NOT_RECOVERED_TITLE_RE.search(section.title) or not section.text:
+            continue
+        sentences = [s for s in _PDF_SENTENCE_SPLIT_RE.split(" ".join(section.text.split())) if s]
+        keep = sorted({j for i, s in enumerate(sentences) if _RECOVER_SENTENCE_RE.search(s)
+                       for j in (i - 1, i, i + 1) if 0 <= j < len(sentences)})
+        if keep:
+            chunks.append(" ".join(sentences[j] for j in keep))
+    return "\n\n".join(chunks)[:MAX_RECOVERED_CHARS]
+
+
 def extract_pdf_sections(content: bytes | str | Path | BinaryIO, max_chars: int = 40000) -> list[dict]:
     """Return relevant PDF sections in the same shape as JATS extraction.
 
     Includes subsections under a Methods-like heading until a Results,
-    Discussion, Conclusions, or References heading is reached.
+    Discussion, Conclusions, or References heading is reached. When no
+    Methods heading was found, primer/PCR/control sentences from unsent
+    sections are recovered and sent first (see _recovered_method_sentences).
     """
     sections = split_pdf_sections(extract_pdf_pages(content))
+    if not any(_METHODS_ROOT_RE.search(section.title) for section in sections):
+        selected_once = _select_pdf_sections(sections, max_chars)
+        recovered = _recovered_method_sentences(sections, {item["title"] for item in selected_once})
+        if recovered:
+            first = {"title": "Methods (recovered sentences)", "text": recovered,
+                     "page_start": None, "page_end": None}
+            rest = _select_pdf_sections(sections, max_chars - len(recovered))
+            return [first, *rest]
+        return selected_once
+    return _select_pdf_sections(sections, max_chars)
+
+
+def _select_pdf_sections(sections: list["PdfSection"], max_chars: int) -> list[dict]:
     selected: list[dict] = []
     total_chars = 0
     under_methods = False

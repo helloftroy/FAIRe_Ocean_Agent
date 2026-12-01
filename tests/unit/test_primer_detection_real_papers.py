@@ -110,3 +110,20 @@ def test_species_description_with_universal_primers_is_not_metabarcoding():
         (("Methods", community),), locator_prefix="paper:test", active_flags=frozenset({"pcr_0_1"})
     )
     assert "metabarcoding" in {f.raw_value for f in facts if f.fact_type_candidate == "assay_type"}
+
+
+def test_recovers_pcr_sentences_when_no_methods_heading_was_found():
+    """2026-11-30 (explore.md A2b, 10.1111/mec.15698): without a detected
+    Methods heading, the PCR paragraph sat in an unsent section."""
+    from fair_ocean_agent.extraction.pdf import PdfSection, _recovered_method_sentences
+
+    sections = [
+        PdfSection("Abstract", "Platforms change benthic communities. PCRs were performed in three replicates. "
+                   "PCR-negative controls were included in each session. We thank the crew.", 1, 1),
+        PdfSection("Results", "PCR products differed between stations.", 2, 2),
+        PdfSection("REFERENCES", "Smith J (2015) PCR primers. J Mol.", 3, 3),
+    ]
+    recovered = _recovered_method_sentences(sections, set())
+    assert "PCR-negative controls were included" in recovered
+    assert "differed between stations" not in recovered
+    assert "Smith J" not in recovered
