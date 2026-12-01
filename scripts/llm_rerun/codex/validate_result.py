@@ -26,6 +26,19 @@ FIELD_KEYS = ("neg_cont_0_1", "neg_cont_type", "pos_cont_0_1", "samp_collect_dev
 SEQUENCE_RE = re.compile(r"^[ACGTRYSWKMBDHVNI]{10,60}(?: \| [ACGTRYSWKMBDHVNI]{10,60})*$")
 NUMBER_RE = re.compile(r"^\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?$")
 MAX_QUOTE = 400
+# Sanity checks on field content (added 2026-12-01 after a result whose
+# fields from nucl_acid_ext_lysis on were shifted by one slot).
+PLATFORM_RE = re.compile(r"^(Illumina|Ion Torrent|PacBio|Oxford Nanopore|454|Roche 454|Sanger|BGI|MGI|DNBSEQ|"
+                         r"Element|Singular|Ultima)\b[^|]*$|^.+ \| .+$", re.I)
+MODEL_WORDS_RE = re.compile(r"MiSeq|HiSeq|NovaSeq|NextSeq|iSeq|MiniSeq|GS FLX|\bPGM\b|\bS5\b|Sequel|MinION|"
+                            r"GridION|PromethION|RS II|3730|3500", re.I)
+NOT_INSTRUMENT_RE = re.compile(r"\bkit\b|reagent|chemistry|cycles|\bOTU|\bASV|%", re.I)
+NOT_SEQ_KIT_RE = re.compile(r"\bOTU|\bASV|%|swarm|DADA|UPARSE|UNOISE|deblur|cluster", re.I)
+NOT_LYSIS_RE = re.compile(r"^(Illumina|Ion Torrent|PacBio|Oxford Nanopore|454)$", re.I)
+OTU_METHOD_RE = re.compile(r"OTU|ASV|ESV|ZOTU|%|DADA|deblur|swarm|UNOISE|UPARSE|cluster|denois|USEARCH|VSEARCH|"
+                           r"CD-HIT|mothur|QIIME|exact sequence|oligotyp|MED\b|entropy decomposition|SymPortal|phylotype", re.I)
+ODD_HYPHEN_RE = re.compile(r"[‐‑‒–—―]")
+SPLIT_NAME_RE = re.compile(r"\d\s+[FRfr]$|^[A-Za-z]\s+[-‐]")
 
 
 def squash(text: str) -> str:
@@ -102,6 +115,11 @@ def validate(result_path: Path) -> list[str]:
                 errors.append(f"assays[{i}].{key}: number only (or a range like 50-55)")
             if key == "target_subfragment" and re.search(r"\d{2,4}[FR]\b|primer", value):
                 errors.append(f"assays[{i}].target_subfragment: looks like a primer name")
+            if key in ("target_gene", "target_subfragment", "pcr_primer_name_forward", "pcr_primer_name_reverse"):
+                if ODD_HYPHEN_RE.search(value):
+                    errors.append(f"assays[{i}].{key}: use a plain hyphen '-' in the value (the quote keeps the original)")
+                if SPLIT_NAME_RE.search(value):
+                    errors.append(f"assays[{i}].{key}: remove the space PDF text put inside the name (\"27 F\" -> \"27F\")")
     fields = data.get("fields")
     if not isinstance(fields, dict):
         errors.append("fields must be an object")
@@ -116,6 +134,22 @@ def validate(result_path: Path) -> list[str]:
         check_item(f"fields.{key}", item, paper, errors)
         if key in ("neg_cont_0_1", "pos_cont_0_1") and isinstance(item, dict) and item.get("value") not in ("0", "1"):
             errors.append(f"fields.{key}: value must be \"0\" or \"1\" (or the whole item null)")
+        value = item.get("value") if isinstance(item, dict) and isinstance(item.get("value"), str) else None
+        if value is None:
+            continue
+        if key == "platform" and (not PLATFORM_RE.match(value) or MODEL_WORDS_RE.search(value)):
+            errors.append("fields.platform: technology/company only (\"Illumina\", \"Ion Torrent\", \"454\"); "
+                          "the model goes in instrument. Check that fields are not shifted by one key")
+        if key == "instrument" and NOT_INSTRUMENT_RE.search(value):
+            errors.append("fields.instrument: looks like a kit or a clustering method, not an instrument model. "
+                          "Check that fields are not shifted by one key")
+        if key == "seq_kit" and NOT_SEQ_KIT_RE.search(value):
+            errors.append("fields.seq_kit: looks like a clustering method (otu_seq_comp_appr), not a kit")
+        if key == "nucl_acid_ext_lysis" and NOT_LYSIS_RE.match(value):
+            errors.append("fields.nucl_acid_ext_lysis: a sequencing platform is not a lysis method")
+        if key == "otu_seq_comp_appr" and not OTU_METHOD_RE.search(value):
+            errors.append("fields.otu_seq_comp_appr: should name the clustering/denoising approach "
+                          "(\"97% OTUs with ...\", \"DADA2 ASVs\"); a reference database goes in otu_db")
     if not isinstance(data.get("notes", ""), str):
         errors.append("notes must be a string")
     return errors

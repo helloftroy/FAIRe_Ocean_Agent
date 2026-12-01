@@ -524,6 +524,39 @@ them as binary): replaced by U+FFFD in the bundle and in build_bundle.py;
 the validator maps NUL to U+FFFD so old quotes still match. Six pilot
 results are to be redone, then 30 papers in manifest order.
 
+**Codex batch 2 (2026-12-01): 30 papers in manifest order + 6 redone.**
+The six redone pilot results follow the new rules (watres: 515F/806R
+assay, "Illumina HiSeq 4000 | Illumina MiSeq"; storage solutions and
+the CleanAll kit cleared; LSU1 for both directions; mec_15698 primers
+stay null, Table S2 only).
+- study_kind: 28 amplicon, 2 other (both computational protocol papers:
+  mOTUs, EasyAmplicon). Correct.
+- Primer names in 25 of 28 amplicon papers; sequences in 15. The three
+  without names refer to absent supplementary tables (edn3_8: four
+  assays) or report only "Leray" (ece3_11631). Regex hints with Illumina
+  adapter tails (ece3_10099) were trimmed to the primer correctly.
+- Fill among the 30 (non-null): otu_seq_comp_appr 27, platform 27,
+  instrument 26, otu_db 23, samp_store_temp 21, nucl_acid_ext_kit 20,
+  neg_cont 19, samp_store_dur 19, samp_vol_we_dna_ext 18,
+  samp_collect_device 17, seq_kit 15, lysis 13, size_frac 13,
+  samp_store_sol 10, filter_material 7, pos_cont 4.
+- **Error found: shifted fields** in 2 of 30 (ece3_4213, edn3_70014):
+  from nucl_acid_ext_lysis on, each value sits one key early (platform in
+  lysis, instrument in platform, kit in instrument, clustering in
+  seq_kit, database in otu_seq_comp_appr). Quotes were valid, so the old
+  validator passed them. Validator now checks field content (platform
+  technology only; instrument not a kit; seq_kit not clustering; lysis not
+  a platform; otu_seq_comp_appr names a method) and catches both; Codex
+  redoes them.
+- Cosmetic: Unicode hyphens and PDF-split names ("27 F", "S -DBact") in
+  primer names; fixed in place by the reviewer in 10 results (values only,
+  quotes untouched) and now rejected by the validator.
+- Open, minor: ece3_10869 reports "V3-V4" with 27F/1492R on PacBio (the
+  paper says so; full-length primers). "Leray" used as subfragment and as
+  a set-only primer name.
+
+Next: 2 fixes, then 50 papers in manifest order.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

@@ -83,7 +83,13 @@ Every value is either `null` (the paper does not say) or
 and line breaks may differ), at most 400 characters, and it must contain
 the information. When a value combines several places (two kits for two
 sample types), give a list of quotes and join the values with " | ". Do not repair or join words inside the quote; put the
-cleaned form in `value`.
+cleaned form in `value`. In values use a plain hyphen "-" and remove
+spaces PDF text inserted into names ("27 F" -> "27F").
+
+Write each field by its key and check that the quote supports that key:
+the validator flags values that look shifted by one key (a platform in
+`nucl_acid_ext_lysis`, a kit in `instrument`, a clustering method in
+`seq_kit`).
 
 ### study_kind (one of)
 
@@ -145,8 +151,8 @@ sequencing primers): mention them in `notes`.
 - `nucl_acid_ext_kit`: the DNA/RNA extraction kit, name and maker; not
   clean-up, concentration or PCR-purification kits. `nucl_acid_ext_lysis`:
   lysis method if stated (bead beating, enzymatic ...).
-- `platform`: e.g. "Illumina", "Ion Torrent", "PacBio", "Oxford
-  Nanopore", "454". `instrument`: model, e.g. "Illumina MiSeq". When the
+- `platform`: the technology only, e.g. "Illumina", "Ion Torrent",
+  "PacBio", "Oxford Nanopore", "454"; never the model. `instrument`: model, e.g. "Illumina MiSeq". When the
   paper used different instruments for different data (HiSeq for
   metagenomes, MiSeq for amplicons), give both joined with " | ".
   `seq_kit`: e.g. "MiSeq Reagent Kit v3 (600 cycles)".
