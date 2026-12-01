@@ -453,6 +453,47 @@ d7cf3f "0" because its paragraph was not sent), target_subfragment junk
 1993 species description (e08a07), names like "ss5Z", "ITSintfor2",
 "7.4-Forw" (no F/R form) not found by the regex.
 
+### A2e. LLM + regex rerun with Codex (plan, 2026-11-30)
+
+User decision: rerun the paper extraction (LLM and regex) before the next
+remap, with Codex first and the Claude API for whatever remains.
+
+**Structure (scripts/llm_rerun/):**
+1. `make_study_list.py` (local) -> `reference/llm_rerun/studies_2026-11-30.csv`:
+   the 3,625 export studies with full text, priority 1 = amplicon with
+   data (1,632), 2 = other with data (734), 3 = no deposited data (1,259).
+2. `build_bundle.py` (cluster, `cluster/run_llm_rerun_bundle.sbatch`,
+   read-only, offline): one `papers/<paper_id>.md` per paper (studies
+   sharing a DOI share a file) with the text the fixed extractors select
+   (local PDF first, else cached Europe PMC XML; section recovery A2d),
+   the abstract and the new regex results as hints; `manifest.csv`;
+   `regex_facts.jsonl` = new deterministic facts per study (the regex half
+   of the rerun); `skipped.csv`. Packed to
+   `data/llm_rerun_2026-11-30.tar.gz` (text only, no PDFs needed on the
+   laptop).
+3. Codex works in the unpacked folder: `AGENTS.md` (instructions, read by
+   Codex automatically), `example_result.json`, `validate_result.py`
+   (standard library only). Output `results/<paper_id>.json`: study_kind,
+   one entry per sequenced marker (gene, region, primer names/sequences/
+   references, amplicon size, annealing temperature, cycles) and 17 method
+   fields; every value carries a verbatim quote that the validator finds
+   in the paper file; "not reported" is null, never 0.
+4. Loader (not written yet; needs approval, runs on the cluster under the
+   usual writer-job guard): validated results -> raw_facts with their own
+   extraction_method, old LLM and regex facts for the same fields marked
+   rejected (kept, so it can be rolled back); regex_facts.jsonl replaces
+   the old deterministic facts. Then remap + export.
+
+**Why Codex should not edit the database directly:** the database is on
+the cluster (Codex runs on the laptop); other jobs read and write it;
+values written by hand bypass provenance (source, quote, method) and the
+validator; and a file per paper can be checked, redone, compared with a
+second model and rolled back.
+
+Pilot: a hand-written result for 10.1007/s00227-023-04235-y validates;
+the validator rejects invented quotes, bad sequences, missing keys and
+non-0/1 control values.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

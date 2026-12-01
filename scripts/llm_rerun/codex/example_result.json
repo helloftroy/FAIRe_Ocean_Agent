@@ -1,0 +1,39 @@
+{
+  "paper_id": "10_1007_s00227_023_04235_y",
+  "study_kind": {"value": "amplicon", "quote": "Extracted DNA was stored at – 80 °C for two weeks prior to 16S rRNA amplicon sequencing"},
+  "assays": [
+    {
+      "target_gene": {"value": "16S rRNA", "quote": "The hypervariable V3 and V4 regions of the bacterial 16S rRNA gene were amplified"},
+      "target_subfragment": {"value": "V3-V4", "quote": "The hypervariable V3 and V4 regions of the bacterial 16S rRNA gene were amplified"},
+      "pcr_primer_name_forward": {"value": "341F", "quote": "amplified using the primers 341F (5’–CCT AYG GGRBG- CASCAG-3’)"},
+      "pcr_primer_name_reverse": {"value": "805R", "quote": "and 805R (5’–GAC TAC HVGGG TAT C-TAA TCC -3’)"},
+      "pcr_primer_forward": {"value": "CCTAYGGGRBGCASCAG", "quote": "341F (5’–CCT AYG GGRBG- CASCAG-3’)"},
+      "pcr_primer_reverse": {"value": "GACTACHVGGGTATCTAATCC", "quote": "805R (5’–GAC TAC HVGGG TAT C-TAA TCC -3’)"},
+      "pcr_primer_reference_forward": {"value": "Klindworth et al. 2013", "quote": "(Klindworth et al. 2013), prior to sequencing on the Illumina MiSeq platform"},
+      "pcr_primer_reference_reverse": {"value": "Klindworth et al. 2013", "quote": "(Klindworth et al. 2013), prior to sequencing on the Illumina MiSeq platform"},
+      "ampliconSize": null,
+      "annealingTemp": null,
+      "pcr_cycles": null
+    }
+  ],
+  "fields": {
+    "neg_cont_0_1": {"value": "1", "quote": "DNA extractions were performed alongside three kit blanks, which were subsequently included in all sequencing analysis to exclude kit contaminants."},
+    "neg_cont_type": {"value": "extraction kit blank", "quote": "DNA extractions were performed alongside three kit blanks"},
+    "pos_cont_0_1": null,
+    "samp_collect_device": {"value": "10 L presterilised plastic container | hammer and chisel", "quote": ["collected from the surface at each reef site using 10 L presterilised plastic containers", "collected using a hammer and chisel"]},
+    "size_frac": {"value": "0.22 um", "quote": "filtered in triplicate through 47 mm, 0.22 μm pore-size membrane filters"},
+    "filter_material": {"value": "polyvinylidene fluoride (Millipore Durapore PVDF)", "quote": "(Millipore, DURAPORE PVDF 0.22 μm WH PL)"},
+    "samp_vol_we_dna_ext": {"value": "3 L | 100 ug", "quote": ["and then 3 L of sample", "DNA was extracted from approximately 100 μg of the substrate sample"]},
+    "samp_store_temp": {"value": "-80 C", "quote": "where they were stored at – 80 °C"},
+    "samp_store_sol": null,
+    "samp_store_dur": null,
+    "nucl_acid_ext_kit": {"value": "PowerWater DNA Isolation Kit (QIAGEN) | DNeasy Blood and Tissue Kit (Qiagen)", "quote": ["DNA was extracted from the membrane filters using the PowerWater DNA isolation Kit (QIAGEN)", "using a DNeasy Blood and Tissue kit (Qiagen)"]},
+    "nucl_acid_ext_lysis": null,
+    "platform": {"value": "Illumina", "quote": "prior to sequencing on the Illumina MiSeq platform"},
+    "instrument": {"value": "Illumina MiSeq", "quote": "prior to sequencing on the Illumina MiSeq platform"},
+    "seq_kit": null,
+    "otu_seq_comp_appr": {"value": "DADA2 ASVs (QIIME 2 2020.6)", "quote": "The DADA2 plugin was used to denoise the data"},
+    "otu_db": {"value": "SILVA v138", "quote": "against the SILVA v138 database"}
+  },
+  "notes": "Coral tissue samples preserved in RNAlater (substrate 'preserved in the same manner as coral samples'); coral-specific methods text appears truncated in the PDF extraction."
+}
