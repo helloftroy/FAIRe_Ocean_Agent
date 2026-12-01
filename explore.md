@@ -685,6 +685,36 @@ controls coded "0" (paper says none used); unused regex hints (541 names,
 463 sequences) are the qPCR / isolate / clone / adapter primers the
 results explain in notes.
 
+**Loader and remap (built 2026-12-01; user approved overwriting the old
+paper values, keeping fields the rerun did not cover).**
+`scripts/llm_rerun/load_results.py` (tests:
+`tests/unit/test_llm_rerun_loader.py`), cluster job
+`cluster/run_load_rerun.sbatch` (dry run by default; `LOAD_APPLY=1` backs
+up the database, loads, then re-maps the loaded studies and the studies
+sharing samples with them via `remap_all.py --studies`).
+- Retired (review_status = rejected, reversible): old paper-text and
+  supplement facts (LLM, judged search, section-category, regex, primer
+  citations, primer-library inherited sequences) whose mapping targets any
+  of the 28 covered FAIRe fields + assay_type; all old regex facts.
+  Repository facts and paper facts for other fields stay. Needed because
+  mapping keeps the oldest fact per field.
+- Added: one fact per non-null result value, extraction_method
+  `llm_rerun_2026_12`, quote as evidence, model in confidence_metadata;
+  `study_kind` as its own fact (for the funnel population); assay_type
+  metabarcoding / targeted / "other: ..." from study_kind. Papers with
+  several assays get one ASSAY entity each (one projectMetadata row per
+  assay); single-assay papers stay study-level. New regex facts are added
+  only for fields the LLM result does not cover.
+- Every result value passes its mapping transform (checked on all 3,573
+  results, 0 dropped). `neg_cont_type` has no FAIRe target and is stored
+  only.
+
+**Mapping speed fix (619542c).** Same pattern as the export bug
+(029003d): per-sample / per-run queries that SQLite can answer from a
+study-wide index. Now one query per study for the leftover-attribute
+pass, the sample-type lookup, the materialSampleID lookup and the
+experiment-run materialisation. Not yet timed on the cluster database.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
