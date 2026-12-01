@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""What kinds of samples are in the dataset? Four panels (2026-11-30):
-  a  where: distinct sampling locations (lat/lon rounded to 0.1 deg)
-  b  when: samples per collection year (eventDate)
-  c  what: sample type, from env_medium (then env_local_scale /
+"""What kinds of samples are in the dataset? Five panels (2026-12-01):
+  a  where, sample density: one dot per sampling location (lat/lon
+     rounded to 0.1 deg), coloured by its number of samples (log)
+  b  where, study density: the same dots coloured by the number of
+     independent studies there (distinct home studies, log)
+  c  when: samples per collection year (eventDate)
+  d  what: sample type, from env_medium (then env_local_scale /
      env_broad_scale / host_species), grouped into broad classes
-  d  which marker: the study's target gene(s), per sample
+  e  which marker: the study's target gene(s), per sample
 All panels count samples (sampleMetadata rows); controls are their own
 sample-type class. A sample shared by several studies counts once, under
-its home study (the first internal_study_id). No title baked in.
+its home study (the first internal_study_id). Denser dots are drawn on
+top. No title baked in.
 
 Writes OUT_DIR/dataset_overview.{pdf,svg,png} and
-OUT_DIR/dataset_overview_counts.csv (every bar's count).
+OUT_DIR/dataset_overview_counts.csv (every bar's count; one row per map
+location with its samples and studies).
 
 Land outlines: Natural Earth 1:110m land v5.1.2 (public domain),
 reference/natural_earth/ne_110m_land.geojson.
@@ -30,6 +35,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, LogNorm  # noqa: E402
+from matplotlib.ticker import FuncFormatter, LogLocator  # noqa: E402
 
 csv.field_size_limit(10**9)
 plt.rcParams.update({"font.family": "Arial", "font.size": 7, "pdf.fonttype": 42, "svg.fonttype": "none"})
@@ -43,6 +50,8 @@ LAND_EDGE = "#c9c8c1"
 LAND_FILE = Path(__file__).resolve().parents[2] / "reference/natural_earth/ne_110m_land.geojson"
 
 NOT_REPORTED = "Not reported"
+SAMPLES_CMAP = LinearSegmentedColormap.from_list("samples", ["#c4dbf7", "#7fb0ec", "#2a78d6", "#14448a", "#0a2149"])
+STUDIES_CMAP = LinearSegmentedColormap.from_list("studies", ["#f8d6b0", "#f2b26b", "#d9731c", "#9a4a0c", "#4f2405"])
 
 
 def present(v: str) -> bool:
@@ -167,6 +176,35 @@ def style(ax):
     ax.tick_params(colors=INK_2, labelsize=6.5, width=0.5, length=2.5)
 
 
+def density_map(fig, rect, sites, values, cmap, label):
+    ax = fig.add_axes(rect)
+    for ring in land_polygons():
+        xs, ys = zip(*ring)
+        ax.fill(xs, ys, color=LAND, edgecolor=LAND_EDGE, linewidth=0.3, zorder=1)
+    order = sorted(sites, key=lambda s: values[s])  # densest drawn last, on top
+    sc = ax.scatter([s[1] for s in order], [s[0] for s in order], c=[values[s] for s in order], s=2.6,
+                    cmap=cmap, norm=LogNorm(vmin=1, vmax=max(values.values())), linewidths=0, zorder=2,
+                    rasterized=True)
+    ax.set_xlim(-180, 180)
+    ax.set_ylim(-90, 90)
+    ax.set_aspect("equal")
+    ax.set_xticks(range(-180, 181, 60))
+    ax.set_yticks(range(-90, 91, 30))
+    ax.set_xticklabels([f"{abs(v)}°{'W' if v < 0 else 'E' if v > 0 else ''}" for v in range(-180, 181, 60)])
+    ax.set_yticklabels([f"{abs(v)}°{'S' if v < 0 else 'N' if v > 0 else ''}" for v in range(-90, 91, 30)])
+    style(ax)
+    cax = fig.add_axes([rect[0] + rect[2] + 0.012, rect[1] + 0.08 * rect[3], 0.012, 0.84 * rect[3]])
+    cb = fig.colorbar(sc, cax=cax)
+    cb.locator = LogLocator(base=10)
+    cb.formatter = FuncFormatter(lambda v, _: f"{v:,.0f}")
+    cb.update_ticks()
+    cb.outline.set_linewidth(0.4)
+    cb.outline.set_edgecolor(INK_3)
+    cb.ax.tick_params(labelsize=6, colors=INK_2, width=0.4, length=2)
+    cb.set_label(label, fontsize=7, color=INK_2)
+    return ax
+
+
 def main() -> None:
     strict, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -178,6 +216,7 @@ def main() -> None:
 
     n = 0
     sites = collections.Counter()
+    site_studies = collections.defaultdict(set)
     years = collections.Counter()
     types = collections.Counter()
     markers = collections.Counter()
@@ -187,7 +226,9 @@ def main() -> None:
         try:
             lat, lon = float(r["decimalLatitude"]), float(r["decimalLongitude"])
             if -90 <= lat <= 90 and -180 <= lon <= 180:
-                sites[(round(lat, 1), round(lon, 1))] += 1
+                key = (round(lat, 1), round(lon, 1))
+                sites[key] += 1
+                site_studies[key].add(r["internal_study_id"].split("|")[0])
             else:
                 no_loc += 1
         except ValueError:
@@ -200,29 +241,20 @@ def main() -> None:
         types[sample_type(r)] += 1
         markers[marker.get(r["internal_study_id"].split("|")[0], NOT_REPORTED)] += 1
 
-    fig = plt.figure(figsize=(7.2, 7.4), facecolor=SURFACE)
-    # a: map
-    ax = fig.add_axes([0.04, 0.575, 0.92, 0.41])
-    for ring in land_polygons():
-        xs, ys = zip(*ring)
-        ax.fill(xs, ys, color=LAND, edgecolor=LAND_EDGE, linewidth=0.3, zorder=1)
-    pts = list(sites)
-    ax.scatter([p[1] for p in pts], [p[0] for p in pts], s=2.2, color=C_BAR, alpha=0.55,
-               linewidths=0, zorder=2, rasterized=True)
-    ax.set_xlim(-180, 180)
-    ax.set_ylim(-90, 90)
-    ax.set_aspect("equal")
-    ax.set_xticks(range(-180, 181, 60))
-    ax.set_yticks(range(-90, 91, 30))
-    ax.set_xticklabels([f"{abs(v)}°{'W' if v < 0 else 'E' if v > 0 else ''}" for v in range(-180, 181, 60)])
-    ax.set_yticklabels([f"{abs(v)}°{'S' if v < 0 else 'N' if v > 0 else ''}" for v in range(-90, 91, 30)])
-    style(ax)
-    ax.text(-178, -86, f"{len(sites):,} distinct locations (0.1°), {n - no_loc:,} samples; "
+    n_studies = {s: len(v) for s, v in site_studies.items()}
+    fig = plt.figure(figsize=(7.2, 10.0), facecolor=SURFACE)
+    # a, b: maps
+    ax = density_map(fig, [0.06, 0.695, 0.84, 0.29], sites, sites, SAMPLES_CMAP, "Samples per location")
+    ax.text(-178, -86, f"{len(sites):,} locations (0.1°), {n - no_loc:,} samples; "
             f"{no_loc:,} samples ({100 * no_loc / n:.0f}%) without coordinates",
             fontsize=6, color=INK_2, ha="left", va="bottom")
+    ax = density_map(fig, [0.06, 0.37, 0.84, 0.29], sites, n_studies, STUDIES_CMAP, "Independent studies per location")
+    ax.text(-178, -86, f"{len({s for v in site_studies.values() for s in v}):,} studies with coordinates; "
+            f"a sample shared by several studies counts for its home study",
+            fontsize=6, color=INK_2, ha="left", va="bottom")
 
-    # b: years
-    ax = fig.add_axes([0.08, 0.07, 0.32, 0.405])
+    # c: years
+    ax = fig.add_axes([0.08, 0.065, 0.32, 0.25])
     first, last = 1990, 2026  # export date 2026-11-30: later years are invalid
     early = sum(c for y, c in years.items() if y < first)
     future = sum(c for y, c in years.items() if y > last)
@@ -235,30 +267,33 @@ def main() -> None:
     ax.text(0.02, 0.98, f"before {first}: {early:,} samples\nafter {last} (invalid): {future:,}\nno date: {no_year:,} ({100 * no_year / n:.0f}%)",
             transform=ax.transAxes, fontsize=6, color=INK_2, va="top")
 
-    # c: sample type, d: marker
-    ax = fig.add_axes([0.665, 0.285, 0.20, 0.19])
+    # d: sample type, e: marker
+    ax = fig.add_axes([0.665, 0.195, 0.20, 0.125])
     hbar(ax, SAMPLE_TYPES, [types[t] for t in SAMPLE_TYPES], n, "% of samples")
-    ax = fig.add_axes([0.665, 0.05, 0.20, 0.155])
+    ax = fig.add_axes([0.665, 0.055, 0.20, 0.095])
     hbar(ax, GENE_ORDER, [markers[g] for g in GENE_ORDER], n, "% of samples")
 
-    for x, y, letter in ((0.005, 0.975, "a"), (0.005, 0.49, "b"), (0.445, 0.49, "c"), (0.445, 0.225, "d")):
-        fig.text(x, y, letter, fontsize=9, fontweight="bold", color=INK)
+    for x, y, letter in ((0.005, 0.99, "a"), (0.005, 0.665, "b"), (0.005, 0.315, "c"), (0.445, 0.315, "d"),
+                         (0.445, 0.165, "e")):
+        fig.text(x, y, letter, fontsize=9, fontweight="bold", color=INK, va="top")
     for ext in ("pdf", "svg", "png"):
         fig.savefig(out / f"dataset_overview.{ext}", dpi=300, facecolor=SURFACE)
 
     with open(out / "dataset_overview_counts.csv", "w", newline="") as h:
         w = csv.writer(h)
-        w.writerow(["panel", "category", "samples"])
+        w.writerow(["panel", "category", "samples", "studies"])
         w.writerow(["a", "distinct_locations_0.1deg", len(sites)])
+        for (la, lo), k in sorted(sites.items(), key=lambda kv: -kv[1]):
+            w.writerow(["a_b_location", f"{la},{lo}", k, n_studies[(la, lo)]])
         w.writerow(["a", "samples_with_coordinates", n - no_loc])
         w.writerow(["a", "samples_without_coordinates", no_loc])
         for y in sorted(years):
-            w.writerow(["b", y, years[y]])
-        w.writerow(["b", "no_date", no_year])
+            w.writerow(["c", y, years[y]])
+        w.writerow(["c", "no_date", no_year])
         for t in SAMPLE_TYPES:
-            w.writerow(["c", t, types[t]])
+            w.writerow(["d", t, types[t]])
         for g in GENE_ORDER:
-            w.writerow(["d", g, markers[g]])
+            w.writerow(["e", g, markers[g]])
     print(f"{n:,} samples; wrote {out}/dataset_overview.*")
 
 

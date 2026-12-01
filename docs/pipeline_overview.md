@@ -10,8 +10,8 @@ linked from each section:
 - `correct_to_faire.md`: the strict FAIRe correction and validation;
 - `explore.md`: the analyses, the 20-paper check and the LLM rerun.
 
-Numbers marked **[pending]** need the read-only cluster job
-`cluster/run_source_counts.sbatch` (see section 9).
+Studies per discovery source: section 1d (cluster job
+`cluster/run_source_counts.sbatch`, run 2026-12-01).
 
 ## 0. The pipeline at a glance
 
@@ -104,14 +104,58 @@ The design is broad on purpose: discovery keeps anything environmental
 that is not clearly human, clinical, animal-host or food, and the
 marine screen is done later, per sample (section 7).
 
-**Counts known locally** (August copies; superseded by the cluster run):
+### 1d. How many studies came from each source
+
+From `cluster/run_source_counts.sbatch` (2026-12-01, read-only on the
+cluster database; output in `data/audits/source_counts/`) and
+`scripts/explore/source_table.py` (joins it with the 2026-11-30 export;
+`source_table.csv`).
+
+**Repository crawl funnel** (seed-discovery databases):
+
+| Source | Records crawled | Kept as marine / environmental seeds | Seeds with a linked paper |
+|---|---|---|---|
+| ENA | 14,546 studies (624,866 runs), all marine-tagged | 14,546 | ~5,400 complete with paper, ENA and MGnify together (11,911 "sequence data, no paper") |
+| MGnify | 2,791 studies accepted | 2,791 | (in the ENA figure above) |
+| JGI GOLD | 63,803 studies, 233,504 biosamples, 261,544 sequencing projects | 1,688 studies with a marine term (34,653 biosamples high confidence) | 1,618 primary DOI resolved; 823 reanalysis-only; 596 ambiguous |
+| Qiita | 850 studies (140,987 samples) | 229 (59 high, 170 medium; 621 not marine) | 99 |
+| CNCB GSA | 2,883 projects (38,395 samples) | 2,611 (2,332 high, 279 medium) | 824 (757 projects not yet processed) |
+| MG-RAST | 3,642 projects (2,476 not yet processed) | 780 | 23 (+7 PMID only) |
+
+**Studies in the main database and in the final export** (10,100
+studies; a study can have several sources):
+
+| Source | Studies (any source) | Only this source | Flagged not relevant | In export (any) | In export, only this source | Samples in export (only this source) |
+|---|---|---|---|---|---|---|
+| Seed DOI list (mdp) | 3,228 | 3,149 | 20 | 2,653 | 2,577 | 119,773 |
+| ENA | 1,372 | 1,337 | 2 | 1,347 | 1,314 | 82,876 |
+| MGnify | 230 | 207 | 65 | 160 | 140 | 9,639 |
+| JGI GOLD | 1,923 | 1,859 | 709 | 1,188 | 1,130 | 137,345 |
+| Qiita | 197 | 181 | 101 | 91 | 79 | 23,060 |
+| CNCB GSA | 2,549 | 2,536 | 953 | 1,596 | 1,585 | 33,129 |
+| MG-RAST | 0 | 0 | 0 | 0 | 0 | 0 |
+| Small hand lists ("usual", "m3") | 7 | 1 | 1 | 6 | 1 | 622 |
+| Citation expansion (PubMed cites a BioProject) | 143 | 143 | 0 | 133 | 133 | 354 |
+| No seed row (566 merged into another study) | 575 | 575 | 0 | 39 | 39 | 304 |
+| Several sources | 112 | | | | 104 | 31,943 |
+| **Total** | **10,100** | | **1,840** | | **7,102** | **439,045** |
+
+A sample counts once, under the first of its studies that is in the
+export. Notes:
+- The seed DOI list gives the most studies (2,577 in the export) but
+  JGI GOLD the most samples (137,345). ENA-first seeds keep almost all
+  their studies (1,347 of 1,372); GOLD, CNCB, MGnify and Qiita lose
+  30-50% to the marine curation.
+- **MG-RAST seeds were never loaded** into the main database (780 seeds in
+  its seed database, 0 studies). Only 1,372 of the 14,546 ENA seed
+  studies are in the main database: which subset was ingested is not
+  recorded here (to check).
+- Overlap between sources is small (112 studies have two or more).
+
+### Counts from the August copies (superseded)
+
 - ENA + MGnify seed CSV of 2026-08-25: 8,198 seeds (ENA 5,395, MGnify
   2,791).
-- The August seed database held 2,791 accepted MGnify studies, 14,546
-  ENA studies (624,866 runs), 18,890 publication candidates and 4.95
-  million Europe PMC accession links.
-- GOLD, Qiita, CNCB and MG-RAST seeds were made on the cluster:
-  **[pending]**.
 
 ### 1c. Expansion inside the main pipeline
 
@@ -129,8 +173,10 @@ studies (`workflow/handlers.py`):
 - **Primer reference studies** (`DISCOVER_PRIMER_REFERENCE_STUDIES`):
   a task type that follows primer citations.
 
-**[pending]**: how many studies came from expansion rather than a seed
-(studies with no seed row and `discovery_depth > 0`).
+Citation expansion added 143 studies (all `discovery_depth` 1, trigger
+`bioproject_pubmed_citation`) before it was paused; 133 are in the
+export, but they hold only 354 samples, as citing papers mostly reuse
+data already counted under the original study.
 
 ## 2. Ingest and identity
 
@@ -276,10 +322,8 @@ Found on the Nov 9 snapshot, fixed in code, then applied to the data:
 - **FAIRe-fier** (CSIRO's official validator, commit 15a24a9) on 30 random
   studies (1,289 samples): every error traces to a known decision or a
   validator limitation (`correct_to_faire.md`, Status 2026-11-30).
-- **Source counts** (new, 2026-12-01): `cluster/run_source_counts.sbatch`
-  writes `data/audits/source_counts/`: studies per discovery source and
-  the per-repository funnel from the seed-discovery databases. Results go
-  into section 1.
+- **Source counts** (2026-12-01): `cluster/run_source_counts.sbatch`
+  writes `data/audits/source_counts/`; results in section 1d.
 
 ## 10. Analysis (`explore.md`)
 
@@ -309,7 +353,7 @@ Found on the Nov 9 snapshot, fixed in code, then applied to the data:
   primers and PCR conditions, and 17 method fields, every value with a
   verbatim quote that `validate_result.py` checks. Reviewed in batches by
   Claude against the hand check (`audit_results.py`); rules tightened
-  after each review. Status 2026-12-01: 329 of 3,600 done. The rest may
+  after each review. Status 2026-12-01 13:10: 558 of 3,600 done. The rest may
   go to the **Claude API** (Sonnet, batch) when the Codex allowance runs
   out.
 - **Still to do**: a loader that writes the results as new raw facts and
@@ -318,9 +362,9 @@ Found on the Nov 9 snapshot, fixed in code, then applied to the data:
 
 ## 12. Open questions for the write-up
 
-- Studies per discovery source, and per source in the final export
-  (**[pending]** cluster job).
-- How many studies came from citation expansion before it was paused.
+- Why MG-RAST's 780 seeds were never loaded, and which 1,372 of the
+  14,546 ENA seed studies were (section 1d).
+- What the small "usual" (6 studies) and "m3" (1 study) seed lists were.
 - Whether the data repository adapters (Zenodo, Dryad, PANGAEA ...)
   contributed studies or only links.
 - Side folders not covered here (`omdb_search/`, `phac_recovery/`,

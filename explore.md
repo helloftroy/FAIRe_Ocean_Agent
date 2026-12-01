@@ -108,38 +108,33 @@ studies have one, and publication year is not in the export. Periods after
 - **Wanted:** a breakdown of what kinds of samples the dataset holds
   (location, year, marker, sample type). This is figure O1 below.
 
-## O1b. Sampling density map (2026-12-01)
+## O1b. Overview figure with density maps (2026-12-01)
 
-`figures/sampling_density.{pdf,svg,png}` (new top-level `figures/`
-folder for finished figures; git-ignored like the other renders) and
-`figures/sampling_density_cells.csv` (one row per occupied hexagon), made
-by `scripts/explore/plot_sampling_density.py STRICT_DIR figures`.
+The user found the hexagon version (commit 62a63f9) too low-resolution;
+it was removed. The overview figure now has five panels and is written to
+the top-level `figures/` folder (git-ignored):
+`figures/dataset_overview.{pdf,svg,png}` and
+`figures/dataset_overview_counts.csv`, made by
+`scripts/explore/plot_dataset_overview.py STRICT_DIR figures`.
 
-Two maps on the same hexagon grid (about 3 degrees across, plain
-lon/lat, so cells shrink in area towards the poles), each with its own
-single-hue log colour scale:
-- a. samples per hexagon (blue);
-- b. independent studies per hexagon (orange): distinct home studies, so
-  a sample shared by several studies counts once, under its first
-  internal_study_id.
+- a. one dot per 0.1° location, coloured by samples there (blue, log);
+- b. the same dots coloured by independent studies there (orange, log;
+  distinct home studies, so a shared sample counts once);
+- c. collection year; d. sample type; e. marker (unchanged from O1).
 
-301,362 of 439,045 samples have coordinates, from 2,789 home studies;
-3,815 hexagons are occupied. The densest hexagon holds 8,790 samples;
-the most-studied holds 148 studies. Of the 131 hexagons with >= 500
-samples, only 13 come from one or two studies (for example Ross Sea /
-Antarctic 1,449 samples from one study, Maldives 730), so large sample
-counts mostly mean many groups.
+Denser dots are drawn on top. 15,735 locations, 301,362 samples with
+coordinates (137,683, 31%, without), 2,789 home studies. The counts CSV
+now has one `a_b_location` row per location with its samples and studies.
 
-Most-studied hexagons (centre lon, lat: studies / samples):
-- -90.0, 27.4 northern Gulf of Mexico: 148 / 866 (many studies with few
-  samples each; check whether a shared default coordinate is involved);
-- -64.5, 31.3 Bermuda (BATS): 133 / 8,167;
-- 114.0, 22.2 Hong Kong / Pearl River estuary: 66 / 8,790;
-- -117.0, 32.6 San Diego: 60 / 7,383;
-- -118.5, 33.9 Los Angeles / San Pedro: 53 / 3,495;
-- -81.0, 24.8 Florida Keys: 50 / 3,397;
-- -121.5, 36.5 Monterey Bay: 48 / 3,052;
-- -123.0, 37.8 San Francisco: 44 / 2,257.
+Hot spots from the earlier 3° hexagon count (still valid at that scale):
+of the 131 hexagons with >= 500 samples, only 13 come from one or two
+studies, so large sample counts mostly mean many groups. Most-studied
+cells (centre lon, lat: studies / samples): northern Gulf of Mexico
+(-90.0, 27.4) 148 / 866, many studies with few samples each (check
+whether a shared default coordinate is involved); Bermuda / BATS
+(-64.5, 31.3) 133 / 8,167; Hong Kong / Pearl River (114.0, 22.2)
+66 / 8,790; San Diego 60 / 7,383; Los Angeles 53 / 3,495; Florida Keys
+50 / 3,397; Monterey Bay 48 / 3,052; San Francisco 44 / 2,257.
 
 ## O1. Dataset overview: what kinds of samples (done)
 
