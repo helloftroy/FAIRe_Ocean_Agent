@@ -149,6 +149,43 @@ Possible follow-ups:
 
 ### A1. The reproducibility funnel (headline figure)
 
+**Script:** `scripts/explore/funnel.py`. Output:
+`data/snapshots/faire_strict_work/explore/funnel_paperdef/funnel.{pdf,svg,png,csv}`.
+
+**First version (2026-11-30).** The population is studies with samples
+whose assay_type contains "metabarcoding": 1,472 studies, all with a
+full-text paper, because assay_type is read from the paper.
+
+**Rules:**
+- A study reports a term if any of its samples or assay rows has it (the
+  lenient, best-case reading).
+- Pore size counts only for water studies (475). Other studies count as
+  satisfied, so the pale pore-size bar (87%) includes them.
+
+**Result:** 55 of 1,472 studies (3.7%) report all ten basics.
+
+| Field | Reports field (%) | Cumulative (%) |
+|---|---|---|
+| Latitude / longitude | 70.5 | 70.5 |
+| Collection date | 83.4 | 69.7 |
+| Target gene | 91.8 | 64.3 |
+| Sequencing platform | 96.8 | 64.2 |
+| Forward primer sequence | 31.0 | 20.3 |
+| Reverse primer sequence | 34.4 | 18.6 |
+| Extraction kit | 77.7 | 15.3 |
+| Filter pore size (water) | 86.5 | 13.0 |
+| Volume / mass extracted | 55.3 | 7.8 |
+| Negative controls | 35.2 | 3.7 |
+
+**Next:** re-run with the ENA library_strategy AMPLICON population, from
+`data/audits/detail_sources/library_strategy.csv` (cluster job
+`cluster/run_detail_sources.sbatch`). That population includes studies
+with no paper or a paywalled one, so panel a (all) and panel b (full text)
+will differ.
+
+The rough first pass below (39 / 1,437) counted pore size for every study
+and used a slightly different population.
+
 Of the 1,437 metabarcoding studies with samples, how many report each of 10
 basics needed to repeat the study or reuse its data? The funnel below is
 cumulative: each row counts studies that report that field and every
@@ -188,9 +225,18 @@ ENA record, only in the paper text, or in both? This is the paper's core
 argument: without reading the papers, X% of methods would be lost; without
 the repository, Y% of sample context would be.
 
-- **Data:** the database (`raw_facts.support_type`, plus the source of each
-  standardized value). It is not in the export. This needs a read-only
-  script run on the cluster with the immutable flag.
+- **Data:** the database. It is not in the export.
+  `scripts/explore/detail_sources.py` (cluster:
+  `sbatch --account=191001-364393 cluster/run_detail_sources.sbatch`) follows
+  every present FAIRe value through standardized_value_evidence to its raw
+  facts and their `sources.source_type`. It writes
+  `data/audits/detail_sources/value_sources.csv` (study, field, source,
+  values) and `library_strategy.csv`. The repository / paper / both
+  classification is done locally afterwards.
+- **Lead to check:** in studies without deposited data, `instrument` is 0%
+  filled even when the paper's full text was read (platform 67%). This
+  suggests instrument is only ever mapped from run records, never from the
+  paper.
 - **Plot:** one stacked bar per field: repository only, paper only, both,
   and neither.
 - **Cost:** medium. One script; the cluster run should be fast.
