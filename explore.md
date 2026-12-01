@@ -409,6 +409,50 @@ read-only, one full scan of raw_facts) lists every source type x fact type
 x raw field with counts, to see which repository fields are stored as raw
 facts but never mapped, and which are not fetched at all.
 
+### A2d. Non-LLM fixes from the 20-paper check (2026-11-30)
+
+Raw facts of the 20 studies (`data/audits/gap_check/`, cluster job
+`run_gap_raw_facts.sbatch`) showed that primer names and sequences come
+from the deterministic regex step (`deterministic_text_search_flagging`,
+`extraction/search_flags.py`), not the LLM, so most primer misses were
+code bugs. Fixed, tested on the 20 real PDFs, committed and pushed:
+
+| Commit | Fix | Effect on the 20 papers / export |
+|---|---|---|
+| 8453db6 | Primer names: "X and Y primers", "primers X (...) and Y", "NAME forward/reverse primer" anywhere in the sentence; names need a digit or two capitals (no "archaeal"); PDF glyph repair (`5 0-`, `/H11032` -> 5'/3'); a printed sequence goes to the primer named next to it; only the amplification pair's sequences; labelled adaptor/key sequences skipped | names found in 16 papers (was 7); sequences in 4, none wrong (was 2 papers with wrong reverse sequences: 454 adaptors, sequencing primers) |
+| ca604cc | BioSample `pcr primers`, `pcr_primers`, `target gene`, `target_gene`, `taxonomic identity marker`, `target subfragment` mapped (were only in source_unmapped); parser for 713 distinct real `pcr primers` formats | export: pcr primers 74 studies, target gene 96, target subfragment 53; parser gives both sequences for ~200 of 713 values, the rest are mostly sample codes ("V4V37") or sizes |
+| 8b16aab | Primer references from PDF text: sentence windows (were whole pages), citation within 200 characters of the name (fallback: 80 after "primer"), cited author must be the reference's first author, Vancouver-style references split | wrong references (Geneious, sklearn, BLAST, CAP3, page headers) gone; correct ones (Muyzer, Weisburg, DeLong, Chun) kept |
+| 3f4b9c9 | assay_type regex: weak cues ("universal primers", "multiple taxa", "biodiversity assessment") need community sequencing evidence and no "sp. nov."/"type strain" | 3 species-description papers no longer metabarcoding from the regex (the LLM still says so for 1, e08a07) |
+| 8560ebf | PDF sections: with no Methods heading detected, primer/PCR/control sentences from unsent non-Results sections are recovered and sent first (max 12,000 characters) | mec.15698 PCR-negative-controls paragraph now reaches the model; 10.1111/j.1755-0998.2011.03081.x sent nothing before |
+| 298d15c | instrument from the paper fact `sequencing_platform` (already mapped to platform), only recognised HTS models, written as ENA instrument_model names | instrument had 0 paper values in the export |
+
+Tests: new `tests/unit/test_primer_detection_real_papers.py`,
+`tests/unit/test_mapping_mimarks_primers.py`, two new tests in
+`test_extraction_publication_metadata.py`. Full unit suite: 1,495 pass;
+3 failures (`test_extraction_faire_fields` x2, `test_llm_benchmark` x1)
+fail before these changes too; `test_taxonomic_assay` ordering tests are
+flaky (pass/fail between identical runs) before and after.
+
+**What each fix needs to take effect:**
+- Mapping only (remap + export, no extraction): ca604cc (BioSample
+  attributes), 298d15c (paper instrument).
+- Deterministic extraction rerun (no LLM): 8453db6, 8b16aab, 3f4b9c9.
+  These run inside EXTRACT_TEXT_FACTS together with the LLM calls, so they
+  need a separate "deterministic only" pass over the stored full texts
+  that replaces the old `deterministic_text_search_flagging` and
+  `primer_reference_citation` facts. Not written yet; touches the DB, so
+  it needs the user's approval.
+- 8560ebf changes only what the LLM sees: takes effect when the LLM
+  extraction is rerun (planned Sonnet pass, A2e).
+
+**Still LLM misses (for the Sonnet pass, not fixed here):**
+negative controls judged wrongly (fa115f "0" from "As a quality control
+step, 476 B."; e08a07 "1" from a culture-assay "distilled water blank";
+d7cf3f "0" because its paragraph was not sent), target_subfragment junk
+("7.4-Forw", "ITS reverse", "10-30"), assay_type metabarcoding for a
+1993 species description (e08a07), names like "ss5Z", "ITSintfor2",
+"7.4-Forw" (no F/R form) not found by the regex.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
