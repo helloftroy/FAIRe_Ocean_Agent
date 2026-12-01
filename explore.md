@@ -557,6 +557,33 @@ stay null, Table S2 only).
 
 Next: 2 fixes, then 50 papers in manifest order.
 
+**Codex batch 3 (2026-12-01): 2 fixes + 50 papers; 98 of 98 valid.**
+- study_kind: 41 amplicon, 5 isolate_or_culture, 2 unclear (files with
+  only data-availability text, or sampling without sequencing methods),
+  1 shotgun_metagenome, 1 other (PETase biochemistry). All plausible.
+- `scripts/llm_rerun/audit_results.py BUNDLE [ids]` checks that every
+  primer sequence occurs in its own quote, that every number occurs in its
+  quote, lists controls coded 0, and lists regex-hint names/sequences
+  the result does not use. Batch 3: no sequence outside its quote. Numbers
+  not literally quoted were sums of two-phase programmes (16+25 = 41,
+  5+18 = 23) and one "5 5° C" PDF split. Unused hints were qPCR, DGGE,
+  clone-library, isolate or blocking-oligo primers, each explained in the
+  result notes. One real slip: 10_1002_lom3_10590 took 52 C / 35 cycles
+  from the first-round 27F/1492R PCR for its 341F/785R entry (rule
+  clarified in AGENTS.md; left as is).
+- Independent check: Codex redid the worked-example paper
+  (10_1007_s00227_023_04235_y) without copying example_result.json: same
+  primers and kits, plus RNAlater and storage durations the example missed.
+
+**Unattended run (started 2026-12-01 10:52).** The VS Code extension ships a
+signed-in Codex CLI. `scripts/llm_rerun/run_codex_batches.py BUNDLE --batch
+50 --workers 2` splits the 3,502 remaining papers into 71 queue files and
+runs `codex exec` sessions (workspace-write sandbox) two at a time; each
+queue is validated after its session and retried once. It stops when all
+papers are valid, after two weak sessions in a row (fewer than 5 new valid
+results: usage limit or error), or when BUNDLE/STOP exists. Progress in
+BUNDLE/run_log.txt.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

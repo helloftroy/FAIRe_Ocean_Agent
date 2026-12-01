@@ -125,7 +125,10 @@ sequencing primers): mention them in `notes`.
 - `pcr_primer_reference_forward` / `_reverse`: the citation the paper
   gives for the primer, as written in the text ("Parada et al. 2016").
 - `ampliconSize` (bp, number only), `annealingTemp` (degrees C, number
-  only), `pcr_cycles` (number only) of the first, target PCR.
+  only), `pcr_cycles` (number only) of the PCR that used this entry's
+  primers (not a first-round PCR with other primers, not the index PCR).
+  Touchdown or two-phase programmes: a range for the temperature
+  ("46-62") and the total number of cycles.
 
 ### fields
 
