@@ -1187,7 +1187,11 @@ def _split_text_references(full_text: str) -> list[dict[str, str]]:
         starts_numbered_entry = bool(match and match.group("number"))
         starts_author_entry = bool(
             not starts_numbered_entry
-            and re.match(r"^[A-Z][A-Za-z'`-]+,\s+(?:[A-Z]\.|[A-Z][a-z]+)", line)
+            and (
+                re.match(r"^[A-Z][A-Za-z'`-]+,\s+(?:[A-Z]\.|[A-Z][a-z]+)", line)
+                # Vancouver style, "Wainwright BJ, Afiq-Rosli L, ..." (2026-11-30)
+                or re.match(r"^[A-Z][A-Za-z'`-]+(?:\s+[a-z]{1,3})?\s+[A-Z]{1,3}(?:,|\s+\(|\s*$)", line)
+            )
             and re.search(r"\b(?:19|20)\d{2}[a-z]?\b", line[:160])
         )
         if current_lines and (starts_numbered_entry or starts_author_entry):
@@ -1214,16 +1218,34 @@ def _text_reference_for_numeric_marker(references: list[dict[str, str]], number:
 
 
 def _text_reference_for_author_year(references: list[dict[str, str]], author: str, year: str) -> dict[str, str] | None:
+    # 2026-11-30 (explore.md A2b): the cited author must be the entry's
+    # FIRST author. "Surname anywhere in the first 180 characters" matched
+    # PDF reference blobs merged with page headers ("3166 Page 8 of 8
+    # Wainwright BJ ... Apprill ...") and returned the wrong paper.
     year_base = year[:4]
-    author_folded = author.casefold()
+    first_author_re = re.compile(rf"^\W*(?:\d{{1,3}}\W+)?{re.escape(author)}\b", re.IGNORECASE)
     for entry in references:
         text = entry["text"]
-        if author_folded in text[:180].casefold() and re.search(rf"\b{re.escape(year_base)}[a-z]?\b", text[:240]):
+        if first_author_re.match(text) and re.search(rf"\b{re.escape(year_base)}[a-z]?\b", text[:240]):
             return entry
     return None
 
 
-def _nearest_text_reference(sentence: str, references: list[dict[str, str]], anchor_pos: int) -> tuple[str, dict[str, str]] | None:
+# A primer's citation sits right after (or just before) the primer name /
+# "primers" in the same sentence; anything farther is some other claim's
+# citation (2026-11-30: Geneious, sklearn, BLAST were picked from whole
+# PDF paragraphs).
+_MAX_TEXT_CITATION_DISTANCE = 200
+
+
+def _nearest_text_reference(
+    sentence: str,
+    references: list[dict[str, str]],
+    anchor_pos: int,
+    *,
+    max_distance: int = _MAX_TEXT_CITATION_DISTANCE,
+    after_only: bool = False,
+) -> tuple[str, dict[str, str]] | None:
     candidates: list[tuple[int, str, dict[str, str]]] = []
     for match in _TEXT_NUMERIC_CITATION_RE.finditer(sentence):
         reference = _text_reference_for_numeric_marker(references, match.group("number"))
@@ -1239,21 +1261,39 @@ def _nearest_text_reference(sentence: str, references: list[dict[str, str]], anc
             reference = _text_reference_for_author_year(references, match.group("author"), match.group("year"))
             if reference is not None:
                 candidates.append((abs(paren_match.start() - anchor_pos), f"{match.group('author')} {match.group('year')}", reference))
+    candidates = [c for c in candidates if c[0] <= max_distance]
+    if after_only:
+        candidates = [c for c in candidates if _citation_is_after(sentence, c[1], anchor_pos)]
     if not candidates:
         return None
     _, label, reference = sorted(candidates, key=lambda item: item[0])[0]
     return label, reference
 
 
+def _citation_is_after(sentence: str, label: str, anchor_pos: int) -> bool:
+    """True when the citation labelled `label` (ref<N> or "Author year")
+    appears at or after anchor_pos in sentence."""
+    if label.startswith("ref"):
+        needle = f"[{label[3:]}]"
+    else:
+        needle = label.split()[0]
+    return sentence.find(needle, max(0, anchor_pos - 1)) >= 0
+
+
+_TEXT_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[(])(?<!\bet al\.\s)(?<!\bFig\.\s)(?<!\bca\.\s)")
+
+
 def _text_citation_windows(methods_text: str) -> list[str]:
+    """Sentences, not paragraphs (2026-11-30): PDF text rarely has blank
+    lines, so a "paragraph" was often a whole page."""
     paragraphs = [
         _clean_text(paragraph)
         for paragraph in re.split(r"\n\s*\n+", methods_text)
         if _clean_text(paragraph)
     ]
-    if paragraphs:
-        return paragraphs
-    return [_clean_text(methods_text)] if _clean_text(methods_text) else []
+    if not paragraphs:
+        paragraphs = [_clean_text(methods_text)] if _clean_text(methods_text) else []
+    return [sentence for paragraph in paragraphs for sentence in _TEXT_SENTENCE_SPLIT_RE.split(paragraph) if sentence]
 
 
 def _first_primer_reference_fact(
@@ -1501,7 +1541,14 @@ def extract_primer_reference_citations_from_text(
         context_match = _PRIMER_REFERENCE_CONTEXT_RE.search(sentence)
         if context_match is None:
             continue
-        nearest = _nearest_text_reference(sentence, references, context_match.end())
+        # No primer name to anchor on: only "primers <...> [4]" / "primers
+        # (Smith et al. 2018)" -- the citation must follow the primer word
+        # closely (2026-11-30: "reverse transcriptase (RT) method (5,18)"
+        # and "Tagged primers bearing 8 nucleotides ..." citations were
+        # taken as primer sources).
+        nearest = _nearest_text_reference(
+            sentence, references, context_match.end(), max_distance=80, after_only=True
+        )
         if nearest is None:
             continue
         ref_id, reference = nearest

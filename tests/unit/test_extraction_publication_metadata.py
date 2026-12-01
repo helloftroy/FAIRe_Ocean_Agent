@@ -1149,3 +1149,36 @@ def test_sync_recorded_by_is_idempotent_on_rerun(db_session):
     db_session.commit()
 
     assert db_session.query(RawFact).filter_by(study_id=study.study_id, fact_type_candidate="recordedBy").count() == 1
+
+
+def test_primer_reference_from_text_ignores_citations_of_other_sentences():
+    """2026-11-30 (explore.md A2b): PDF text has few blank lines, so whole
+    pages were one window and the nearest citation could be a software
+    reference (Geneious, sklearn) in another sentence."""
+    text = """
+    Methods
+    Reads were aligned in Geneious (Biomatters 2015). The V3-V4 region was amplified using the primers 341F and 805R.
+    Models were tuned with GridSearchCV (Pedregosa 2011).
+
+    References
+    Biomatters, Ltd. 2015. Geneious 8.1. Auckland.
+    Pedregosa, F. 2011. sklearn. model_selection. GridSearchCV.
+    """
+    facts = extract_primer_reference_citations_from_text(
+        text, {"pcr_primer_name_forward": "341F", "pcr_primer_name_reverse": "805R"}, locator_prefix="pdf"
+    )
+    assert facts == []
+
+
+def test_primer_reference_from_text_requires_cited_author_to_be_first_author():
+    text = """
+    Methods
+    515F (Parada) and 806R (Apprill) primers were used (Apprill et al. 2015).
+
+    References
+    Wainwright BJ, Apprill A, Zahn GL (2015) Some other paper. Mar Biol.
+    """
+    facts = extract_primer_reference_citations_from_text(
+        text, {"pcr_primer_name_forward": "515F", "pcr_primer_name_reverse": "806R"}, locator_prefix="pdf"
+    )
+    assert facts == []
