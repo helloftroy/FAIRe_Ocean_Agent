@@ -11,6 +11,10 @@ is not.
 - `papers/<paper_id>.md`: header, "Regex hints", abstract, Methods text.
   The hints come from a regex search and may be wrong or incomplete;
   check them against the text, never copy them without a quote.
+  Every hint primer sequence must end up either in `assays` (quoted
+  from the Methods sentence that prints it, often with spaces:
+  "5 '-CCT AYG GGR BGC ASC AG-3 '") or in `notes` with the reason it
+  is left out (isolate, qPCR, adapter, blocking oligo ...).
 - `results/<paper_id>.json`: your output, one file per paper.
 - `validate_result.py`: checks one result (or `--all`).
 - `example_result.json`: a finished, valid result for paper

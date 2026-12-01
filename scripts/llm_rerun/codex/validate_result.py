@@ -111,6 +111,13 @@ def validate(result_path: Path) -> list[str]:
             value = item["value"].strip()
             if key in ("pcr_primer_forward", "pcr_primer_reverse") and not SEQUENCE_RE.match(value):
                 errors.append(f"assays[{i}].{key}: sequence must be upper-case IUPAC letters, 10-60 long, no spaces")
+            if key in ("pcr_primer_forward", "pcr_primer_reverse"):
+                q = item["quote"] if isinstance(item["quote"], list) else [item["quote"]]
+                letters = re.sub(r"[^A-Z]", "", " ".join(x for x in q if isinstance(x, str)).upper())
+                for part in value.split(" | "):
+                    if part.strip() and part.strip() not in letters:
+                        errors.append(f"assays[{i}].{key}: sequence {part.strip()} is not in its own quote; "
+                                      "quote the sentence that prints it")
             if key in ("ampliconSize", "annealingTemp", "pcr_cycles") and not NUMBER_RE.match(value):
                 errors.append(f"assays[{i}].{key}: number only (or a range like 50-55)")
             if key == "target_subfragment" and re.search(r"\d{2,4}[FR]\b|primer", value):
