@@ -268,6 +268,81 @@ the repository, Y% of sample context would be.
   and neither.
 - **Cost:** medium. One script; the cluster run should be fast.
 
+### A2b. Hand check of 20 papers: why values are missing (2026-11-30)
+
+User's bet: many "missing although full text read" cells are our misses,
+not the authors'. Checked locally while the detail-sources job ran.
+
+**Sample.** Studies with a local PDF of *their own* paper
+(`bibliographicCitation` DOI; data/local_pdfs, auto_fetched_pdfs,
+new_pdfs_2026-11-12): 299 study × assay rows, 261 PDFs. Among those that
+are metabarcoding with deposited samples, 78 have no forward primer
+sequence and 32 have one. 20 distinct papers drawn at random (seed
+20261130) from the 78. List: `reference/gap_check/studies_2026-11-30.csv`.
+
+**Method.** For each PDF, the project's own extractor
+(`extraction/pdf.py`): `extract_pdf_text` (whole paper) and
+`extract_pdf_sections` (the Methods-like sections, capped at 40,000
+characters, that are sent to the model). Regex search of both for primer
+sequences, primer names, control wording and instrument names; then the
+snippets were read by hand and compared with the export
+(projectMetadata and extras_projectMetadata).
+
+Pitfall found on the way: `associated_resource` holds the paper's whole
+reference list (top DOIs: SILVA 352 studies, DADA2 293, QIIME 223, ...),
+so matching PDFs on it picks cited methods papers. Use
+`bibliographicCitation` for the study's own paper.
+
+**Forward primer, per paper (20):**
+
+| Why it is missing | Papers | Studies (last 6 chars) |
+|---|---|---|
+| Not an amplicon study, mislabelled metabarcoding (species descriptions, ribo-tag metatranscriptome) | 4 | 02eab5, 77de6d, e08a07, 2eecc4 |
+| Primer *names* extracted, sequence not printed and not looked up (515F/806R, 519F/802R, Uni519F/806r, BTH-1F/R) | 4 | 95f010, 5ce328, 11142a, aa7395 |
+| Primer names in the sent Methods text, **not extracted** (341F/805R, 341F/806R, 515F/806R, 9F/541R, 23F/958R, ss5Z/ITSintfor2; 518F found but 926R missed; 515f/806r stored as the name "archaeal") | 8 | e5c5f9, fbe6b7, c67017, 6250c0, 02dda9, 22dd31, 0de8f0, 6a10af |
+| Primer **sequences printed** in the sent text, not extracted (PDF glyph damage: `5 0-`, `/H11032`, sequences split by spaces) | 3 | fa115f, f4ce6c, 51fed2 |
+| Methods paragraph never sent to the model (section splitter sent Results text instead; 37,886 of 40,000 chars) | 1 | d7cf3f |
+
+So 16 of 20 papers do report their primers in some form; 0 of 20 got a
+sequence. Only 4 are genuinely silent (and those are not amplicon studies).
+
+**Other fields in the same 20 papers:**
+- **Negative controls:** d7cf3f says "PCR-negative controls were included"
+  in the paragraph that was never sent (export: missing). fa115f exported
+  as 0 with nonsense evidence ("As a quality control step, 476 B.").
+  e08a07 exported as 1 from "Growth was determined against a distilled
+  water blank" (a culture assay, false positive).
+- **Instrument:** 11142a states "Illumina MiSeq platform" in the sent
+  Methods; export blank. Supports the instrument lead above.
+- **Target gene:** d7cf3f (V1V2, V9, COI) exported empty.
+- **Assay type:** 22dd31 (9F/541R amplicons on 454) exported as
+  "other: metagenomics"; 4 non-amplicon papers labelled metabarcoding.
+- **Section splitter:** one PDF (10.1111/j.1755-0998.2011.03081.x, from
+  the first, wrongly matched draw) yields 0 characters of sections from
+  20,450 characters of text, so nothing would be sent.
+
+**Not yet known: which step dropped them.** The export cannot tell
+"model never extracted it" from "extracted, then mapping or validation
+rejected it" (e.g. a sequence with spaces failing the IUPAC check, or a
+name not resolved to a sequence). `scripts/explore/gap_raw_facts.py`
+(cluster: `sbatch --account=191001-364393 cluster/run_gap_raw_facts.sbatch`,
+read-only) dumps these 20 studies' sources, method raw facts and FAIRe
+values with their evidence to `data/audits/gap_check/`.
+
+**Candidate fixes (need user approval before touching the DB):**
+1. Primer lookup table: resolve common primer names (515F Parada, 806R
+   Apprill, 341F, 805R, 785R, 27F, 1492R, 519F, 802R, 926R, Euk1391f,
+   EukBr, MiFish-U, mlCOIintF, ...) to sequences, marked as inferred from
+   the name. Would fill 4/20 here directly and 8/20 once names are
+   extracted.
+2. Normalize PDF glyph damage before validation: strip spaces inside
+   IUPAC runs, map `5 0-`, `5′-`, `/H11032` etc.
+3. Section selection: always include paragraphs that mention PCR /
+   primer / amplif / sequenc, even when the heading splitter fails, and do
+   not spend the 40,000-character budget on Results.
+4. Assay type: a non-amplicon guard (species descriptions in IJSEM,
+   culture work) before labelling metabarcoding.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
