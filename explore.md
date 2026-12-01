@@ -125,10 +125,21 @@ single-hue log colour scale:
 
 301,362 of 439,045 samples have coordinates, from 2,789 home studies;
 3,815 hexagons are occupied. The densest hexagon holds 8,790 samples;
-the most-studied holds 148 studies. Sample hot spots that are pale in
-panel b are single large studies (cruise tracks, time series); areas
-dark in both (North Sea and Baltic, US coasts and Gulf of Mexico, East
-and South China Seas) are sampled by many independent groups.
+the most-studied holds 148 studies. Of the 131 hexagons with >= 500
+samples, only 13 come from one or two studies (for example Ross Sea /
+Antarctic 1,449 samples from one study, Maldives 730), so large sample
+counts mostly mean many groups.
+
+Most-studied hexagons (centre lon, lat: studies / samples):
+- -90.0, 27.4 northern Gulf of Mexico: 148 / 866 (many studies with few
+  samples each; check whether a shared default coordinate is involved);
+- -64.5, 31.3 Bermuda (BATS): 133 / 8,167;
+- 114.0, 22.2 Hong Kong / Pearl River estuary: 66 / 8,790;
+- -117.0, 32.6 San Diego: 60 / 7,383;
+- -118.5, 33.9 Los Angeles / San Pedro: 53 / 3,495;
+- -81.0, 24.8 Florida Keys: 50 / 3,397;
+- -121.5, 36.5 Monterey Bay: 48 / 3,052;
+- -123.0, 37.8 San Francisco: 44 / 2,257.
 
 ## O1. Dataset overview: what kinds of samples (done)
 
