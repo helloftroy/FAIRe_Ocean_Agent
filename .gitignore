@@ -54,3 +54,4 @@ htmlcov/
 data/llm_rerun_*/
 /llm_rerun_*.tar.gz
 data/llm_rerun_*.tar.gz
+figures/

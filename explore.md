@@ -108,6 +108,28 @@ studies have one, and publication year is not in the export. Periods after
 - **Wanted:** a breakdown of what kinds of samples the dataset holds
   (location, year, marker, sample type). This is figure O1 below.
 
+## O1b. Sampling density map (2026-12-01)
+
+`figures/sampling_density.{pdf,svg,png}` (new top-level `figures/`
+folder for finished figures; git-ignored like the other renders) and
+`figures/sampling_density_cells.csv` (one row per occupied hexagon), made
+by `scripts/explore/plot_sampling_density.py STRICT_DIR figures`.
+
+Two maps on the same hexagon grid (about 3 degrees across, plain
+lon/lat, so cells shrink in area towards the poles), each with its own
+single-hue log colour scale:
+- a. samples per hexagon (blue);
+- b. independent studies per hexagon (orange): distinct home studies, so
+  a sample shared by several studies counts once, under its first
+  internal_study_id.
+
+301,362 of 439,045 samples have coordinates, from 2,789 home studies;
+3,815 hexagons are occupied. The densest hexagon holds 8,790 samples;
+the most-studied holds 148 studies. Sample hot spots that are pale in
+panel b are single large studies (cruise tracks, time series); areas
+dark in both (North Sea and Baltic, US coasts and Gulf of Mexico, East
+and South China Seas) are sampled by many independent groups.
+
 ## O1. Dataset overview: what kinds of samples (done)
 
 `data/snapshots/faire_strict_work/explore/dataset_overview.{pdf,svg,png}`
