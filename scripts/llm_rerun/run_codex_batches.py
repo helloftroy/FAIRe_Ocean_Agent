@@ -17,7 +17,7 @@ Stops on its own when:
 Progress: BUNDLE/run_log.txt; session output: BUNDLE/sessions/.
 Standard library only.
 
-Usage: python3 run_codex_batches.py BUNDLE_DIR [--batch 50] [--workers 2]
+Usage: python3 run_codex_batches.py BUNDLE_DIR [--batch 10] [--workers 2]
 """
 from __future__ import annotations
 
@@ -95,8 +95,8 @@ def wait_for_quota(bundle: Path, codex: str, text: str) -> None:
             target += datetime.timedelta(days=1)
         wait = (target - now).total_seconds() + 180
     while True:
-        log(bundle, f"usage limit: waiting {wait / 60:.0f} min")
-        end = time.time() + wait
+        log(bundle, f"usage limit: reset in about {wait / 60:.0f} min; probing every 15 min")
+        end = time.time() + min(wait, 900)
         while time.time() < end:
             if (bundle / "STOP").exists():
                 return
@@ -104,13 +104,13 @@ def wait_for_quota(bundle: Path, codex: str, text: str) -> None:
         if quota_ok(codex):
             log(bundle, "usage limit lifted")
             return
-        wait = 1800.0
+        wait = max(wait - 900, 900.0)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("bundle")
-    ap.add_argument("--batch", type=int, default=50)
+    ap.add_argument("--batch", type=int, default=10)
     ap.add_argument("--workers", type=int, default=2)
     args = ap.parse_args()
     bundle = Path(args.bundle).resolve()
