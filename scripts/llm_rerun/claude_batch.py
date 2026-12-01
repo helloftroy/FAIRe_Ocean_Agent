@@ -89,7 +89,17 @@ def write_ledger(bundle: Path, ledger: dict) -> None:
     tmp.replace(ledger_path(bundle))
 
 
+def observed_cost_per_paper(bundle: Path) -> float | None:
+    """Measured cost of first-pass papers so far, with a 15% margin."""
+    done = [b for b in read_ledger(bundle)["batches"] if b.get("collected") and b["kind"] == "first"]
+    n = sum(len(b["papers"]) for b in done)
+    return 1.15 * sum(b["cost"] for b in done) / n if n >= 200 else None
+
+
 def estimate(bundle: Path, pids: list[str], sys_bytes: int) -> float:
+    per = observed_cost_per_paper(bundle)
+    if per is not None:
+        return per * len(pids)
     paper_tokens = sum((bundle / "papers" / f"{p}.md").stat().st_size for p in pids) / BYTES_PER_TOKEN
     sys_tokens = sys_bytes / BYTES_PER_TOKEN
     # worst case: the shared prompt is written to cache once per request
@@ -268,6 +278,37 @@ def collect(args) -> None:
               f"total spent ${ledger['spent']:.2f}")
 
 
+def revalidate(args) -> None:
+    """Re-check stored replies that failed validation (no API calls), e.g.
+    after the validator learned to ignore manuscript line numbers."""
+    bundle = Path(args.bundle).resolve()
+    validate = validator(bundle)
+    ledger = read_ledger(bundle)
+    out_of = {p: b["out"] for b in ledger["batches"] for p in b["papers"]}
+    fixed = still = 0
+    for err in sorted((bundle / "claude_raw").glob("*.errors")):
+        pid = err.stem
+        target = bundle / out_of.get(pid, args.out) / f"{pid}.json"
+        if target.exists() and not validate(target):
+            err.unlink()
+            continue
+        try:
+            data = parse((bundle / "claude_raw" / f"{pid}.txt").read_text(), pid)
+        except (ValueError, json.JSONDecodeError):
+            still += 1
+            continue
+        target.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+        errors = validate(target)
+        if errors:
+            target.unlink()
+            err.write_text("".join(f"- {e}\n" for e in errors))
+            still += 1
+        else:
+            err.unlink()
+            fixed += 1
+    print(f"revalidated: {fixed} now valid, {still} still failing")
+
+
 def status(args) -> None:
     bundle = Path(args.bundle).resolve()
     ledger = read_ledger(bundle)
@@ -314,7 +355,7 @@ def compare(args) -> None:
 def main() -> None:
     load_env()
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["submit", "retry", "collect", "status", "compare"])
+    ap.add_argument("command", choices=["submit", "retry", "collect", "status", "compare", "revalidate"])
     ap.add_argument("bundle")
     ap.add_argument("--n", type=int, default=500)
     ap.add_argument("--out", default="results")
@@ -322,7 +363,7 @@ def main() -> None:
     ap.add_argument("--ids")
     ap.add_argument("--budget", type=float, default=50.0)
     args = ap.parse_args()
-    {"submit": submit, "retry": retry, "collect": collect, "status": status, "compare": compare}[args.command](args)
+    {"submit": submit, "retry": retry, "collect": collect, "status": status, "compare": compare, "revalidate": revalidate}[args.command](args)
 
 
 if __name__ == "__main__":

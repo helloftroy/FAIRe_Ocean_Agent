@@ -641,6 +641,34 @@ jgHCO2198 as forward and mlCOIintF-XT as reverse because the paper labels
 them so (an author error; candidate for a direction check in the loader).
 Quality matches medium effort.
 
+**Claude API run (2026-12-01 afternoon).** User approved up to $50
+(prepaid $60, no refill) and sending paper text to Anthropic.
+`scripts/llm_rerun/claude_batch.py`: Sonnet 5.5 (`claude-sonnet-5-5`),
+Message Batches, thinking off (`between_tools`), effort medium, AGENTS.md
+rules + worked example as a cached system prompt, one paper per request,
+same validator; budget guard on every submit (ledger
+`claude_ledger.json`). Codex runner stopped at 558 Codex results so
+the two do not duplicate.
+- Pilot, 50 papers Codex had done (19 from the hand check): $0.73. 45
+  comparable: primer names agree 29 / 31 papers, primer sequences 18 / 18,
+  target gene 30 / 33; negative controls same in 45 / 45. study_kind
+  differs in 8, mostly mixed shotgun + amplicon papers (Codex
+  "shotgun_metagenome", Claude "amplicon"; assays recorded either way).
+  Value differences are wording ("DNeasy PowerSoil Kit (QIAGEN)" vs
+  "DNeasy PowerSoil extraction kit (QIAGEN)"), not errors.
+- First 500 (manifest end): $6.35, 1.27 cents per paper; 388 valid at
+  first. Failures were mostly quotes Claude had cleaned: manuscript line
+  numbers inside sentences, "###" headings, spacing ("0.45μm" vs
+  "0.45 μm", "a n d t h e"), and DGGE / clone / assembly methods put in
+  otu_seq_comp_appr. Validator now matches quotes in three tiers
+  (exact; ignoring heading marks and bare 1-4 digit tokens; ignoring
+  whitespace and hyphens) and rejects "..." inside quotes; AGENTS.md:
+  otu_seq_comp_appr only for OTU / ASV methods, no "...", only listed
+  keys. Revalidation of stored replies (no cost) recovered 46; 70 retried
+  with their errors ($2.07 est.).
+- Remaining 2,542 papers submitted in one batch, estimate $37.62
+  (measured cost per paper + 15%); projected total $46.77.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

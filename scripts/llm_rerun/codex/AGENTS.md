@@ -87,7 +87,10 @@ Every value is either `null` (the paper does not say) or
 and line breaks may differ), at most 400 characters, and it must contain
 the information. When a value combines several places (two kits for two
 sample types), give a list of quotes and join the values with " | ". Do not repair or join words inside the quote; put the
-cleaned form in `value`. In values use a plain hyphen "-" and remove
+cleaned form in `value`. Never shorten a quote with "..."; give a list
+of quotes instead. PDF text may contain manuscript line numbers or
+"###" headings in the middle of a sentence: copy them as they are, or
+quote a shorter piece without them. Use only the keys listed here. In values use a plain hyphen "-" and remove
 spaces PDF text inserted into names ("27 F" -> "27F").
 
 Write each field by its key and check that the quote supports that key:
@@ -163,8 +166,10 @@ sequencing primers): mention them in `notes`.
   paper used different instruments for different data (HiSeq for
   metagenomes, MiSeq for amplicons), give both joined with " | ".
   `seq_kit`: e.g. "MiSeq Reagent Kit v3 (600 cycles)".
-- `otu_seq_comp_appr`: how reads were clustered or denoised, with tool
-  ("DADA2 ASVs", "97% OTUs with UPARSE").
+- `otu_seq_comp_appr`: how reads were clustered or denoised into OTUs /
+  ASVs, with tool ("DADA2 ASVs", "97% OTUs with UPARSE"). Not for DGGE,
+  RFLP, clone libraries, BLAST / read classifiers or assembly: null
+  (mention in `notes`).
 - `otu_db`: reference database for taxonomy, with version ("SILVA 138").
 
 ### notes

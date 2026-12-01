@@ -49,6 +49,25 @@ def squash(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().casefold()
 
 
+_LOOSE_DROP = re.compile(r"#+|(?<![\w.,])\d{1,4}(?![\w.,%°])")
+
+
+def loose(text: str) -> str:
+    """Second-tier match (2026-12-01): manuscript PDFs carry line numbers
+    inside sentences ("... pe 250 152 platform") and section headings can
+    split a sentence. Drop heading marks and bare 1-4 digit tokens from both
+    sides; every number in the quote must still appear in the paper (the
+    first-tier check or the value checks catch wrong numbers)."""
+    return re.sub(r"\s+", " ", _LOOSE_DROP.sub(" ", text)).strip()
+
+
+def compact(text: str) -> str:
+    """Third tier: PDF text splits words with spaces ("a n d t h e",
+    "prim - ers", "0.45μm" vs "0.45 μm"). Compare without whitespace and
+    hyphens; letters, digits and symbols must still match in order."""
+    return re.sub(r"[\s\-]+", "", loose(text))
+
+
 def check_item(path: str, item, paper: str, errors: list[str]) -> None:
     if item is None:
         return
@@ -65,7 +84,9 @@ def check_item(path: str, item, paper: str, errors: list[str]) -> None:
     for q in quotes:
         if len(q) > MAX_QUOTE:
             errors.append(f"{path}.quote: longer than {MAX_QUOTE} characters")
-        if squash(q) not in paper:
+        if "..." in q or "…" in q:
+            errors.append(f"{path}.quote: no '...' inside a quote; give several quotes as a list instead")
+        elif squash(q) not in paper and loose(squash(q)) not in loose(paper) and compact(squash(q)) not in compact(paper):
             errors.append(f"{path}.quote: not found verbatim in the paper file: {q[:80]!r}")
 
 
