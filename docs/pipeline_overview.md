@@ -362,6 +362,11 @@ Found on the Nov 9 snapshot, fixed in code, then applied to the data:
 
 ## 12. Open questions for the write-up
 
+**Pinned until the full draft is done (user, 2026-12-01; deadline next
+week):** the MG-RAST and ENA questions below. User's guesses: MG-RAST seeds
+were loaded but overlap other sources; many ENA seed studies were not
+marine.
+
 - Why MG-RAST's 780 seeds were never loaded, and which 1,372 of the
   14,546 ENA seed studies were (section 1d).
 - What the small "usual" (6 studies) and "m3" (1 study) seed lists were.
