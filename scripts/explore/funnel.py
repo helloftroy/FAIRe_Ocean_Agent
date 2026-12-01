@@ -15,6 +15,10 @@ one: the lenient, best-case reading. Filter pore size applies only to
 water studies (most samples water, by the sample-type classes of
 plot_dataset_overview.py); other studies count it as satisfied.
 
+Primers (2026-11-30, user decision): a primer counts as reported if its
+sequence OR its name is given (pcr_primer_forward or
+pcr_primer_name_forward); a named primer can be looked up.
+
 Panels: a, all amplicon studies; b, those whose paper full text we have.
 Each field: pale bar = share reporting that field; dark bar = share
 reporting it and every field above it. No title baked in.
@@ -48,13 +52,15 @@ FIELDS = [  # (label, table, term)
     ("Collection date", "sample", "eventDate"),
     ("Target gene", "project", "target_gene"),
     ("Sequencing platform", "project", "platform"),
-    ("Forward primer sequence", "project", "pcr_primer_forward"),
-    ("Reverse primer sequence", "project", "pcr_primer_reverse"),
+    ("Forward primer", "project", "pcr_primer_forward"),
+    ("Reverse primer", "project", "pcr_primer_reverse"),
     ("Extraction kit", "sample", "nucl_acid_ext_kit"),
     ("Filter pore size (water)", "sample", "size_frac"),
     ("Volume / mass extracted", "sample", "samp_vol_we_dna_ext"),
     ("Negative controls", "project", "neg_cont_0_1"),
 ]
+ALSO = {"pcr_primer_forward": "pcr_primer_name_forward",  # name counts too
+        "pcr_primer_reverse": "pcr_primer_name_reverse"}
 WATER = {"Seawater", "Estuarine & brackish water", "Freshwater", "Water, habitat not stated"}
 
 
@@ -75,7 +81,7 @@ def main() -> None:
         if "metabarcoding" in r["assay_type"]:
             metabarcoding.add(s)
         for _, table, term in FIELDS:
-            if table == "project" and reported(r[term]):
+            if table == "project" and (reported(r[term]) or (term in ALSO and reported(r[ALSO[term]]))):
                 has[s].add(term)
     types = collections.defaultdict(collections.Counter)
     for r in csv.DictReader(open(strict / "sampleMetadata.csv", newline="")):

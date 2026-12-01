@@ -245,6 +245,14 @@ field above it.
 - **Cost:** small (minutes). The code is inline in this session; make it
   `scripts/explore/funnel.py`.
 
+**Update 2026-11-30 (user decision): a primer counts as reported if its
+name OR its sequence is given** (a named primer can be looked up).
+`funnel.py` now reads `pcr_primer_name_forward/_reverse` as well. Result
+(paper definition, n = 1,472): forward primer 42.6% (627), reverse 43.0%
+(633); cumulative after reverse primer 25.8% (380, was 19%); all ten
+reported 78 (5.3%, was 55 / 3.7%). Among these 1,472 full-text studies:
+primer sequence 456, name only 171, neither 845.
+
 ### A2. Where does each detail live: repository, paper, or both?
 
 For each key field, what share of studies has it only in the BioSample or
