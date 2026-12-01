@@ -19,8 +19,21 @@ is not.
 Do not edit `papers/`, `manifest.csv` or `validate_result.py`. No internet
 lookups; use only the paper file.
 
+## Messages with the reviewer
+
+A second agent (Claude) reviews your results between sessions.
+
+- `review_notes.md` (if present): corrections and decisions from the
+  reviewer. Read it at the start of every session; it overrides this file
+  where they differ. Do not edit it.
+- `codex_log.md`: yours. At the end of every session append a short entry:
+  date, paper_ids finished, papers you could not finish and why, and any
+  question about the rules (quote the paper and the rule). Do not rewrite
+  earlier entries.
+
 ## Work loop
 
+0. Read `review_notes.md` if it exists.
 1. Take the next papers in `manifest.csv` order that have no
    `results/<paper_id>.json` yet. Do the number of papers you were asked
    for (default 20), then stop.
@@ -28,8 +41,9 @@ lookups; use only the paper file.
 3. Write `results/<paper_id>.json` (format below).
 4. Run `python3 validate_result.py results/<paper_id>.json` and fix every
    error it reports. A result counts as done only when it validates.
-5. At the end, run `python3 validate_result.py --all` and report how many
-   papers you finished and any you could not.
+5. At the end, run `python3 validate_result.py --all`, append your entry to
+   `codex_log.md`, and report how many papers you finished and any you
+   could not.
 
 ## Output format
 

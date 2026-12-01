@@ -51,3 +51,6 @@ standards/compiled/*
 htmlcov/
 
 .DS_Store
+data/llm_rerun_*/
+/llm_rerun_*.tar.gz
+data/llm_rerun_*.tar.gz
