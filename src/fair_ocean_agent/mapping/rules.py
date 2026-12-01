@@ -106,6 +106,7 @@ from typing import Callable
 
 from fair_ocean_agent.database.enums import EntityLevel, MappingMethod
 from fair_ocean_agent.extraction.faire_fields import assay_scoped_field_names, native_name_to_faire_hint
+from fair_ocean_agent.mapping import mimarks_primers
 from fair_ocean_agent.mapping.envo import expand_envo_terms
 from fair_ocean_agent.mapping.units import (
     to_decimal_latitude,
@@ -758,6 +759,32 @@ _EXPLICIT_RULES: tuple[MappingRule, ...] = (
                 MappingMethod.EXACT_LABEL.value),
     MappingRule("pcr_primer_name_reverse", EntityLevel.PROJECT.value, "projectMetadata", "pcr_primer_name_reverse",
                 MappingMethod.EXACT_LABEL.value),
+    # 2026-11-30 (explore.md A2c): BioSample MIMARKS attributes at SAMPLE
+    # level were never mapped -- target gene / subfragment / pcr primers
+    # only reached source_unmapped (2026-11-30 export: pcr primers 74
+    # studies, target gene 96, target subfragment 53). They feed the same
+    # project-wide fields as the paper-derived values (pipe-joined).
+    *(
+        MappingRule(name, EntityLevel.SAMPLE.value, "projectMetadata", "target_gene",
+                    MappingMethod.DETERMINISTIC_SYNONYM.value, enum_name="target_gene_enum")
+        for name in ("target gene", "target_gene", "Target_gene", "taxonomic identity marker")
+    ),
+    *(
+        MappingRule(name, EntityLevel.SAMPLE.value, "projectMetadata", "target_subfragment",
+                    MappingMethod.DETERMINISTIC_SYNONYM.value)
+        for name in ("target subfragment", "target_subfragment", "Target_subfragment")
+    ),
+    *(
+        MappingRule(name, EntityLevel.SAMPLE.value, "projectMetadata", field,
+                    MappingMethod.DETERMINISTIC_SYNONYM.value, transform=transform)
+        for name in ("pcr primers", "pcr_primers")
+        for field, transform in (
+            ("pcr_primer_forward", mimarks_primers.forward_sequence),
+            ("pcr_primer_reverse", mimarks_primers.reverse_sequence),
+            ("pcr_primer_name_forward", mimarks_primers.forward_name),
+            ("pcr_primer_name_reverse", mimarks_primers.reverse_name),
+        )
+    ),
     MappingRule("pcr_primer_reference_forward", EntityLevel.PROJECT.value, "projectMetadata", "pcr_primer_reference_forward",
                 MappingMethod.EXACT_LABEL.value),
     MappingRule("pcr_primer_reference_reverse", EntityLevel.PROJECT.value, "projectMetadata", "pcr_primer_reference_reverse",
