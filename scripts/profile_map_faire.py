@@ -102,9 +102,16 @@ def report() -> None:
     print("\nbiggest pending: " + ", ".join(f"{s} ({size[s][0]:,} facts, {size[s][1]:,} samples)" for s in biggest))
 
 
-def profile(study_id: str) -> None:
+def profile(study_id: str, dump_every: int = 0) -> None:
     import cProfile
+    import faulthandler
     import pstats
+
+    if dump_every:
+        # 2026-12-02: a study that takes hours never reaches the stats
+        # below; print the stack every N seconds so the slow line shows
+        # in the log while it runs (works even inside a long SQLite call).
+        faulthandler.dump_traceback_later(dump_every, repeat=True, file=sys.stdout)
 
     from fair_ocean_agent.database.session import get_session_factory
     from fair_ocean_agent.mapping.faire import map_study_to_faire
@@ -117,6 +124,8 @@ def profile(study_id: str) -> None:
         created = map_study_to_faire(session, study_id)
         prof.disable()
     finally:
+        if dump_every:
+            faulthandler.cancel_dump_traceback_later()
         session.rollback()
         session.close()
     print(f"\n{study_id}: {created:,} values in {time.time() - t0:.0f}s (rolled back, nothing saved)")
@@ -128,11 +137,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", metavar="STUDY_ID")
     ap.add_argument("--skip-report", action="store_true")
+    ap.add_argument("--dump-every", type=int, default=0, metavar="SECONDS",
+                    help="print the stack every SECONDS while mapping (for studies that take hours)")
     a = ap.parse_args()
     if not a.skip_report:
         report()
     if a.profile:
-        profile(a.profile)
+        profile(a.profile, a.dump_every)
 
 
 if __name__ == "__main__":

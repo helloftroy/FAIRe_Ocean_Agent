@@ -36,5 +36,5 @@ if [ "${DB_FILE}" = "${LIVE_DB}" ] && squeue -u "$USER" -h -o "%j" | grep -qE "^
   exit 3
 fi
 echo "Job started: $(date)  study: ${STUDY}"
-python scripts/profile_map_faire.py --skip-report --profile "${STUDY}"
+python scripts/profile_map_faire.py --skip-report --profile "${STUDY}" --dump-every "${DUMP_EVERY:-600}"
 echo "Job finished: $(date)"

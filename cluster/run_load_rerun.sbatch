@@ -58,9 +58,22 @@ python -m alembic -c alembic.ini upgrade head
 # dry run, backup, load and re-queueing (about 2 h together) and go
 # straight to mapping the studies still in the queue.
 if [ "${RESUME:-0}" = "1" ]; then
-  echo "== resume: map the queued studies"
-  python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
-  python -m fair_ocean_agent.cli worker --task-type MAP_FAIRE --until-empty --worker-id "remap-rerun-${SLURM_JOB_ID}"
+  echo "== resume: map the queued studies, smallest first"
+  # Smallest study first; a study still 'running' from a stopped worker is
+  # parked (manual review), not retried. TASK_LIMIT (default 1 h) parks a
+  # study that runs longer, so one huge study cannot hold up the rest.
+  # If a study is stuck inside SQLite, the worker prints its stack to the
+  # .err log and exits; the loop parks it and starts the worker again.
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    python scripts/order_map_queue.py "${DB_FILE}" --park-running
+    if python -m fair_ocean_agent.cli worker --task-type MAP_FAIRE --until-empty \
+        --task-time-limit-seconds "${TASK_LIMIT:-3600}" --worker-id "remap-rerun-${SLURM_JOB_ID}-${attempt}"; then
+      break
+    fi
+    echo "worker exited (attempt ${attempt}): parking the stuck study and starting again"
+  done
+  echo "== parked studies (map separately):"
+  python scripts/order_map_queue.py "${DB_FILE}" --report
   python -m fair_ocean_agent.cli status
   echo "Job finished: $(date)"
   exit 0

@@ -1,53 +1,61 @@
 #!/usr/bin/env python3
-"""Map the smallest studies first (2026-11-20).
+"""Order the MAP_FAIRE queue smallest study first, and park stuck studies
+(2026-12-02: one study ran for 6 h while ~3,000 small ones waited).
 
-The worker claims tasks by priority (lowest first), then created_at
-(task_queue._claim_next_task_sqlite). Mapping time grows with a study's
-sample count (~1 s per sample, scripts/profile_map_faire.py), so this sets
-each pending MAP_FAIRE task's priority to its study's sample count: small
-studies finish first, the giants wait for the speed fix. Only pending /
-retry_pending MAP_FAIRE tasks change; other task types keep theirs.
+  --park-running  MAP_FAIRE tasks still 'claimed'/'running' (left by a
+                  cancelled or killed worker, or over the time limit) go to
+                  manual_review_required, so they are not retried in this
+                  pass; map them separately afterwards.
+  (always)        pending/retry_pending MAP_FAIRE tasks get priority
+                  100 + number of entities of the study (the worker takes
+                  the lowest priority first).
+  --report        only print the queue by size and the parked studies.
 
-Dry run by default (prints what it would do); --apply writes.
-
-Usage: python scripts/order_map_queue.py [--apply]
+Writes the tasks table only. Run it only when no worker is running
+(cluster/run_load_rerun.sbatch with RESUME=1 does that before the worker).
+Usage: python scripts/order_map_queue.py DB_FILE [--park-running] [--report]
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sqlite3
 
-BUCKETS = [0, 100, 1_000, 5_000, 10**9]
-
-
-def db_path() -> str:
-    url = os.environ.get("FAIR_OCEAN_DATABASE_URL", "")
-    return url.removeprefix("sqlite:///") if url.startswith("sqlite:///") else "data/fair_ocean.db"
+PARKED = "parked 2026-12: over the time limit or left running by a stopped worker; map separately"
+BUCKETS = [(0, 100), (100, 1_000), (1_000, 10_000), (10_000, 10**12)]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("db")
+    ap.add_argument("--park-running", action="store_true")
+    ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
-    conn = sqlite3.connect(f"file:{db_path()}" + ("" if a.apply else "?mode=ro"), uri=True, timeout=300)
-    tasks = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
-                         "and status in ('pending','retry_pending')").fetchall()
-    samples = dict(conn.execute(
-        "select es.study_id, count(*) from entity_studies es join entities e using (entity_id) "
-        "where e.entity_level='sample' group by es.study_id").fetchall())
-    new = [(samples.get(s, 0), t) for t, s in tasks]
-    print(f"{len(new):,} pending MAP_FAIRE tasks")
-    for lo, hi in zip(BUCKETS, BUCKETS[1:]):
-        n = [p for p, _ in new if lo <= p < hi]
-        print(f"  {lo:>6,}-{(f'{hi:,}' if hi < 10**9 else ''):<6} samples: {len(n):>6,} studies, {sum(n):>9,} samples "
-              f"(~{sum(n) / 3600:.0f} h at 1 s/sample)")
-    if a.apply:
-        conn.executemany("update tasks set priority=? where task_id=?", new)
+    conn = sqlite3.connect(a.db, timeout=600)
+    if a.park_running and not a.report:
+        rows = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
+                            "and status in ('claimed','running')").fetchall()
+        conn.executemany("update tasks set status='manual_review_required', last_error=? where task_id=?",
+                         [(PARKED, t) for t, _ in rows])
         conn.commit()
-        print("priorities set: smallest studies are claimed first")
-    else:
-        print("dry run; --apply to write")
+        print(f"parked {len(rows)}: {', '.join(s for _, s in rows)}")
+    pending = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
+                           "and status in ('pending','retry_pending')").fetchall()
+    size = dict(conn.execute(
+        "select study_id, count(*) from entities where study_id in (select study_id from tasks "
+        "where task_type='MAP_FAIRE' and status in ('pending','retry_pending')) group by study_id"))
+    if not a.report:
+        conn.executemany("update tasks set priority=? where task_id=?",
+                         [(100 + size.get(s, 0), t) for t, s in pending])
+        conn.commit()
+    print(f"{len(pending)} MAP_FAIRE tasks queued, smallest first. By entities per study:")
+    for lo, hi in BUCKETS:
+        n = sum(1 for _, s in pending if lo <= size.get(s, 0) < hi)
+        print(f"  {lo:>6,}-{hi if hi < 10**12 else '':<7} {n:>5}")
+    parked = conn.execute("select study_id, last_error from tasks where task_type='MAP_FAIRE' "
+                          "and status='manual_review_required'").fetchall()
+    print(f"parked / manual review: {len(parked)}")
+    for s, e in parked:
+        print(f"  {s}  {size.get(s, '')}  {(e or '')[:80]}")
 
 
 if __name__ == "__main__":
