@@ -61,7 +61,9 @@ if [ "${LOAD_APPLY:-0}" != "1" ]; then
 fi
 
 BAK="${DB_FILE}.bak-pre-llm-rerun-$(date +%Y%m%d)"
-if [ "${SKIP_BACKUP:-0}" != "1" ] && [ ! -e "${BAK}" ]; then
+# One backup per load: a restart on a later day must not copy the database
+# again (2026-12-02: the restart made a second, post-load copy).
+if [ "${SKIP_BACKUP:-0}" != "1" ] && ! ls "${DB_FILE}".bak-pre-llm-rerun-* >/dev/null 2>&1; then
   need=$(stat -c %s "${DB_FILE}")
   free=$(df --output=avail -B1 "$(dirname "${DB_FILE}")" | tail -1)
   if [ "${free}" -lt "$((need + need / 10))" ]; then
