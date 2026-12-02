@@ -748,17 +748,25 @@ def _sample_types_for_entities(session: Session, study_id: str) -> dict[str, str
     sample). Same rule: per entity, the first fact type in
     _SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN with a value, oldest fact first,
     that says sediment or water."""
+    # Speed fix 2026-12-02 (profile of STUDY-24f54e374927: 849 of 917 s
+    # here): with fact_type_candidate IN (...) SQLite used the
+    # fact_type_candidate index and read that attribute for every sample in
+    # the database. Sample ids go in as a list, in chunks, and `+ ""`
+    # keeps SQLite on the entity_id index. Each entity is in one chunk, so
+    # "oldest fact first" per entity still holds.
+    sample_ids = list(session.scalars(_authoritative_sample_ids(study_id)))
     first: dict[tuple[str, str], str] = {}
-    for entity_id, fact_type, value in session.execute(
-        select(RawFact.entity_id, RawFact.fact_type_candidate, RawFact.raw_value)
-        .where(
-            RawFact.entity_id.in_(_authoritative_sample_ids(study_id)),
-            RawFact.fact_type_candidate.in_(_SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN),
-            RawFact.review_status != ReviewStatus.REJECTED.value,
-        )
-        .order_by(RawFact.created_at)
-    ):
-        first.setdefault((entity_id, fact_type), value)
+    for start in range(0, len(sample_ids), 500):
+        for entity_id, fact_type, value in session.execute(
+            select(RawFact.entity_id, RawFact.fact_type_candidate, RawFact.raw_value)
+            .where(
+                RawFact.entity_id.in_(sample_ids[start:start + 500]),
+                (RawFact.fact_type_candidate + "").in_(_SAMPLE_TYPE_ATTRIBUTE_FALLBACK_CHAIN),
+                RawFact.review_status != ReviewStatus.REJECTED.value,
+            )
+            .order_by(RawFact.created_at)
+        ):
+            first.setdefault((entity_id, fact_type), value)
     types: dict[str, str | None] = {}
     for entity_id in {e for e, _ in first}:
         types[entity_id] = None

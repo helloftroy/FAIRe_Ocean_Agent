@@ -105,10 +105,19 @@ def _source_material_id_values(session: Session, entity_id: str) -> set[str]:
 
 
 def _alias_candidates(session: Session, study_id: str) -> list[Entity]:
+    # Speed fix 2026-12-02 (63 s per study in the profile): only this
+    # study's samples can be skipped, so read their alias links, not every
+    # SAME_PHYSICAL_SAMPLE_AS link in the database. `+ ""` keeps SQLite on
+    # the from_entity_id index.
     already_aliased_ids = set(
         session.scalars(
             select(EntityRelationship.from_entity_id).where(
-                EntityRelationship.relationship_type == EntityRelationshipType.SAME_PHYSICAL_SAMPLE_AS.value
+                EntityRelationship.from_entity_id.in_(
+                    select(Entity.entity_id).where(
+                        Entity.study_id == study_id, Entity.entity_level == EntityLevel.SAMPLE.value
+                    )
+                ),
+                (EntityRelationship.relationship_type + "") == EntityRelationshipType.SAME_PHYSICAL_SAMPLE_AS.value,
             )
         ).all()
     )

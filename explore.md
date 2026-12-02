@@ -753,6 +753,26 @@ Restart: the job releases the claim left by the cancelled run, then
 continues. The loader skips studies that are already loaded, and the
 backup is not repeated.
 
+**Restart, job of 2026-12-02 09:28, plus profile job 92745.**
+- The restart spent about 2 h on the dry run, load and queueing again
+  before mapping. RESUME=1 now skips all three.
+- It also made a second backup by mistake. The job now backs up only if no
+  `bak-pre-llm-rerun-*` file exists yet.
+- Mapping was slower than before: STUDY-24f54e374927 (96 values) took
+  18 min.
+- The profile, run on the 20261202 backup copy, gave 917 s in total.
+  Of that:
+  - 849 s went to `_sample_types_for_entities`, the batched query from
+    619542c. With `fact_type_candidate IN (...)`, SQLite used the
+    fact_type_candidate index and read that attribute for every sample in
+    the database.
+  - 63 s went to `_alias_candidates`, which loaded every
+    SAME_PHYSICAL_SAMPLE_AS link in the database on every study.
+- **Speed fix 3:** both queries now read only this study's samples, with
+  `+ ""` keeping SQLite on the entity indexes. Checked with EXPLAIN QUERY
+  PLAN: raw_facts by ix_raw_facts_entity_id, entity_relationships by
+  from_entity_id.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:
