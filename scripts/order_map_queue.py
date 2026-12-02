@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Order the MAP_FAIRE queue smallest study first, and park stuck studies
 (2026-12-02: one study ran for 6 h while ~3,000 small ones waited).
+Replaces the 2026-11-20 version (same sample-count ordering, which was a
+manual dry-run/--apply tool); this one also parks stuck studies and runs
+inside cluster/run_load_rerun.sbatch.
 
   --park-running  MAP_FAIRE tasks still 'claimed'/'running' (left by a
                   cancelled or killed worker, or over the time limit) go to
                   manual_review_required, so they are not retried in this
                   pass; map them separately afterwards.
   (always)        pending/retry_pending MAP_FAIRE tasks get priority
-                  100 + number of entities of the study (the worker takes
-                  the lowest priority first).
+                  100 + the study's linked sample count (entity_studies;
+                  the worker takes the lowest priority first).
   --report        only print the queue by size and the parked studies.
 
 Writes the tasks table only. Run it only when no worker is running
@@ -41,13 +44,13 @@ def main() -> None:
     pending = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
                            "and status in ('pending','retry_pending')").fetchall()
     size = dict(conn.execute(
-        "select study_id, count(*) from entities where study_id in (select study_id from tasks "
-        "where task_type='MAP_FAIRE' and status in ('pending','retry_pending')) group by study_id"))
+        "select es.study_id, count(*) from entity_studies es join entities e using (entity_id) "
+        "where e.entity_level='sample' group by es.study_id"))
     if not a.report:
         conn.executemany("update tasks set priority=? where task_id=?",
                          [(100 + size.get(s, 0), t) for t, s in pending])
         conn.commit()
-    print(f"{len(pending)} MAP_FAIRE tasks queued, smallest first. By entities per study:")
+    print(f"{len(pending)} MAP_FAIRE tasks queued, smallest first. By linked samples per study:")
     for lo, hi in BUCKETS:
         n = sum(1 for _, s in pending if lo <= size.get(s, 0) < hi)
         print(f"  {lo:>6,}-{hi if hi < 10**12 else '':<7} {n:>5}")
