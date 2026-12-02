@@ -715,6 +715,44 @@ study-wide index. Now one query per study for the leftover-attribute
 pass, the sample-type lookup, the materialSampleID lookup and the
 experiment-run materialisation. Not yet timed on the cluster database.
 
+**Load run, job 90432 (2026-12-01/02).**
+- Dry run: 6,387 s. Load: 7,231 s. All 3,573 studies were loaded:
+  48,632 old LLM/text facts and 24,960 old regex facts retired,
+  52,653 new LLM facts and 5,098 new regex facts added.
+- Backup: `fair_ocean.db.bak-pre-llm-rerun-20261201`.
+- Remap: 3,790 studies queued (3,573 loaded, plus those linked through
+  shared samples, in 3,335 components). Queueing took 777 s.
+- **Still too slow.** 550 studies mapped in 11.0 h, at a mean of 72 s and
+  a median of 18 s per study.
+  - Percentiles: p90 139 s, p99 1,080 s.
+  - Small studies (<100 values) still took a median of 7 s, mean 21 s.
+  - The ten largest took 12–41 min each, at about 63 values/s; for
+    example STUDY-19dd2727d4f7 has 147,797 values and took 2,353 s.
+  - At this rate the 3,240 left need about 65 h, more than the 48 h
+    limit.
+
+**Speed fix 2 (2026-12-02).** Three causes:
+1. **Primer lookup.** `resolve_primer_sequences_from_corpus` ran a
+   corpus-wide self-join on raw_facts (name facts × sequence facts) once
+   or twice per study. SQLite drives the join through the study_id
+   index, so big studies are scanned in full. This is a fixed cost on
+   every study.
+   - Fix: with `FAIR_OCEAN_PRIMER_CORPUS_CACHE=1`, the library is built
+     once per process with two plain queries. A unit test checks that it
+     gives the same answers as the join.
+2. **SQLite page cache.** It was left at the 2 MB default in the remap
+   jobs. `FAIR_OCEAN_SQLITE_CACHE_MB` existed but was only set for the
+   export. It is now 16 GB in run_load_rerun and run_remap, with the job
+   memory raised to 64G.
+3. **A flush per new value.** mapping/faire.py flushed after every new
+   StandardizedValue only to get its id. The id is now set when the value
+   is created, and the 15 per-value flushes are gone, so inserts go in
+   batches.
+
+Restart: the job releases the claim left by the cancelled run, then
+continues. The loader skips studies that are already loaded, and the
+backup is not repeated.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

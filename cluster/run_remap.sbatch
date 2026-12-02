@@ -11,7 +11,7 @@
 # Partition: morrill (CPU, no internet). service is the DTN, for downloads only.
 #SBATCH --partition=morrill
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=32G
+#SBATCH --mem=64G
 #SBATCH --time=48:00:00
 #SBATCH --output=logs/remap_%j.out
 #SBATCH --error=logs/remap_%j.err
@@ -22,6 +22,10 @@ cd "${SLURM_SUBMIT_DIR}"
 mkdir -p logs
 export PYTHONUNBUFFERED=1
 export FAIR_OCEAN_SKIP_SQLITE_WAL=1
+# Speed fix 2026-12-02: a 16 GB SQLite page cache (default is 2 MB) and
+# the primer library built once per job (mapping/primer_library.py).
+export FAIR_OCEAN_SQLITE_CACHE_MB="${FAIR_OCEAN_SQLITE_CACHE_MB:-16384}"
+export FAIR_OCEAN_PRIMER_CORPUS_CACHE=1
 # shellcheck source=/dev/null
 source cluster/env_activate.sh
 export FAIR_OCEAN_DATABASE_URL="${FAIR_OCEAN_DATABASE_URL:-sqlite:///$(pwd)/data/fair_ocean.db}"

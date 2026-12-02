@@ -12,6 +12,8 @@ find_existing_study_by_identifier.
 """
 from __future__ import annotations
 
+import os
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, aliased
 
@@ -73,6 +75,8 @@ def corpus_primer_sequence(session: Session, primer_name: str, sequence_field: s
     if name_field is None or not primer_name.strip():
         return None
     target = primer_name.strip().casefold()
+    if os.environ.get(_CACHE_ENV_VAR) == "1":
+        return _cached_library(session, name_field, sequence_field).get(target)
     name_fact = aliased(RawFact)
     sequence_fact = aliased(RawFact)
     rows = session.execute(
@@ -91,6 +95,49 @@ def corpus_primer_sequence(session: Session, primer_name: str, sequence_field: s
         if name_value and name_value.strip().casefold() == target:
             return sequence_value
     return None
+
+
+# Speed fix 2026-12-02: the join above reads every primer-name fact of
+# every study that has a sequence, and SQLite drives it through the
+# study_id index, so a study with 100k facts is scanned in full. It ran
+# once or twice per mapped study (seconds to minutes each on the full
+# database). Long batch jobs (the MAP_FAIRE remap, the export) set
+# FAIR_OCEAN_PRIMER_CORPUS_CACHE=1 and build the library once per process
+# with two plain queries instead. Off by default, so tests and the
+# interactive pipeline always see the live corpus. The library only goes
+# stale if a job adds a new primer name/sequence fact for another study
+# while it runs; mapping itself only adds "_inherited" facts, which the
+# library ignores, same as the join.
+_CACHE_ENV_VAR = "FAIR_OCEAN_PRIMER_CORPUS_CACHE"
+_LIBRARY_CACHE: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def _cached_library(session: Session, name_field: str, sequence_field: str) -> dict[str, str]:
+    key = (str(session.get_bind().url), sequence_field)
+    if key not in _LIBRARY_CACHE:
+        names_by_study: dict[str, set[str]] = {}
+        for study_id, value in session.execute(
+            select(RawFact.study_id, RawFact.raw_value).where(
+                RawFact.fact_type_candidate == name_field,
+                RawFact.review_status != ReviewStatus.REJECTED.value,
+            )
+        ):
+            if value and value.strip():
+                names_by_study.setdefault(study_id, set()).add(value.strip().casefold())
+        library: dict[str, str] = {}
+        for study_id, value, _created_at in session.execute(
+            select(RawFact.study_id, RawFact.raw_value, RawFact.created_at)
+            .where(
+                RawFact.fact_type_candidate == sequence_field,
+                RawFact.review_status != ReviewStatus.REJECTED.value,
+                RawFact.raw_value.is_not(None),
+            )
+            .order_by(RawFact.created_at)
+        ):
+            for name in names_by_study.get(study_id, ()):
+                library.setdefault(name, value)  # oldest sequence wins, as in the join
+        _LIBRARY_CACHE[key] = library
+    return _LIBRARY_CACHE[key]
 
 
 def resolve_primer_sequences_from_corpus(session: Session, study_id: str) -> None:

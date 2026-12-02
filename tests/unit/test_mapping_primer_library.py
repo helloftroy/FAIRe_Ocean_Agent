@@ -151,3 +151,29 @@ def test_study_primer_name_returns_oldest_surviving_value(db_session):
 
     assert study_primer_name(db_session, study.study_id, "pcr_primer_name_forward") == "515F"
     assert study_primer_name(db_session, study.study_id, "pcr_primer_name_reverse") is None
+
+
+def test_cached_corpus_library_gives_the_same_answers_as_the_join(db_session, monkeypatch):
+    """Speed fix 2026-12-02: FAIR_OCEAN_PRIMER_CORPUS_CACHE=1 builds the
+    library once per process; it must agree with the live join (oldest
+    sequence wins, case-insensitive names, rejected facts ignored)."""
+    from fair_ocean_agent.mapping import primer_library
+
+    old = _study(db_session, title="older")
+    _fact(db_session, old, field="pcr_primer_name_forward", value="515f")
+    _fact(db_session, old, field="pcr_primer_forward", value="GTGYCAGCMGCCGCGGTAA")
+    newer = _study(db_session, title="newer")
+    _fact(db_session, newer, field="pcr_primer_name_forward", value="515F")
+    _fact(db_session, newer, field="pcr_primer_forward", value="GTGCCAGCMGCCGCGGTAA")
+    rejected = _study(db_session, title="rejected")
+    _fact(db_session, rejected, field="pcr_primer_name_forward", value="341F")
+    _fact(db_session, rejected, field="pcr_primer_forward", value="CCTACGGGNGGCWGCAG",
+          review_status=ReviewStatus.REJECTED)
+    db_session.commit()
+    queries = [("515F", "pcr_primer_forward"), ("515F-Y", "pcr_primer_forward"), ("341F", "pcr_primer_forward"),
+               ("806R", "pcr_primer_reverse")]
+    live = [corpus_primer_sequence(db_session, n, f) for n, f in queries]
+    monkeypatch.setenv("FAIR_OCEAN_PRIMER_CORPUS_CACHE", "1")
+    monkeypatch.setattr(primer_library, "_LIBRARY_CACHE", {})
+    cached = [corpus_primer_sequence(db_session, n, f) for n, f in queries]
+    assert cached == live == ["GTGYCAGCMGCCGCGGTAA", None, None, None]

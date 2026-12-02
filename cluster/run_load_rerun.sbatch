@@ -17,7 +17,7 @@
 # Partition: morrill (CPU, no internet).
 #SBATCH --partition=morrill
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=32G
+#SBATCH --mem=64G
 #SBATCH --time=48:00:00
 #SBATCH --output=logs/load_rerun_%j.out
 #SBATCH --error=logs/load_rerun_%j.err
@@ -28,6 +28,10 @@ cd "${SLURM_SUBMIT_DIR}"
 mkdir -p logs
 export PYTHONUNBUFFERED=1
 export FAIR_OCEAN_SKIP_SQLITE_WAL=1
+# Speed fix 2026-12-02: a 16 GB SQLite page cache (default is 2 MB) and
+# the primer library built once per job (mapping/primer_library.py).
+export FAIR_OCEAN_SQLITE_CACHE_MB="${FAIR_OCEAN_SQLITE_CACHE_MB:-16384}"
+export FAIR_OCEAN_PRIMER_CORPUS_CACHE=1
 # shellcheck source=/dev/null
 source cluster/env_activate.sh
 DB_FILE="${DB_FILE:-$(pwd)/data/fair_ocean.db}"
@@ -75,6 +79,9 @@ echo "studies to re-map: $(wc -l < "${OUT}/studies.txt")"
 
 echo "== re-map the loaded studies (and studies sharing samples with them)"
 python scripts/remap_all.py --label llm-rerun-2026-12 --studies "${OUT}/studies.txt"
+# A cancelled earlier run leaves its in-flight study 'running': put it back
+# in the queue (no other writer can be running, checked above).
+python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
 python -m fair_ocean_agent.cli worker --task-type MAP_FAIRE --until-empty --worker-id "remap-rerun-${SLURM_JOB_ID}"
 python -m fair_ocean_agent.cli status
 echo "Job finished: $(date)"

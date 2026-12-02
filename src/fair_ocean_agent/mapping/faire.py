@@ -936,7 +936,6 @@ def _apply_biological_rep_relations_from_sample_categories(
             missingness_status=MissingnessStatus.PRESENT.value,
         )
         session.add(standardized_value)
-        session.flush()
         evidence = evidence_by_entity_id.get(entity_id)
         if evidence is not None:
             _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, evidence.fact_id)
@@ -1029,7 +1028,6 @@ def _apply_biological_rep_from_relations(
         missingness_status=MissingnessStatus.PRESENT.value,
     )
     session.add(standardized_value)
-    session.flush()
     if evidence_fact_id is not None:
         _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, evidence_fact_id)
     seen[key] = standardized_value
@@ -1145,7 +1143,6 @@ def _apply_source_unmapped_attributes(
             missingness_status=MissingnessStatus.PRESENT.value,
         )
         session.add(standardized_value)
-        session.flush()
         if evidence_fact_id is not None:
             _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, evidence_fact_id)
         seen[key] = standardized_value
@@ -1225,7 +1222,6 @@ def _apply_assay_name_fallback_from_target_gene(
         missingness_status=MissingnessStatus.PRESENT.value,
     )
     session.add(standardized_value)
-    session.flush()
     seen[key] = standardized_value
     return 1
 
@@ -1315,7 +1311,6 @@ def _apply_sample_type_routed_facts(
                     missingness_status=MissingnessStatus.PRESENT.value,
                 )
                 session.add(standardized_value)
-                session.flush()
                 _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, fact.fact_id)
                 seen[key] = standardized_value
                 created += 1
@@ -1340,7 +1335,6 @@ def _apply_sample_type_routed_facts(
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             _add_evidence_for_facts(session, evidence_seen, standardized_value.standardized_value_id, fact_by_type.values())
             seen[key] = standardized_value
             created += 1
@@ -1411,7 +1405,6 @@ def _apply_sample_type_routed_facts(
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, oldest.fact_id)
             seen[key] = standardized_value
             created += 1
@@ -1665,7 +1658,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
                     missingness_status=MissingnessStatus.PRESENT.value,
                 )
                 session.add(standardized_value)
-                session.flush()
                 _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, fact.fact_id)
                 seen[key] = standardized_value
                 created += 1
@@ -1690,7 +1682,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             _add_evidence(session, evidence_seen, standardized_value.standardized_value_id, fact.fact_id)
             seen[key] = standardized_value
             created += 1
@@ -1729,7 +1720,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             seen[key] = standardized_value
             created += 1
 
@@ -1748,7 +1738,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
             missingness_status=MissingnessStatus.PRESENT.value,
         )
         session.add(standardized_value)
-        session.flush()
         _add_evidence_for_facts(session, evidence_seen, standardized_value.standardized_value_id, evidence_facts)
         seen[lib_layout_key] = standardized_value
         created += 1
@@ -1788,7 +1777,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             _add_evidence_for_facts(session, evidence_seen, standardized_value.standardized_value_id, evidence_facts)
             seen[key] = standardized_value
             created += 1
@@ -1818,7 +1806,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
             missingness_status=MissingnessStatus.PRESENT.value,
         )
         session.add(standardized_value)
-        session.flush()
         seen[missing_key] = standardized_value
         created += 1
 
@@ -1847,7 +1834,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
                 missingness_status=MissingnessStatus.PRESENT.value,
             )
             session.add(standardized_value)
-            session.flush()
             seen[assay_name_key] = standardized_value
             created += 1
 
@@ -1877,7 +1863,6 @@ def map_study_to_faire(session: Session, study_id: str) -> int:
             missingness_status=MissingnessStatus.PRESENT.value,
         )
         session.add(standardized_value)
-        session.flush()
         seen[information_withheld_key] = standardized_value
         created += 1
 

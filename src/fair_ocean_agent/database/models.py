@@ -491,6 +491,14 @@ class StandardizedValue(Base, TimestampMixin):
     sources_inspected: Mapped[list | None] = mapped_column(JsonDocument)
     reason: Mapped[str | None] = mapped_column(Text)
 
+    def __init__(self, **kwargs) -> None:
+        # Speed fix 2026-12-02: the id is set on construction, not at
+        # flush, so mapping/faire.py can link evidence to a new value
+        # without a flush per value (one INSERT round trip each; a study
+        # with 150k values took 40 minutes).
+        kwargs.setdefault("standardized_value_id", new_id("STDVAL"))
+        super().__init__(**kwargs)
+
 
 class StandardizedValueEvidence(Base):
     __tablename__ = "standardized_value_evidence"

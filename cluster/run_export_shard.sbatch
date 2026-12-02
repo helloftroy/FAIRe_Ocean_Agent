@@ -22,6 +22,7 @@ cd "${SLURM_SUBMIT_DIR}"
 mkdir -p logs
 export PYTHONUNBUFFERED=1
 export FAIR_OCEAN_SKIP_SQLITE_WAL=1
+export FAIR_OCEAN_PRIMER_CORPUS_CACHE=1  # 2026-12-02: primer library built once per job
 # shellcheck source=/dev/null
 source cluster/env_activate.sh
 DB_FILE="${DB_FILE:-$(pwd)/data/fair_ocean.db}"
