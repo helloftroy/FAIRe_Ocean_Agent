@@ -11,6 +11,8 @@
 #     sbatch --account=191001-364393 cluster/run_load_rerun.sbatch
 #   load + backup + remap of the loaded studies:
 #     sbatch --account=191001-364393 --export=ALL,LOAD_APPLY=1 cluster/run_load_rerun.sbatch
+#   restart after a cancel (only maps what is still queued, no load/backup):
+#     sbatch --account=191001-364393 --export=ALL,RESUME=1 cluster/run_load_rerun.sbatch
 # Output: data/audits/llm_rerun_load/ (load_summary.csv, studies.txt)
 #SBATCH --job-name=faire_remap
 # (named faire_remap so the other read-only jobs' writer guards see it)
@@ -51,6 +53,18 @@ if [ "${n_results}" -lt 3000 ]; then
   exit 4
 fi
 python -m alembic -c alembic.ini upgrade head
+
+# RESUME=1 (2026-12-02): the load and the queueing are done, so skip the
+# dry run, backup, load and re-queueing (about 2 h together) and go
+# straight to mapping the studies still in the queue.
+if [ "${RESUME:-0}" = "1" ]; then
+  echo "== resume: map the queued studies"
+  python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
+  python -m fair_ocean_agent.cli worker --task-type MAP_FAIRE --until-empty --worker-id "remap-rerun-${SLURM_JOB_ID}"
+  python -m fair_ocean_agent.cli status
+  echo "Job finished: $(date)"
+  exit 0
+fi
 
 echo "== dry run"
 python scripts/llm_rerun/load_results.py "${BUNDLE}" "${OUT}/dry_run" --dry-run --commit-every 500
