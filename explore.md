@@ -772,6 +772,22 @@ backup is not repeated.
   `+ ""` keeping SQLite on the entity indexes. Checked with EXPLAIN QUERY
   PLAN: raw_facts by ix_raw_facts_entity_id, entity_relationships by
   from_entity_id.
+- Profile after fix 3: STUDY-24f54e374927 took 16 s, down from 917 s.
+
+**Speed fix 4 (2026-12-02).**
+- STUDY-24f090471a33 ran for 6+ h in the remap. Stack dumps from the
+  profiler, every 10 min, all stopped at
+  `materialize_legacy_experiment_runs`, in the duplicate check for each
+  copied run fact. That check filters on entity_id, source_id,
+  fact_type_candidate, raw_value and source_locator, and SQLite can
+  answer it from the source_id or fact_type_candidate index, i.e. a
+  corpus-wide scan per fact.
+- Fix: the experiment's facts are read once by entity_id and checked in
+  memory.
+- Queue: `scripts/order_map_queue.py`. In RESUME mode the queue is
+  ordered by linked sample count, smallest first; stuck studies are
+  parked (manual review); a study over 1 h (TASK_LIMIT) is parked; and
+  UNPARK=1 puts parked studies back in the queue.
 
 ### A3. Access and completeness
 

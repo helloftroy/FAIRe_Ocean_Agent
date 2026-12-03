@@ -12,11 +12,12 @@ inside cluster/run_load_rerun.sbatch.
   (always)        pending/retry_pending MAP_FAIRE tasks get priority
                   100 + the study's linked sample count (entity_studies;
                   the worker takes the lowest priority first).
+  --unpark        put the parked studies back in the queue (after a fix).
   --report        only print the queue by size and the parked studies.
 
 Writes the tasks table only. Run it only when no worker is running
 (cluster/run_load_rerun.sbatch with RESUME=1 does that before the worker).
-Usage: python scripts/order_map_queue.py DB_FILE [--park-running] [--report]
+Usage: python scripts/order_map_queue.py DB_FILE [--park-running | --unpark] [--report]
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("db")
     ap.add_argument("--park-running", action="store_true")
+    ap.add_argument("--unpark", action="store_true")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
     conn = sqlite3.connect(a.db, timeout=600)
@@ -41,6 +43,11 @@ def main() -> None:
                          [(PARKED, t) for t, _ in rows])
         conn.commit()
         print(f"parked {len(rows)}: {', '.join(s for _, s in rows)}")
+    if a.unpark and not a.report:
+        n = conn.execute("update tasks set status='pending', attempt_count=0 where task_type='MAP_FAIRE' "
+                         "and status='manual_review_required' and last_error like 'parked 2026-12%'").rowcount
+        conn.commit()
+        print(f"unparked {n}")
     pending = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
                            "and status in ('pending','retry_pending')").fetchall()
     size = dict(conn.execute(

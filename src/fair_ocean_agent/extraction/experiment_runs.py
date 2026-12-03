@@ -161,18 +161,19 @@ def materialize_legacy_experiment_runs(session: Session, study_id: str) -> int:
             assay = _get_or_create_entity(session, study_id, EntityLevel.ASSAY, assay_name, assay_name)
             _link(session, study_id, experiment, assay, EntityRelationshipType.USES_ASSAY)
 
+        # Speed fix 2026-12-02 (STUDY-24f090471a33 sat here for 6+ h): the
+        # per-fact duplicate query could be answered from the source_id or
+        # fact_type_candidate index, i.e. a corpus-wide scan per fact. Read
+        # the experiment's facts once by entity_id and check in memory.
+        existing = {
+            (f.source_id, f.fact_type_candidate, f.raw_value, f.source_locator)
+            for f in session.scalars(select(RawFact).where(RawFact.entity_id == experiment.entity_id))
+        }
         for fact in relevant:
-            duplicate = session.scalar(
-                select(RawFact.fact_id).where(
-                    RawFact.entity_id == experiment.entity_id,
-                    RawFact.source_id == fact.source_id,
-                    RawFact.fact_type_candidate == fact.fact_type_candidate,
-                    RawFact.raw_value == fact.raw_value,
-                    RawFact.source_locator == fact.source_locator,
-                )
-            )
-            if duplicate is not None:
+            key = (fact.source_id, fact.fact_type_candidate, fact.raw_value, fact.source_locator)
+            if key in existing:
                 continue
+            existing.add(key)
             session.add(
                 RawFact(
                     study_id=study_id,

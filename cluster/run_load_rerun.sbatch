@@ -13,6 +13,7 @@
 #     sbatch --account=191001-364393 --export=ALL,LOAD_APPLY=1 cluster/run_load_rerun.sbatch
 #   restart after a cancel (only maps what is still queued, no load/backup):
 #     sbatch --account=191001-364393 --export=ALL,RESUME=1 cluster/run_load_rerun.sbatch
+#   (add UNPARK=1 to put parked studies back in the queue first)
 # Output: data/audits/llm_rerun_load/ (load_summary.csv, studies.txt)
 #SBATCH --job-name=faire_remap
 # (named faire_remap so the other read-only jobs' writer guards see it)
@@ -65,6 +66,9 @@ if [ "${RESUME:-0}" = "1" ]; then
   # If a study is stuck inside SQLite, the worker prints its stack to the
   # .err log and exits; the loop parks it and starts the worker again.
   for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if [ "${attempt}" = 1 ] && [ "${UNPARK:-0}" = "1" ]; then
+      python scripts/order_map_queue.py "${DB_FILE}" --unpark
+    fi
     python scripts/order_map_queue.py "${DB_FILE}" --park-running
     if python -m fair_ocean_agent.cli worker --task-type MAP_FAIRE --until-empty \
         --task-time-limit-seconds "${TASK_LIMIT:-3600}" --worker-id "remap-rerun-${SLURM_JOB_ID}-${attempt}"; then
