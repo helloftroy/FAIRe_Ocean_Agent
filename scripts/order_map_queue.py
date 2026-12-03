@@ -12,7 +12,8 @@ inside cluster/run_load_rerun.sbatch.
   (always)        pending/retry_pending MAP_FAIRE tasks get priority
                   100 + the study's linked sample count (entity_studies;
                   the worker takes the lowest priority first).
-  --unpark        put the parked studies back in the queue (after a fix).
+  --unpark        put the parked studies, and any left 'running' by a
+                  cancelled worker, back in the queue.
   --report        only print the queue by size and the parked studies.
 
 Writes the tasks table only. Run it only when no worker is running
@@ -45,7 +46,8 @@ def main() -> None:
         print(f"parked {len(rows)}: {', '.join(s for _, s in rows)}")
     if a.unpark and not a.report:
         n = conn.execute("update tasks set status='pending', attempt_count=0 where task_type='MAP_FAIRE' "
-                         "and status='manual_review_required' and last_error like 'parked 2026-12%'").rowcount
+                         "and (status in ('claimed','running') or (status='manual_review_required' "
+                         "and last_error like 'parked 2026-12%'))").rowcount
         conn.commit()
         print(f"unparked {n}")
     pending = conn.execute("select task_id, study_id from tasks where task_type='MAP_FAIRE' "
