@@ -921,6 +921,20 @@ The source and status columns are from the 2026-12-01 database
 (study_sources.csv); "in export" is from the 12-04 export.
 "Not marine" counts only studies that are neither exported nor merged.
 
+**MG-RAST check (2026-12-04, scripts/explore/mgrast_check.py, cluster output
+`data/audits/mgrast_check.csv`).** 780 MG-RAST paper seeds, 23,059 MG-RAST
+samples scraped for them.
+| Seed | Not in main DB | In main DB |
+|---|---|---|
+| Skipped by mgrast_seeds_to_csv (no DOI, PMID or paper title) | 750 | 0 |
+| Written to the seed CSV | 27 | 3 |
+- No main-DB study carries an MG-RAST project id; the 3 matches are by
+  BioProject or DOI, under other sources.
+- 23,042 of the 23,059 samples belong to seeds not in the main DB.
+- So the 0 in the source table is real: 750 seeds were never written for
+  lack of a paper, and the 27 written ones were not ingested (reason open).
+- Scope kept as is (user, 2026-12-04): marine + freshwater only, no soil.
+
 **Why the 222 dropped (answered 2026-12-04, `data/audits/why_dropped.csv`).**
 - An export bug, not curation. All 222 home no samples or runs (0),
   but each has assay entities (median 2, max 7). The rerun loader
