@@ -788,6 +788,27 @@ backup is not repeated.
   ordered by linked sample count, smallest first; stuck studies are
   parked (manual review); a study over 1 h (TASK_LIMIT) is parked; and
   UNPARK=1 puts parked studies back in the queue.
+- Since 9ddc49e (2026-12-02) TASK_LIMIT defaults to 0 (no limit), and
+  UNPARK also puts back a study left claimed/running by a cancel.
+
+**Remap finished (2026-12-04 04:19 CST).**
+- The final RESUME=1 UNPARK=1 run processed 828 MAP_FAIRE tasks:
+  828 completed, 0 failed, 0 deferred. Afterwards 0 MAP_FAIRE tasks
+  were queued and 0 parked.
+- The largest study was STUDY-24f090471a33, with 1,025,730 FAIRe
+  standardized values. It completed at 03:41.
+- Whole task table after the run (all task types): pending 715,207,
+  completed 258,598, retry_pending 6, manual_review_required 1,645,
+  cancelled 17,700, claimed/running/failed 0. None of the pending
+  tasks are MAP_FAIRE.
+- Why the remap is sample-heavy: paper facts are study-level, but
+  STUDY-level MappingRules that target sampleMetadata (filter_material,
+  size_frac, samp_vol_we_dna_ext, samp_store_*, samp_collect_device,
+  ...; mapping/rules.py) broadcast to every sample row. So a paper
+  rerun changes sample-level values too, and skipping sample-level
+  mapping would drop them.
+- Next: sharded export, then correct_to_faire.py, then redo the
+  figures.
 
 ### A3. Access and completeness
 
