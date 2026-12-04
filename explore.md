@@ -1278,3 +1278,18 @@ database-writing job runs; match_new_pdfs.py reads with immutable=1.
    build_bundle (cluster) -> claude_batch (local) -> load (cluster).
 6. Remap -> sharded export -> strict copy + fill summary -> figures,
    tables, website data.
+
+**MG-RAST selection (2026-12-04, data/audits/mgrast_select.csv).**
+mgrast_select.py by sample environment: keep_samples 249 projects (6,373
+samples), keep_title 16 (38), leave_out 515 (16,648). Too loose: MG-RAST
+environment fields are often filled with a default, so gut and clinical
+projects read "marine" (periodontitis, infertility, bovine metritis,
+C. elegans gut, anaerobic digestion). Final list by hand from the 265
+titles: `curation/mgrast_keep_2026-12-04.csv`, 101 projects, 3,791 samples,
+5 with a paper. Kept: clear marine, coastal, marine-host (sea lion, shark,
+oyster, cockle, sponge, coral, sea urchin) and freshwater (lakes, rivers,
+reservoirs, wetlands, creeks) projects. Left out: host/clinical,
+engineered (sludge, reactors, drinking-water filters), soil, pitcher plant,
+hot springs, glacier ice and snow, groundwater and deep subsurface, Andean
+salt flats, cultures and microcosms, and code-named projects with no
+readable habitat (Y1-3, W1-6, psaA, OGS_1/2, ts_mg ...).
