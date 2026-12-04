@@ -152,8 +152,7 @@ def main() -> None:
                         Patch(color=C_CUM, label="Reports this field and every field above it")],
                loc="upper center", ncol=2, frameon=False, fontsize=7, bbox_to_anchor=(0.58, 1.0),
                handlelength=1.2, handleheight=0.8)
-    for ext in ("pdf", "svg", "png"):
-        fig.savefig(out / f"funnel.{ext}", dpi=300, facecolor=SURFACE)
+    fig.savefig(out / "funnel.png", dpi=300, facecolor=SURFACE)  # PNG only (user, 2026-12-04)
     for letter, name, n, rows in results:
         print(letter, name, n, "->", rows[-1][3], f"({100 * rows[-1][3] / n:.1f}%)")
     print(f"population: {definition}; water studies: {len(water)}")

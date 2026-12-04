@@ -101,3 +101,25 @@ def test_non_amplicon_study_has_no_assays_and_an_other_assay_type():
     facts = load_results.candidates(result([], kind="isolate_or_culture"), "m")
     assert [(f["fact_type"], f["raw_value"]) for f in facts if f["fact_type"] in ("assay_type", "study_kind")] == [
         ("study_kind", "isolate_or_culture"), ("assay_type", "other: isolate or culture")]
+
+
+def test_paper_only_study_with_assay_entities_is_still_exported(db_session, tmp_path):
+    """2026-12-04: assay entities have home EntityStudy links; the export
+    must not mistake them for links to another study's samples."""
+    import csv
+
+    from fair_ocean_agent.exports.faire import export_faire
+
+    study = Study(title="two markers, no deposited data")
+    db_session.add(study)
+    db_session.commit()
+    res = result([{"target_gene": "16S rRNA", "pcr_primer_name_forward": "515F"},
+                  {"target_gene": "18S rRNA", "pcr_primer_name_forward": "1391F"}])
+    load_results.load_study(db_session, study.study_id, "10_1_x", res, [], "claude-sonnet-5-5")
+    db_session.commit()
+    map_study_to_faire(db_session, study.study_id)
+    db_session.commit()
+    export_faire(db_session, tmp_path, tables=["projectMetadata"])
+    with open(tmp_path / "projectMetadata.csv", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["internal_study_id"] == study.study_id]
+    assert sorted(r["target_gene"] for r in rows) == ["16S rRNA", "18S rRNA"]

@@ -921,6 +921,65 @@ The source and status columns are from the 2026-12-01 database
 (study_sources.csv); "in export" is from the 12-04 export.
 "Not marine" counts only studies that are neither exported nor merged.
 
+**Why the 222 dropped (answered 2026-12-04, `data/audits/why_dropped.csv`).**
+- An export bug, not curation. All 222 home no samples or runs (0),
+  but each has assay entities (median 2, max 7). The rerun loader
+  makes one ASSAY entity per assay, and create_entity gives each a
+  home EntityStudy link.
+- The export's analysis-only rule ("linked to entities but homes no
+  sample or run") counted those assay links. So every paper-only
+  multi-assay study looked like a reanalysis paper and lost its
+  projectMetadata row(s).
+- All 222 still have FAIRe values (median 37 study-wide, 49 in all),
+  completed MAP_FAIRE tasks and relevance relevant/unknown.
+- In the 30 controls, the 5 with assay entities also home samples.
+- Fix: exports/faire.py now counts only links to shareable entities
+  (samples, experiment runs, sequencing runs). Test:
+  tests/unit/test_llm_rerun_loader.py::test_paper_only_study_with_assay_entities_is_still_exported
+  fails on the old code and passes now.
+- Redo with `TABLES=projectMetadata` in cluster/run_export.sbatch, then
+  the strict copy and fill summary.
+
+**Figures from 2026-12-04 (user):**
+- PNG only.
+- More distinct greys: dark #5f5e59, mid #a9a8a1, light #e3e2dc (were
+  #8a8983 / #bdbcb5 / #e7e6e1).
+- The "usual"/"m3" hand lists count with the DOI list in
+  study_sources.
+
+**Headline counts by paper access** (`figures/dataset_counts.csv`, made
+by `scripts/explore/dataset_counts.py STRICT_DIR OUT_CSV
+LIBRARY_STRATEGY_CSV`). These are from the 12-04 export, before the
+222 fix.
+
+| Count | All | Full text read | Paywalled (no PDF) | No paper (repository only) |
+|---|---|---|---|---|
+| projectMetadata rows | 7,747 | 4,270 | 965 | 2,512 |
+| Studies | 6,880 | 3,403 | 965 | 2,512 |
+| Studies with samples | 4,935 | 2,418 | 377 | 2,140 |
+| Studies with libraries | 3,350 | 1,850 | 176 | 1,324 |
+| Studies with ENA AMPLICON runs | 1,781 | 1,217 | 69 | 495 |
+| Studies the paper calls metabarcoding | 2,142 | 2,142 | 0 | 0 |
+| Paper only (no samples, no libraries) | 1,945 | 985 | 588 | 372 |
+| Samples (home study) | 439,045 | 333,961 | 18,800 | 86,284 |
+| Libraries (home study) | 386,570 | 269,563 | 22,902 | 94,105 |
+| BioProject accessions | 3,755 | 2,079 | 368 | 1,321 |
+
+Other counts (all studies only):
+- samples listed by more than one exported study: 25,663;
+- samples with coordinates: 302,255;
+- samples with a date: 368,028;
+- shared libraries: 25,446;
+- libraries whose studies are all outside the export: 281 (to check).
+
+**New PDFs (data/new_pdfs_2026-11-12, 311 PDFs).**
+- The match on 2026-11-12, against the Nov 9 snapshot: 27 matched a
+  study by DOI, 65 by title, and 216 had no study.
+- Title screen with apply_curation.text_category: 149 marine or
+  aquatic, 93 unclear, 67 clearly not (29 medical, 31 terrestrial,
+  6 engineered, 1 other host).
+- By year: 116 from 2026, 53 from 2025.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

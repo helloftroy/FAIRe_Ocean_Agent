@@ -34,13 +34,13 @@ csv.field_size_limit(10**9)
 INK, INK_2, INK_3 = "#0b0b0b", "#52514e", "#8a8983"
 SURFACE = "#ffffff"
 C_EXPORT = "#2a78d6"
-C_NOT_MARINE = "#8a8983"
-C_MERGED = "#bdbcb5"
-C_OTHER = "#e2e1db"
+C_NOT_MARINE = "#5f5e59"
+C_MERGED = "#a9a8a1"
+C_OTHER = "#e3e2dc"
 
 # (key, label, route); keys are seed_source values or the derived groups
 ROWS = [
-    ("mdp", "Seed DOI list", "Paper first"),
+    ("mdp", "Seed DOI lists", "Paper first"),
     ("ena", "ENA", "Repository crawl"),
     ("mgnify", "MGnify", "Repository crawl"),
     ("gold", "JGI GOLD", "Repository crawl"),
@@ -48,7 +48,6 @@ ROWS = [
     ("cncb_gsa", "CNCB GSA", "Repository crawl"),
     ("mgrast", "MG-RAST", "Repository crawl"),
     ("expansion", "Citing papers", "Expansion"),
-    ("hand", "Small hand lists", "Other"),
     ("several", "Several sources", "Other"),
     ("no seed row", "No seed row", "Other"),
 ]
@@ -59,15 +58,15 @@ STATUSES = [("export", "In export", C_EXPORT), ("not_marine", "Flagged not marin
 
 def group(r: dict) -> str:
     if r["sources"]:
-        ks = r["sources"].split("|")
-        if len(ks) > 1:
-            return "several"
-        return "hand" if ks[0] in ("usual", "m3") else ks[0]
+        # the small hand lists ("usual", "m3") count with the DOI list (user, 2026-12-04)
+        ks = sorted({"mdp" if k in ("usual", "m3") else k for k in r["sources"].split("|")})
+        return "several" if len(ks) > 1 else ks[0]
     return "expansion" if r["discovery_trigger"] else "no seed row"
 
 
 def main() -> None:
     sources_csv, strict, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    access = {r["study_id"]: r["access"] for r in csv.DictReader(open(strict / "study_access.csv", newline=""))}
     out.mkdir(parents=True, exist_ok=True)
     studies = {r["study_id"]: r for r in csv.DictReader(open(sources_csv, newline=""))}
     exported = {r["internal_study_id"] for r in csv.DictReader(open(strict / "projectMetadata.csv", newline=""))}
@@ -89,6 +88,8 @@ def main() -> None:
         else:
             st = "other"
         counts[g][st] += 1
+        if st == "export":
+            counts[g]["export_" + access.get(sid, "unknown")] += 1
         counts[g]["samples"] += samples[sid]
     unknown = set(counts) - {k for k, _, _ in ROWS}
     if unknown:
@@ -96,14 +97,18 @@ def main() -> None:
 
     with open(out / "study_sources.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["source", "route", "studies", "export", "not_marine", "merged", "other", "export_samples"])
+        acc_cols = ["export_fulltext", "export_no_fulltext", "export_no_publication"]
+        w.writerow(["source", "route", "studies", "export", "not_marine", "merged", "other", "export_samples",
+                    "export_full_text", "export_paywalled", "export_no_paper"])
         for k, label, route in ROWS:
             c = counts[k]
-            w.writerow([label, route, sum(c[s] for s, _, _ in STATUSES)] + [c[s] for s, _, _ in STATUSES] + [c["samples"]])
+            w.writerow([label, route, sum(c[s] for s, _, _ in STATUSES)] + [c[s] for s, _, _ in STATUSES] + [c["samples"]]
+                       + [c[a] for a in acc_cols])
         tot = collections.Counter()
         for c in counts.values():
             tot.update(c)
-        w.writerow(["Total", "", sum(tot[s] for s, _, _ in STATUSES)] + [tot[s] for s, _, _ in STATUSES] + [tot["samples"]])
+        w.writerow(["Total", "", sum(tot[s] for s, _, _ in STATUSES)] + [tot[s] for s, _, _ in STATUSES] + [tot["samples"]]
+                   + [tot[a] for a in acc_cols])
 
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1.55, 1], "wspace": 0.08},
                                      facecolor=SURFACE)
@@ -159,8 +164,7 @@ def main() -> None:
     fig.legend(handles=[Patch(color=col, label=lab) for _, lab, col in STATUSES], loc="upper center",
                ncol=4, frameon=False, bbox_to_anchor=(0.55, 1.0), fontsize=6.5, handlelength=1.1, columnspacing=1.2)
     fig.subplots_adjust(left=0.27, right=0.97, top=0.84, bottom=0.13)
-    for ext in ("pdf", "svg", "png"):
-        fig.savefig(out / f"study_sources.{ext}", dpi=300, facecolor=SURFACE)
+    fig.savefig(out / "study_sources.png", dpi=300, facecolor=SURFACE)  # PNG only (user, 2026-12-04)
     print(open(out / "study_sources.csv").read())
 
 

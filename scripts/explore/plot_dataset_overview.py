@@ -276,8 +276,7 @@ def main() -> None:
     for x, y, letter in ((0.005, 0.99, "a"), (0.005, 0.665, "b"), (0.005, 0.315, "c"), (0.445, 0.315, "d"),
                          (0.445, 0.165, "e")):
         fig.text(x, y, letter, fontsize=9, fontweight="bold", color=INK, va="top")
-    for ext in ("pdf", "svg", "png"):
-        fig.savefig(out / f"dataset_overview.{ext}", dpi=300, facecolor=SURFACE)
+    fig.savefig(out / "dataset_overview.png", dpi=300, facecolor=SURFACE)  # PNG only (user, 2026-12-04)
 
     with open(out / "dataset_overview_counts.csv", "w", newline="") as h:
         w = csv.writer(h)

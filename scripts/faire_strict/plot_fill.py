@@ -42,9 +42,9 @@ INK_3 = "#8a8983"
 SURFACE = "#ffffff"
 C_VALUE = "#2a78d6"   # categorical slot 1
 C_OTHER = "#eb6834"   # categorical slot 2 (validated pair)
-C_PAYWALL = "#8a8983"  # neutral, darkest: not reported, paper paywalled
-C_NOPAPER = "#bdbcb5"  # neutral, middle: not reported, no paper
-C_NONE = "#e7e6e1"    # neutral track: not reported, full text read
+C_PAYWALL = "#5f5e59"  # neutral, darkest: not reported, paper paywalled
+C_NOPAPER = "#a9a8a1"  # neutral, middle: not reported, no paper
+C_NONE = "#e3e2dc"    # neutral track: not reported, full text read
 
 # (group, [(table, term, label)]). Order = reading order.
 SAMPLE_GROUPS = [
@@ -210,8 +210,7 @@ def main() -> None:
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.99), ncol=3, frameon=False,
                fontsize=7, handlelength=1.2, handleheight=0.9, columnspacing=1.4, labelcolor=INK)
     out = path.parent / "fill_ecology"
-    for ext in ("pdf", "svg"):
-        fig.savefig(f"{out}.{ext}", facecolor=SURFACE)
+    # PNG only (user, 2026-12-04)
     fig.savefig(f"{out}.png", dpi=300, facecolor=SURFACE)
     print(f"wrote {out}.pdf/.svg/.png")
 

@@ -3,6 +3,8 @@
 # fill summary (2026-11-12). No internet needed.
 #
 #   sbatch --account=191001-364393 --export=ALL,EXPORT_NAME=faire_2026-11-12 cluster/run_export.sbatch
+#   redo one table of an existing export, then the strict copy + fill summary:
+#   sbatch --account=191001-364393 --export=ALL,EXPORT_NAME=faire_2026-12-04,TABLES=projectMetadata cluster/run_export.sbatch
 #
 # Writes data/exports/<EXPORT_NAME>/ (pipeline export) and
 # data/exports/<EXPORT_NAME>_strict/ (correct_to_faire.py, change log inside).
@@ -45,6 +47,14 @@ if [ -n "${MERGE_SHARDS:-}" ]; then
   echo "=== merge ${MERGE_SHARDS} export shards ==="
   python scripts/merge_export_shards.py "${OUT}_shards" "${MERGE_SHARDS}" "${OUT}"
   python -m fair_ocean_agent.cli export-faire --output "${OUT}" --table field_reference --table api_paper_corrections
+elif [ -n "${TABLES:-}" ]; then
+  # Redo only some tables in an existing export (2026-12-04: projectMetadata
+  # after the analysis-only fix), e.g. TABLES=projectMetadata. The other
+  # tables in OUT are kept as they are.
+  echo "=== export-faire, tables: ${TABLES} ==="
+  args=()
+  for t in ${TABLES}; do args+=(--table "$t"); done
+  python -m fair_ocean_agent.cli export-faire --output "${OUT}" "${args[@]}"
 else
   echo "=== export-faire ==="
   python -m fair_ocean_agent.cli export-faire --output "${OUT}"

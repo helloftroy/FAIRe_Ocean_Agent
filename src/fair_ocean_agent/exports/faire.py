@@ -1047,8 +1047,19 @@ def _export_faire(
             .first()
             is not None
         )
+        # Only links to shareable entities (samples / runs) make a study
+        # "analysis-only". 2026-12-04: the LLM rerun loader gives a paper's
+        # assays their own ASSAY entities, each with a home EntityStudy
+        # link; counting those dropped 222 paper-only studies from the
+        # export (explore.md A2e).
         linked_entity_exists = (
-            session.query(EntityStudy.entity_study_id).filter(EntityStudy.study_id == study.study_id).first()
+            session.query(EntityStudy.entity_study_id)
+            .join(Entity, Entity.entity_id == EntityStudy.entity_id)
+            .filter(
+                EntityStudy.study_id == study.study_id,
+                Entity.entity_level.in_([level.value for level in SHAREABLE_ENTITY_LEVELS]),
+            )
+            .first()
             is not None
         )
         if linked_entity_exists and not homed_entity_exists:
