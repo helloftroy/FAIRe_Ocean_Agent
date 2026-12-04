@@ -1,0 +1,597 @@
+<title>Ocean eDNA Metadata Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: navy masthead and hero band, then full-width sections on a pale sea ground; content column 1120px. */
+:root {
+  --abyss: #0a2a43;      /* masthead, hero */
+  --deep: #0f4c75;       /* headings on light, map ramp top */
+  --current: #1672a6;    /* accent: links, bars, focus */
+  --shoal: #46a5bd;      /* secondary teal */
+  --foam: #e6f1f5;       /* tinted surface */
+  --bg: #f6f9fb;
+  --surface: #ffffff;
+  --ink: #12222f;
+  --ink-2: #455a69;
+  --ink-3: #6d808c;
+  --line: #d5e1e8;
+  --on-dark: #eaf4f8;
+  --on-dark-2: #a9c6d6;
+  --land: #d8e0e4;
+  --land-edge: #c3cfd5;
+  --sea: #edf5f8;
+  --st-export: #1672a6;
+  --st-notmarine: #5c6b74;
+  --st-merged: #a3b1b9;
+  --st-other: #dbe3e8;
+  --pill-full: #dcefe6; --pill-full-ink: #1d5e40;
+  --pill-pay: #fbecd6; --pill-pay-ink: #7a4b0c;
+  --pill-none: #e7ecf0; --pill-none-ink: #45545e;
+  --ramp-1: #c6e5ee; --ramp-2: #8ccbdc; --ramp-3: #4ba6c4; --ramp-4: #1d78a8; --ramp-5: #0c4a78;
+  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  --wrap: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --abyss: #061a2a; --deep: #8cc8e4; --current: #5db4e2; --shoal: #5fbdd1; --foam: #10283a;
+    --bg: #081621; --surface: #0e202d; --ink: #e3edf2; --ink-2: #a8bcc8; --ink-3: #7f95a3; --line: #1f3747;
+    --on-dark: #e3eef4; --on-dark-2: #8fb0c4; --land: #1d313d; --land-edge: #2a4252; --sea: #0b1b26;
+    --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
+    --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
+    --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
+    --ramp-1: #123e57; --ramp-2: #1a6688; --ramp-3: #2b8fb8; --ramp-4: #5ab9de; --ramp-5: #a8e1f4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --abyss: #061a2a; --deep: #8cc8e4; --current: #5db4e2; --shoal: #5fbdd1; --foam: #10283a;
+  --bg: #081621; --surface: #0e202d; --ink: #e3edf2; --ink-2: #a8bcc8; --ink-3: #7f95a3; --line: #1f3747;
+  --on-dark: #e3eef4; --on-dark-2: #8fb0c4; --land: #1d313d; --land-edge: #2a4252; --sea: #0b1b26;
+  --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
+  --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
+  --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
+  --ramp-1: #123e57; --ramp-2: #1a6688; --ramp-3: #2b8fb8; --ramp-4: #5ab9de; --ramp-5: #a8e1f4;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--abyss); }
+a { color: var(--current); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--shoal); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6rem; line-height: 1.3; color: var(--deep); }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* masthead */
+.masthead { background: var(--abyss); color: var(--on-dark); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; border-bottom: 1px solid rgba(255,255,255,.08); }
+.masthead .wrap { display: flex; align-items: center; gap: 24px; padding-block: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--on-dark); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.brand svg { flex: none; }
+.nav { display: flex; gap: 4px 18px; flex-wrap: wrap; margin-left: auto; }
+.nav a { color: var(--on-dark-2); text-decoration: none; font-weight: 600; font-size: .95rem; padding-block: 4px; }
+.nav a:hover { color: var(--on-dark); }
+
+/* hero */
+.hero { background: linear-gradient(180deg, var(--abyss) 0%, #0d3a5c 100%); color: var(--on-dark); }
+:root[data-theme="dark"] .hero { background: linear-gradient(180deg, var(--abyss) 0%, #0a2638 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero { background: linear-gradient(180deg, var(--abyss) 0%, #0a2638 100%); } }
+.hero .wrap { padding-block: 48px 40px; display: grid; gap: 28px; }
+.draft { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; color: var(--on-dark); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 12px; justify-self: start; }
+.draft i { width: 8px; height: 8px; border-radius: 50%; background: #f0b44c; display: inline-block; }
+.hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1.2; max-width: 22ch; }
+.hero p.lede { font-size: 1.15rem; color: var(--on-dark-2); max-width: 62ch; }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid rgba(255,255,255,.16); }
+.stat { padding: 16px 16px 4px 0; display: grid; gap: 2px; }
+.stat + .stat { padding-left: 16px; border-left: 1px solid rgba(255,255,255,.12); }
+.stat b { font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.stat span { color: var(--on-dark-2); font-size: .92rem; line-height: 1.3; }
+@media (max-width: 820px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat + .stat { border-left: 0; padding-left: 0; } .stat { border-bottom: 1px solid rgba(255,255,255,.1); } }
+
+/* sections */
+section.band { padding-block: 56px; border-bottom: 1px solid var(--line); }
+section.band.alt { background: var(--surface); }
+.sec-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 70ch; }
+.sec-head p { color: var(--ink-2); }
+
+/* map */
+.map-box { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+#map { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-width: 100%; cursor: crosshair; }
+.map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 12px; align-items: center; color: var(--ink-2); font-size: .92rem; }
+.ramp { display: flex; align-items: center; gap: 8px; }
+.ramp-steps { display: flex; gap: 2px; }
+.ramp-steps span { display: grid; gap: 2px; font-size: .78rem; color: var(--ink-3); text-align: center; font-variant-numeric: tabular-nums; }
+.ramp-steps i { display: block; width: 44px; height: 10px; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: .88rem; box-shadow: 0 6px 18px rgba(4, 30, 50, .18); white-space: nowrap; z-index: 3; }
+.tip b { font-variant-numeric: tabular-nums; }
+
+/* browse */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.field input, .field select { font: inherit; font-size: .98rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; min-width: 0; }
+.field input { width: min(340px, 100%); }
+.field input:focus, .field select:focus { border-color: var(--current); outline: 2px solid color-mix(in srgb, var(--current) 30%, transparent); }
+.count-line { color: var(--ink-2); font-size: .95rem; margin-bottom: 8px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: .95rem; }
+th { text-align: left; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--foam); white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: color-mix(in srgb, var(--foam) 60%, transparent); }
+tr.row[aria-expanded="true"] td { background: var(--foam); }
+.st-title { font-weight: 600; color: var(--ink); line-height: 1.35; display: block; max-width: 46ch; }
+.st-sub { font-family: var(--font-data); font-size: .78rem; color: var(--ink-3); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: .8rem; padding: 1px 8px; border-radius: 999px; background: var(--foam); color: var(--deep); border: 1px solid var(--line); white-space: nowrap; }
+.pill { font-size: .8rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.fulltext { background: var(--pill-full); color: var(--pill-full-ink); }
+.pill.no_fulltext { background: var(--pill-pay); color: var(--pill-pay-ink); }
+.pill.no_publication, .pill.unknown { background: var(--pill-none); color: var(--pill-none-ink); }
+.meter { display: flex; align-items: center; gap: 8px; }
+.meter i { position: relative; display: block; width: 64px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.meter i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--current); border-radius: 3px; }
+.meter span { font-variant-numeric: tabular-nums; font-size: .88rem; color: var(--ink-2); min-width: 3ch; }
+tr.detail td { background: var(--foam); padding: 4px 16px 20px; }
+.dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; }
+.dl div { display: grid; gap: 2px; min-width: 0; }
+.dl dt { font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-weight: 600; }
+.btn { font: inherit; font-weight: 600; font-size: .95rem; color: var(--current); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--current); }
+.btn:disabled { color: var(--ink-3); cursor: default; }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; color: var(--ink-2); font-size: .95rem; flex-wrap: wrap; }
+.empty { padding: 32px; text-align: center; color: var(--ink-2); }
+
+/* completeness */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; flex-wrap: wrap; }
+.tab { font: inherit; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; color: var(--ink-2); cursor: pointer; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--deep); border-bottom-color: var(--current); }
+.req-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.req-toggle label { display: inline-flex; gap: 6px; align-items: center; font-size: .95rem; color: var(--ink-2); cursor: pointer; }
+.fill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 28px 40px; }
+.fill-group h3 { font-family: var(--font-body); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.fbar { display: grid; grid-template-columns: minmax(0, 15ch) minmax(0, 1fr) 4.5ch 2.4ch; gap: 10px; align-items: center; padding-block: 4px; font-size: .9rem; }
+.fbar code { font-family: var(--font-data); font-size: .8rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fbar .track { height: 10px; background: var(--line); border-radius: 0 3px 3px 0; position: relative; }
+.fbar .track i { position: absolute; inset: 0 auto 0 0; background: var(--current); border-radius: 0 3px 3px 0; }
+.fbar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.fbar .rq { font-size: .72rem; font-weight: 700; color: var(--ink-3); text-align: center; border: 1px solid var(--line); border-radius: 3px; line-height: 1.5; }
+
+/* sources */
+.src-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; font-size: .92rem; color: var(--ink-2); }
+.src-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.src-legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.src-rows { display: grid; gap: 6px; position: relative; }
+.src-row { display: grid; grid-template-columns: minmax(0, 13ch) minmax(0, 1fr) 9ch; gap: 12px; align-items: center; font-size: .95rem; }
+.src-row .name { font-weight: 600; }
+.src-bar { display: flex; height: 18px; gap: 2px; }
+.src-bar i { display: block; height: 100%; min-width: 0; }
+.src-bar i:first-child { border-radius: 0; }
+.src-bar i:last-child { border-radius: 0 3px 3px 0; }
+.src-row .samples { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.src-axis { display: grid; grid-template-columns: minmax(0, 13ch) minmax(0, 1fr) 9ch; gap: 12px; font-size: .78rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+
+/* about */
+.about { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
+@media (max-width: 820px) { .about { grid-template-columns: 1fr; } }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 12px; counter-increment: step; }
+.steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; color: var(--current); font-size: 1.1rem; line-height: 1.5; }
+.steps b { display: block; }
+.steps p { color: var(--ink-2); }
+.coming { background: var(--foam); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 12px; align-content: start; }
+.coming ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--ink-2); }
+.coming ul b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.access-split { display: flex; height: 12px; gap: 2px; margin-top: 4px; }
+.access-split i { display: block; height: 100%; }
+footer { padding-block: 32px 48px; color: var(--ink-3); font-size: .9rem; }
+footer .wrap { display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Ocean eDNA Metadata Atlas, top of page">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 14.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0 4.8-2 4.8-2" fill="none" stroke="#46a5bd" stroke-width="2" stroke-linecap="round"/><path d="M5 18.5c2-1.6 4-1.6 6 0s4 1.6 6 0 3.4-1.4 4.3-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>
+      Ocean eDNA Metadata Atlas
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#map-section">Map</a>
+      <a href="#browse">Studies</a>
+      <a href="#completeness">Completeness</a>
+      <a href="#sources">Sources</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="draft"><i aria-hidden="true"></i>Draft · <span id="export-name">export of 4 Dec 2026</span> · more studies being added</span>
+      <h1>Sample and method metadata for marine and freshwater eDNA studies, in one format</h1>
+      <p class="lede">Every study here was found in a public repository or a published paper. Its samples, sequencing runs and methods were mapped to the FAIRe eDNA metadata template (v1.0.2), so they can be searched and compared side by side.</p>
+      <div class="stats" id="stats" aria-live="polite">
+        <div class="stat"><b data-k="studies">7,605</b><span>studies</span></div>
+        <div class="stat"><b data-k="samples">439,045</b><span>samples</span></div>
+        <div class="stat"><b data-k="libraries">386,570</b><span>sequencing libraries</span></div>
+        <div class="stat"><b data-k="bioprojects">3,766</b><span>BioProjects</span></div>
+        <div class="stat"><b data-k="samples_with_coordinates">301,362</b><span>samples with coordinates</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="map-section">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Where the samples are</span>
+        <h2>Samples with coordinates, counted in 2° cells</h2>
+        <p>Only samples whose records give a latitude and longitude are mapped. Hover over a cell to see its count. Open a study below and choose “Show on map” to mark where it sampled.</p>
+      </div>
+      <div class="map-box" id="map-box">
+        <canvas id="map" width="1200" height="600" role="img" aria-label="World map of sample density in 2 degree cells"></canvas>
+        <div class="tip" id="map-tip" hidden></div>
+      </div>
+      <div class="map-foot">
+        <div class="ramp"><span>Samples per cell</span><div class="ramp-steps" id="ramp"></div></div>
+        <span id="map-note"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="browse">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Browse</span>
+        <h2>Studies</h2>
+        <p>Search by DOI, BioProject, study ID, gene, primer, instrument or environment. Open a row for its methods and links back to the original records.</p>
+      </div>
+      <div class="filters">
+        <div class="field"><label for="q">Search</label><input id="q" type="search" placeholder="e.g. 18S, PRJNA, MiFish, seawater" autocomplete="off"></div>
+        <div class="field"><label for="f-assay">Method</label><select id="f-assay"><option value="">All methods</option></select></div>
+        <div class="field"><label for="f-access">Paper</label><select id="f-access"><option value="">Any</option><option value="fulltext">Full text read</option><option value="no_fulltext">Paywalled</option><option value="no_publication">No paper (repository only)</option></select></div>
+        <div class="field"><label for="f-source">Found through</label><select id="f-source"><option value="">All sources</option></select></div>
+        <div class="field"><label for="f-sort">Sort</label><select id="f-sort"><option value="samples">Most samples</option><option value="fill">Most complete methods</option><option value="recent">Most recent sampling</option><option value="libraries">Most libraries</option></select></div>
+      </div>
+      <p class="count-line num" id="count-line">Loading studies…</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Study</th><th>Method</th><th class="r">Samples</th><th class="r">Libraries</th><th>Sampled</th><th>Paper</th><th>Methods filled</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="empty">Loading studies…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="page-info" class="num"></span><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next</button></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="completeness">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Metadata completeness</span>
+        <h2>How often each FAIRe field has a value</h2>
+        <p>Share of rows with a real value in each field, across all exported studies. Most gaps come from what papers and repositories report, not from the mapping. Mandatory and highly recommended fields are shown first.</p>
+      </div>
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" aria-selected="true" data-t="projectMetadata" id="tab-p">Project and assay</button>
+        <button class="tab" role="tab" aria-selected="false" data-t="sampleMetadata" id="tab-s">Samples</button>
+        <button class="tab" role="tab" aria-selected="false" data-t="experimentRunMetadata" id="tab-r">Sequencing runs</button>
+      </div>
+      <div class="req-toggle" id="req-toggle">
+        <label><input type="checkbox" value="M" id="rq-m" checked> Mandatory (M)</label>
+        <label><input type="checkbox" value="HR" id="rq-hr" checked> Highly recommended (HR)</label>
+        <label><input type="checkbox" value="R" id="rq-r"> Recommended (R)</label>
+        <label><input type="checkbox" value="O" id="rq-o"> Optional (O)</label>
+      </div>
+      <div class="fill-groups" id="fill"></div>
+    </div>
+  </section>
+
+  <section class="band" id="sources">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Where the studies come from</span>
+        <h2>Studies by discovery source</h2>
+        <p>Each study is counted once, under the source that found it, or under “Several sources”. Studies flagged as not marine or merged into another record are not in the dataset.</p>
+      </div>
+      <div class="src-legend">
+        <span><i style="background:var(--st-export)"></i>In the dataset</span>
+        <span><i style="background:var(--st-notmarine)"></i>Flagged not marine</span>
+        <span><i style="background:var(--st-merged)"></i>Merged into another study</span>
+        <span><i style="background:var(--st-other)"></i>Nothing mapped, or reanalysis only</span>
+      </div>
+      <div class="src-axis"><span>Source</span><span>Studies</span><span style="text-align:right">Samples</span></div>
+      <div class="src-rows" id="src-rows"></div>
+      <div class="tip" id="src-tip" hidden></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="about">
+    <div class="wrap about">
+      <div>
+        <div class="sec-head">
+          <span class="eyebrow">About the data</span>
+          <h2>How the dataset is built</h2>
+        </div>
+        <ol class="steps">
+          <li><div><b>Find studies</b><p>Marine and freshwater eDNA studies are collected from curated paper lists and repository searches of ENA, MGnify, JGI GOLD, Qiita, CNCB GSA and MG-RAST.</p></div></li>
+          <li><div><b>Gather records</b><p>BioProject, BioSample and run records are fetched for each study, along with the paper's open full text or PDF where one exists.</p></div></li>
+          <li><div><b>Extract methods</b><p>Sampling, extraction, PCR and sequencing details are read from the paper. Each value keeps the sentence it came from.</p></div></li>
+          <li><div><b>Curate and map</b><p>Human, clinical, soil and engineered samples are removed. Everything else is mapped to FAIRe v1.0.2 project, sample and run tables, with FAIRe missing-value terms where nothing was reported.</p></div></li>
+        </ol>
+      </div>
+      <div class="coming">
+        <span class="eyebrow">Paper access</span>
+        <p id="access-text">Of the studies, some have a paper we could read in full, some have a paywalled paper, and some have no paper at all.</p>
+        <div class="access-split" id="access-split" aria-hidden="true"></div>
+        <span class="eyebrow" style="margin-top:12px">Being added now</span>
+        <ul>
+          <li><b>8,619</b> ENA community studies (metagenomes, metatranscriptomes, amplicons) not yet in the dataset</li>
+          <li><b>311</b> new papers, many from 2025 and 2026</li>
+          <li><b>101</b> marine and freshwater MG-RAST projects</li>
+          <li><b>8</b> lake, river and coastal studies earlier flagged as not marine by mistake</li>
+        </ul>
+        <p style="color:var(--ink-2)">Numbers on this page will change when these are in.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span id="foot-export">Data: FAIRe export of 4 December 2026.</span>
+    <span>Land outlines: Natural Earth 1:110m (public domain). Metadata template: FAIRe eDNA checklist v1.0.2.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => (n == null ? "–" : n.toLocaleString("en-US"));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ACCESS = { fulltext: "Full text", no_fulltext: "Paywalled", no_publication: "No paper", unknown: "Unknown" };
+  const state = { studies: [], filtered: [], page: 0, per: 40, open: null, mark: null, fill: [], table: "projectMetadata" };
+
+  const load = (f) => fetch("data/" + f).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
+
+  Promise.all([load("summary.json"), load("grid.json"), load("land.json"), load("fill.json"), load("sources.json"), load("studies.json")])
+    .then(([summary, grid, land, fill, sources, studies]) => {
+      renderSummary(summary);
+      state.grid = grid; state.land = land;
+      setupMap();
+      state.fill = fill; renderFill();
+      renderSources(sources);
+      state.studies = studies; setupBrowse();
+    })
+    .catch((err) => {
+      $("#count-line").textContent = "The data files did not load (" + err.message + "). Reload the page to try again.";
+      $("#rows").innerHTML = '<tr><td colspan="7" class="empty">No data loaded.</td></tr>';
+    });
+
+  /* ---------- summary ---------- */
+  function renderSummary(s) {
+    document.querySelectorAll("#stats [data-k]").forEach((b) => { b.textContent = fmt(s[b.dataset.k]); });
+    const d = s.export.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (d) {
+      const date = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3])).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+      $("#export-name").textContent = "export of " + date;
+      $("#foot-export").textContent = "Data: FAIRe export of " + date + " (" + s.export + ").";
+    }
+    const a = s.access, tot = a.fulltext + a.no_fulltext + a.no_publication;
+    $("#access-text").innerHTML = `Of the <b class="num">${fmt(s.studies)}</b> studies, <b class="num">${fmt(a.fulltext)}</b> have a paper we read in full, <b class="num">${fmt(a.no_fulltext)}</b> have a paywalled paper we could not read, and <b class="num">${fmt(a.no_publication)}</b> have no paper and come from repository records only.`;
+    $("#access-split").innerHTML = [["fulltext", "--pill-full-ink"], ["no_fulltext", "--pill-pay-ink"], ["no_publication", "--st-merged"]]
+      .map(([k, c]) => `<i style="width:${(100 * a[k]) / tot}%;background:var(${c})" title="${ACCESS[k]}: ${fmt(a[k])}"></i>`).join("");
+  }
+
+  /* ---------- map ---------- */
+  const BREAKS = [1, 10, 100, 1000, 10000];
+  function rampColor(n) {
+    let i = 0;
+    while (i < BREAKS.length - 1 && n >= BREAKS[i + 1]) i++;
+    return css("--ramp-" + (i + 1));
+  }
+  function setupMap() {
+    $("#ramp").innerHTML = BREAKS.map((b, i) => `<span><i style="background:var(--ramp-${i + 1})"></i>${i === BREAKS.length - 1 ? fmt(b) + "+" : fmt(b)}</span>`).join("");
+    const total = state.grid.cells.reduce((t, c) => t + c[2], 0);
+    $("#map-note").textContent = fmt(total) + " samples in " + fmt(state.grid.cells.length) + " cells";
+    const lookup = new Map(state.grid.cells.map((c) => [c[0] + "," + c[1], c[2]]));
+    const canvas = $("#map"), tip = $("#map-tip"), box = $("#map-box");
+    const draw = () => drawMap(canvas);
+    new ResizeObserver(draw).observe(box);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    state.redrawMap = draw;
+    canvas.addEventListener("mousemove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      const lon = ((e.clientX - r.left) / r.width) * 360 - 180;
+      const lat = 90 - ((e.clientY - r.top) / r.height) * 180;
+      const c = state.grid.cell;
+      const la = Math.floor((lat + 90) / c) * c - 90, lo = Math.floor((lon + 180) / c) * c - 180;
+      const n = lookup.get(la + "," + lo);
+      if (!n) { tip.hidden = true; return; }
+      const ns = (v) => Math.abs(v) + (v < 0 ? "°S" : "°N"), ew = (v) => Math.abs(v) + (v < 0 ? "°W" : "°E");
+      tip.innerHTML = `<b>${fmt(n)}</b> sample${n === 1 ? "" : "s"}<br><span style="color:var(--ink-3)">${ns(la)}–${ns(la + c)}, ${ew(lo)}–${ew(lo + c)}</span>`;
+      tip.hidden = false;
+      const bx = box.getBoundingClientRect();
+      let x = e.clientX - bx.left + 14, y = e.clientY - bx.top + 14;
+      if (x + tip.offsetWidth > bx.width - 8) x = e.clientX - bx.left - tip.offsetWidth - 14;
+      if (y + tip.offsetHeight > bx.height - 8) y = e.clientY - bx.top - tip.offsetHeight - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    canvas.addEventListener("mouseleave", () => { tip.hidden = true; });
+  }
+  function drawMap(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const X = (lon) => ((lon + 180) / 360) * w, Y = (lat) => ((90 - lat) / 180) * h;
+    ctx.fillStyle = css("--sea"); ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+    for (let lat = -60; lat <= 60; lat += 30) { ctx.beginPath(); ctx.moveTo(0, Y(lat) + .5); ctx.lineTo(w, Y(lat) + .5); ctx.stroke(); }
+    for (let lon = -150; lon <= 150; lon += 30) { ctx.beginPath(); ctx.moveTo(X(lon) + .5, 0); ctx.lineTo(X(lon) + .5, h); ctx.stroke(); }
+    ctx.fillStyle = css("--land"); ctx.strokeStyle = css("--land-edge"); ctx.lineWidth = .6;
+    for (const ring of state.land) {
+      ctx.beginPath();
+      ring.forEach(([lo, la], i) => (i ? ctx.lineTo(X(lo), Y(la)) : ctx.moveTo(X(lo), Y(la))));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    const c = state.grid.cell, cw = (c / 360) * w, ch = (c / 180) * h;
+    for (const [la, lo, n] of state.grid.cells) {
+      ctx.fillStyle = rampColor(n);
+      ctx.fillRect(X(lo) + .3, Y(la + c) + .3, Math.max(cw - .6, 1), Math.max(ch - .6, 1));
+    }
+    if (state.mark && state.mark.center) {
+      const [la, lo] = state.mark.center, b = state.mark.bbox;
+      ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      if (b && (b[1] - b[0] > 2 || b[3] - b[2] > 2)) ctx.strokeRect(X(b[2]), Y(b[1]), X(b[3]) - X(b[2]), Y(b[0]) - Y(b[1]));
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(X(lo), Y(la), 7, 0, Math.PI * 2); ctx.fillStyle = css("--surface"); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = css("--ink"); ctx.stroke();
+    }
+  }
+
+  /* ---------- browse ---------- */
+  function label(s) { return s.title || (s.doi ? "doi:" + s.doi : s.bioprojects[0] || s.id); }
+  function setupBrowse() {
+    const assays = new Map(), sources = new Map();
+    for (const s of state.studies) {
+      s._text = [s.title, s.doi, s.id, s.bioprojects.join(" "), s.assays.join(" "), s.genes.join(" "), s.primers.join(" "), s.platforms.join(" "), s.medium, s.source].join(" ").toLowerCase();
+      s.assays.forEach((a) => assays.set(a, (assays.get(a) || 0) + 1));
+      sources.set(s.source, (sources.get(s.source) || 0) + 1);
+    }
+    [...assays].sort((a, b) => b[1] - a[1]).forEach(([a, n]) => $("#f-assay").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)} (${fmt(n)})</option>`));
+    [...sources].sort((a, b) => b[1] - a[1]).forEach(([a, n]) => $("#f-source").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)} (${fmt(n)})</option>`));
+    let t;
+    $("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
+    ["#f-assay", "#f-access", "#f-source", "#f-sort"].forEach((id) => $(id).addEventListener("change", apply));
+    $("#prev").addEventListener("click", () => { state.page--; renderRows(true); });
+    $("#next").addEventListener("click", () => { state.page++; renderRows(true); });
+    $("#rows").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-map]");
+      if (btn) { const s = state.studies.find((x) => x.id === btn.dataset.map); state.mark = s; state.redrawMap(); $("#map-section").scrollIntoView(); return; }
+      if (e.target.closest("a")) return;
+      const tr = e.target.closest("tr.row"); if (!tr) return;
+      state.open = state.open === tr.dataset.id ? null : tr.dataset.id; renderRows(false);
+    });
+    $("#rows").addEventListener("keydown", (e) => {
+      const tr = e.target.closest("tr.row");
+      if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.open = state.open === tr.dataset.id ? null : tr.dataset.id; renderRows(false); document.querySelector(`tr.row[data-id="${tr.dataset.id}"]`)?.focus(); }
+    });
+    apply();
+  }
+  function apply() {
+    const q = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const assay = $("#f-assay").value, acc = $("#f-access").value, src = $("#f-source").value, sort = $("#f-sort").value;
+    let r = state.studies.filter((s) => (!assay || s.assays.includes(assay)) && (!acc || s.access === acc) && (!src || s.source === src) && q.every((w) => s._text.includes(w)));
+    const by = {
+      samples: (a, b) => b.samples - a.samples || b.libraries - a.libraries,
+      libraries: (a, b) => b.libraries - a.libraries || b.samples - a.samples,
+      fill: (a, b) => b.project_fill - a.project_fill || b.samples - a.samples,
+      recent: (a, b) => (b.years ? b.years[1] : 0) - (a.years ? a.years[1] : 0) || b.samples - a.samples,
+    }[sort];
+    state.filtered = r.sort(by); state.page = 0; state.open = null; renderRows(false);
+  }
+  function renderRows(scroll) {
+    const r = state.filtered, pages = Math.max(1, Math.ceil(r.length / state.per));
+    state.page = Math.min(Math.max(0, state.page), pages - 1);
+    const slice = r.slice(state.page * state.per, (state.page + 1) * state.per);
+    const totS = r.reduce((t, s) => t + s.samples, 0);
+    $("#count-line").textContent = `${fmt(r.length)} ${r.length === 1 ? "study" : "studies"} · ${fmt(totS)} samples`;
+    $("#page-info").textContent = r.length ? `Page ${state.page + 1} of ${fmt(pages)}` : "";
+    $("#prev").disabled = state.page === 0; $("#next").disabled = state.page >= pages - 1;
+    if (!slice.length) { $("#rows").innerHTML = '<tr><td colspan="7" class="empty">No studies match these filters. Clear the search or choose “All” in a filter.</td></tr>'; return; }
+    $("#rows").innerHTML = slice.map((s) => rowHtml(s) + (state.open === s.id ? detailHtml(s) : "")).join("");
+    if (scroll) $("#browse").scrollIntoView();
+  }
+  function years(s) { return !s.years ? "–" : s.years[0] === s.years[1] ? String(s.years[0]) : s.years[0] + "–" + s.years[1]; }
+  function rowHtml(s) {
+    const sub = [s.id, s.bioprojects[0]].filter(Boolean).join(" · ");
+    const pct = Math.round(s.project_fill * 100);
+    return `<tr class="row" tabindex="0" data-id="${s.id}" aria-expanded="${state.open === s.id}">
+      <td><span class="st-title">${esc(label(s))}</span><span class="st-sub">${esc(sub)}</span></td>
+      <td><div class="chips">${s.assays.map((a) => `<span class="chip">${esc(a)}</span>`).join("") || '<span class="st-sub">not reported</span>'}</div></td>
+      <td class="r">${fmt(s.samples)}</td><td class="r">${fmt(s.libraries)}</td>
+      <td class="num">${years(s)}</td>
+      <td><span class="pill ${s.access}">${ACCESS[s.access] || s.access}</span></td>
+      <td><div class="meter" title="${pct}% of mandatory and highly recommended project fields filled"><i style="--w:${pct}%"></i><span>${pct}%</span></div></td></tr>`;
+  }
+  function detailHtml(s) {
+    const item = (k, v) => `<div><dt>${k}</dt><dd>${v || '<span style="color:var(--ink-3)">not reported</span>'}</dd></div>`;
+    const place = s.center ? `${s.center[0]}°, ${s.center[1]}° (centre of ${fmt(s.samples)} samples)` : "";
+    const links = [];
+    if (s.doi) links.push(`<a href="https://doi.org/${encodeURI(s.doi)}" target="_blank" rel="noopener">Paper (doi.org)</a>`);
+    s.bioprojects.slice(0, 3).forEach((p) => {
+      links.push(`<a href="https://www.ncbi.nlm.nih.gov/bioproject/${p}" target="_blank" rel="noopener">${p} at NCBI</a>`);
+      links.push(`<a href="https://www.ebi.ac.uk/ena/browser/view/${p}" target="_blank" rel="noopener">${p} at ENA</a>`);
+    });
+    return `<tr class="detail"><td colspan="7"><dl class="dl">
+      ${item("Target genes", esc(s.genes.join("; ")))}
+      ${item("Primers (forward / reverse)", esc(s.primers.join("; ")))}
+      ${item("Instrument", esc(s.platforms.join("; ")))}
+      ${item("Environment (most common)", esc(s.medium))}
+      ${item("Location", esc(place))}
+      ${item("Found through", esc(s.source))}
+      ${item("Project fields filled (M + HR)", Math.round(s.project_fill * 100) + "%")}
+      ${item("Sample fields filled (M + HR)", s.sample_fill == null ? "" : Math.round(s.sample_fill * 100) + "%")}
+      ${item("Study ID", `<span class="st-sub">${s.id}</span>`)}
+    </dl><div class="links">${links.join("")}${s.center ? `<button class="btn" type="button" data-map="${s.id}">Show on map</button>` : ""}</div></td></tr>`;
+  }
+
+  /* ---------- completeness ---------- */
+  function renderFill() {
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+      state.table = b.dataset.t;
+      document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === b));
+      drawFill();
+    }));
+    document.querySelectorAll("#req-toggle input").forEach((i) => i.addEventListener("change", drawFill));
+    drawFill();
+  }
+  function drawFill() {
+    const want = new Set([...document.querySelectorAll("#req-toggle input:checked")].map((i) => i.value));
+    const rows = state.fill.filter((f) => f.table === state.table && want.has(f.req));
+    const groups = new Map();
+    rows.forEach((f) => { const g = f.section || "Sequencing run"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(f); });
+    if (!rows.length) { $("#fill").innerHTML = '<p class="empty">No fields in this table at the chosen requirement levels. Tick another level above.</p>'; return; }
+    $("#fill").innerHTML = [...groups].map(([g, fs]) => `<div class="fill-group"><h3>${esc(g)}</h3>${fs.map((f) =>
+      `<div class="fbar" title="${esc(f.term)}: ${f.pct}% of ${fmt(f.rows)} rows"><code>${esc(f.term)}</code><div class="track"><i style="width:${Math.max(f.pct, 0.4)}%"></i></div><span class="v">${f.pct >= 10 ? Math.round(f.pct) : f.pct.toFixed(1)}%</span><span class="rq">${f.req}</span></div>`).join("")}</div>`).join("");
+  }
+
+  /* ---------- sources ---------- */
+  function renderSources(src) {
+    const keys = [["export", "--st-export", "In the dataset"], ["not_marine", "--st-notmarine", "Flagged not marine"], ["merged", "--st-merged", "Merged into another study"], ["other", "--st-other", "Nothing mapped, or reanalysis only"]];
+    const max = Math.max(...src.map((s) => keys.reduce((t, [k]) => t + s[k], 0)));
+    $("#src-rows").innerHTML = src.map((s) => {
+      const tot = keys.reduce((t, [k]) => t + s[k], 0);
+      const segs = keys.filter(([k]) => s[k]).map(([k, c, l]) => `<i style="flex:0 0 calc(${(100 * s[k]) / max}% - 2px);background:var(${c})" data-tip="${esc(s.source)} · ${l}: ${fmt(s[k])} of ${fmt(tot)}"></i>`).join("");
+      return `<div class="src-row"><span class="name">${esc(s.source)}</span><div class="src-bar" title="${fmt(s.export)} of ${fmt(tot)} studies in the dataset">${segs}</div><span class="samples">${fmt(s.samples)}</span></div>`;
+    }).join("");
+    const tip = $("#src-tip"), host = $("#sources .wrap");
+    host.style.position = "relative";
+    $("#src-rows").addEventListener("mousemove", (e) => {
+      const seg = e.target.closest("[data-tip]");
+      if (!seg) { tip.hidden = true; return; }
+      tip.textContent = seg.dataset.tip; tip.hidden = false;
+      const hb = host.getBoundingClientRect();
+      let x = e.clientX - hb.left + 12; const y = e.clientY - hb.top + 14;
+      if (x + tip.offsetWidth > hb.width) x = e.clientX - hb.left - tip.offsetWidth - 12;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    $("#src-rows").addEventListener("mouseleave", () => { tip.hidden = true; });
+  }
+})();
+</script>

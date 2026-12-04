@@ -1293,3 +1293,21 @@ engineered (sludge, reactors, drinking-water filters), soil, pitcher plant,
 hot springs, glacier ice and snow, groundwater and deep subsurface, Andean
 salt flats, cultures and microcosms, and code-named projects with no
 readable habitat (Y1-3, W1-6, psaA, OGS_1/2, ts_mg ...).
+
+### W1. Website draft (2026-12-04)
+
+`site/index.html` (single page, published as a private Claude artifact for
+review: https://claude.ai/artifact/EJgUtELcQZzrrNMuvnAQw9), data from
+`scripts/site/build_site_data.py data/snapshots/faire_2026-12-04_strict
+site/data` (site/data/ is git-ignored; rebuild after each export).
+Sections: headline counts, sample map (2 degree cells), study browser
+(search, method / paper / source filters, detail row with links to
+doi.org, NCBI and ENA, "Show on map"), FAIRe field completeness (by table
+and requirement level), studies by discovery source, how the dataset is
+built and what is being added. Ocean palette; type in Merriweather and
+Source Sans (the US Web Design System faces NOAA sites use).
+Counts on the site come from the fixed 12-04 export: 7,605 studies,
+439,045 samples, 386,570 libraries, 3,766 BioProjects, 301,362 samples
+with coordinates. Study titles are not in the export: until
+`scripts/site/study_titles.py` (cluster, read-only) is run, studies are
+labelled by DOI or BioProject.

@@ -55,3 +55,6 @@ data/llm_rerun_*/
 /llm_rerun_*.tar.gz
 data/llm_rerun_*.tar.gz
 figures/
+
+# website data, built by scripts/site/build_site_data.py
+site/data/
