@@ -16,7 +16,7 @@ import sqlite3
 import sys
 
 db, ids_csv, out_csv = sys.argv[1:4]
-con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+con = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)  # no locking: plain mode=ro fails with "locking protocol" on the cluster filesystem
 rows = list(csv.DictReader(open(ids_csv, newline="")))
 Q = {
     "relevance": "select marine_relevance_status from studies where study_id=?",

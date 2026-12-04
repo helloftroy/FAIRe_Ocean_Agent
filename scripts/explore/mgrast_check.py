@@ -18,8 +18,8 @@ import sqlite3
 import sys
 
 main_db, mg_db, out_csv = sys.argv[1:4]
-main = sqlite3.connect(f"file:{main_db}?mode=ro", uri=True)
-mg = sqlite3.connect(f"file:{mg_db}?mode=ro", uri=True)
+main = sqlite3.connect(f"file:{main_db}?mode=ro&immutable=1", uri=True)  # no locking: plain mode=ro fails with "locking protocol" on the cluster filesystem
+mg = sqlite3.connect(f"file:{mg_db}?mode=ro&immutable=1", uri=True)  # no locking: plain mode=ro fails with "locking protocol" on the cluster filesystem
 mg.row_factory = sqlite3.Row
 
 ids = collections.defaultdict(dict)  # identifier_type -> value(lower) -> study_id

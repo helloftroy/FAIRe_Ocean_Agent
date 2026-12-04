@@ -21,7 +21,7 @@ import sys
 
 csv.field_size_limit(10**9)
 db, project_csv, out_csv = sys.argv[1:4]
-con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+con = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)  # no locking: plain mode=ro fails with "locking protocol" on the cluster filesystem
 exported = {r["internal_study_id"] for r in csv.DictReader(open(project_csv, newline=""))}
 SHARE = "('sample','experiment_run','sequencing_run')"
 
