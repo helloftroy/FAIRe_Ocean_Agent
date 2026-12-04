@@ -212,7 +212,7 @@ def main() -> None:
     out = path.parent / "fill_ecology"
     # PNG only (user, 2026-12-04)
     fig.savefig(f"{out}.png", dpi=300, facecolor=SURFACE)
-    print(f"wrote {out}.pdf/.svg/.png")
+    print(f"wrote {out}.png")
 
 
 if __name__ == "__main__":

@@ -1311,3 +1311,26 @@ Counts on the site come from the fixed 12-04 export: 7,605 studies,
 with coordinates. Study titles are not in the export: until
 `scripts/site/study_titles.py` (cluster, read-only) is run, studies are
 labelled by DOI or BioProject.
+
+**Figures redrawn from the fixed 12-04 export (2026-12-04).** figures/:
+dataset_overview, fill_ecology, funnel, study_sources (PNG) and
+dataset_counts.csv. Totals: 7,605 studies, 9,234 project rows, 439,045
+samples (4,935 studies list samples), 386,570 libraries (3,350 studies),
+3,766 BioProjects, 2,670 paper-only studies; by access 4,128 full text /
+965 paywalled / 2,512 no paper. Funnel unchanged (1,756 -> 160, 9.1%;
+full text 1,200 -> 160, 13.3%): the 725 restored studies are paper-only.
+Sources: Seed DOI lists 3,067 of 3,154 exported.
+
+**Website v2 (2026-12-04).** Titles from data/audits/study_titles.csv
+(7,399 of 7,605 studies; publication_year is empty in the DB, so no year).
+Map: 1 degree cells, warm sequential ramp (yellow to dark red) on the pale
+sea for contrast; drag a box or click a cell to filter the table to
+studies with samples there (samples column switches to "in area"); a
+"Clear map selection" button above the map, a summary card below it and a
+removable "Map area" chip above the table; the map redraws from the table
+filters (method, paper, source, search). Each study record carries its
+samples per 1 degree cell. GitHub Pages: scripts/site/build_pages.py
+(full HTML document + data in site_dist/) and
+scripts/site/publish_pages.sh (force-pushes site_dist/ as the gh-pages
+branch). Site counts samples with coordinates in valid ranges (301,362);
+dataset_counts.py counts numeric coordinates (302,255).

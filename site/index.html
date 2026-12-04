@@ -29,7 +29,8 @@
   --pill-full: #dcefe6; --pill-full-ink: #1d5e40;
   --pill-pay: #fbecd6; --pill-pay-ink: #7a4b0c;
   --pill-none: #e7ecf0; --pill-none-ink: #45545e;
-  --ramp-1: #c6e5ee; --ramp-2: #8ccbdc; --ramp-3: #4ba6c4; --ramp-4: #1d78a8; --ramp-5: #0c4a78;
+  --ramp-1: #fddc8c; --ramp-2: #fdae5a; --ramp-3: #f47c3c; --ramp-4: #d9452b; --ramp-5: #9c1f2e;
+  --sel: #0b5cad; --sel-fill: rgba(11, 92, 173, .10); --dim: rgba(10, 42, 67, .28);
   --font-display: "Merriweather", Georgia, "Times New Roman", serif;
   --font-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -43,7 +44,8 @@
     --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
     --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
     --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
-    --ramp-1: #123e57; --ramp-2: #1a6688; --ramp-3: #2b8fb8; --ramp-4: #5ab9de; --ramp-5: #a8e1f4;
+    --ramp-1: #7a2c2e; --ramp-2: #b8432f; --ramp-3: #ea6a35; --ramp-4: #f9a24f; --ramp-5: #ffdf8a;
+    --sel: #7cc7f2; --sel-fill: rgba(124, 199, 242, .14); --dim: rgba(0, 0, 0, .45);
     color-scheme: dark;
   }
 }
@@ -54,7 +56,8 @@
   --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
   --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
   --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
-  --ramp-1: #123e57; --ramp-2: #1a6688; --ramp-3: #2b8fb8; --ramp-4: #5ab9de; --ramp-5: #a8e1f4;
+  --ramp-1: #7a2c2e; --ramp-2: #b8432f; --ramp-3: #ea6a35; --ramp-4: #f9a24f; --ramp-5: #ffdf8a;
+  --sel: #7cc7f2; --sel-fill: rgba(124, 199, 242, .14); --dim: rgba(0, 0, 0, .45);
   color-scheme: dark;
 }
 
@@ -105,7 +108,25 @@ section.band.alt { background: var(--surface); }
 
 /* map */
 .map-box { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-#map { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-width: 100%; cursor: crosshair; }
+#map { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-width: 100%; cursor: crosshair; touch-action: none; }
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 10px; }
+.hint { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: .95rem; }
+.hint svg { color: var(--sel); flex: none; }
+.btn-clear { font: inherit; font-weight: 700; font-size: .95rem; color: #fff; background: var(--sel); border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.btn-clear:hover { filter: brightness(1.1); }
+:root[data-theme="dark"] .btn-clear { color: #06223a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-clear { color: #06223a; } }
+.area-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; padding: 12px 16px; border: 2px solid var(--sel); background: var(--sel-fill); border-radius: 6px; }
+.area-card b { font-variant-numeric: tabular-nums; }
+.area-card .where { font-family: var(--font-data); font-size: .85rem; color: var(--ink-2); }
+.area-card .grow { flex: 1 1 auto; }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 600; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--foam); border: 1px solid var(--line); color: var(--ink); }
+.fchip.area { background: var(--sel-fill); border: 2px solid var(--sel); }
+.fchip button { font: inherit; line-height: 1; border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 2px 6px; border-radius: 999px; font-size: 1rem; }
+.fchip button:hover { background: var(--line); color: var(--ink); }
+.linkish { font: inherit; font-size: .9rem; font-weight: 600; background: none; border: 0; color: var(--current); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; padding: 4px; }
+td small { color: var(--ink-3); font-size: .8rem; display: block; }
 .map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 12px; align-items: center; color: var(--ink-2); font-size: .92rem; }
 .ramp { display: flex; align-items: center; gap: 8px; }
 .ramp-steps { display: flex; gap: 2px; }
@@ -237,16 +258,25 @@ footer .wrap { display: grid; gap: 6px; }
     <div class="wrap">
       <div class="sec-head">
         <span class="eyebrow">Where the samples are</span>
-        <h2>Samples with coordinates, counted in 2° cells</h2>
-        <p>Only samples whose records give a latitude and longitude are mapped. Hover over a cell to see its count. Open a study below and choose “Show on map” to mark where it sampled.</p>
+        <h2>Samples with coordinates, counted in 1° cells</h2>
+        <p>Only samples whose records give a latitude and longitude are mapped. The map follows the filters in the study table below, so choosing a method or source redraws it. Open a study and choose “Show on map” to mark where it sampled.</p>
+      </div>
+      <div class="map-bar">
+        <span class="hint"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M12 10l4 6-2.2-.6L12.6 17z" fill="currentColor"/></svg><span>Drag a box on the map, or click a cell, to show only the studies sampled there.</span></span>
+        <button class="btn-clear" id="clear-area" type="button" hidden>Clear map selection <span aria-hidden="true">×</span></button>
       </div>
       <div class="map-box" id="map-box">
-        <canvas id="map" width="1200" height="600" role="img" aria-label="World map of sample density in 2 degree cells"></canvas>
+        <canvas id="map" width="1200" height="600" role="img" aria-label="World map of sample density in 1 degree cells. Drag to select an area."></canvas>
         <div class="tip" id="map-tip" hidden></div>
       </div>
       <div class="map-foot">
         <div class="ramp"><span>Samples per cell</span><div class="ramp-steps" id="ramp"></div></div>
         <span id="map-note"></span>
+      </div>
+      <div class="area-card" id="area-card" hidden>
+        <span class="grow"><b id="area-samples">0</b> samples in <b id="area-studies">0</b> studies in the selected area <span class="where" id="area-where"></span></span>
+        <a href="#browse">See them in the table</a>
+        <button class="linkish" id="clear-area-2" type="button">Clear map selection</button>
       </div>
     </div>
   </section>
@@ -265,10 +295,11 @@ footer .wrap { display: grid; gap: 6px; }
         <div class="field"><label for="f-source">Found through</label><select id="f-source"><option value="">All sources</option></select></div>
         <div class="field"><label for="f-sort">Sort</label><select id="f-sort"><option value="samples">Most samples</option><option value="fill">Most complete methods</option><option value="recent">Most recent sampling</option><option value="libraries">Most libraries</option></select></div>
       </div>
+      <div class="active-filters" id="active-filters" hidden></div>
       <p class="count-line num" id="count-line">Loading studies…</p>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Study</th><th>Method</th><th class="r">Samples</th><th class="r">Libraries</th><th>Sampled</th><th>Paper</th><th>Methods filled</th></tr></thead>
+          <thead><tr><th>Study</th><th>Method</th><th class="r" id="th-samples">Samples</th><th class="r">Libraries</th><th>Sampled</th><th>Paper</th><th>Methods filled</th></tr></thead>
           <tbody id="rows"><tr><td colspan="7" class="empty">Loading studies…</td></tr></tbody>
         </table>
       </div>
@@ -362,7 +393,7 @@ footer .wrap { display: grid; gap: 6px; }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const ACCESS = { fulltext: "Full text", no_fulltext: "Paywalled", no_publication: "No paper", unknown: "Unknown" };
-  const state = { studies: [], filtered: [], page: 0, per: 40, open: null, mark: null, fill: [], table: "projectMetadata" };
+  const state = { studies: [], base: [], filtered: [], page: 0, per: 40, open: null, mark: null, area: null, agg: null, dragBox: null, fill: [], table: "projectMetadata" };
 
   const load = (f) => fetch("data/" + f).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
 
@@ -370,10 +401,11 @@ footer .wrap { display: grid; gap: 6px; }
     .then(([summary, grid, land, fill, sources, studies]) => {
       renderSummary(summary);
       state.grid = grid; state.land = land;
+      state.studies = studies;
       setupMap();
+      setupBrowse();
       state.fill = fill; renderFill();
       renderSources(sources);
-      state.studies = studies; setupBrowse();
     })
     .catch((err) => {
       $("#count-line").textContent = "The data files did not load (" + err.message + "). Reload the page to try again.";
@@ -397,42 +429,106 @@ footer .wrap { display: grid; gap: 6px; }
 
   /* ---------- map ---------- */
   const BREAKS = [1, 10, 100, 1000, 10000];
+  const ACC_LABEL = { fulltext: "Full text read", no_fulltext: "Paywalled", no_publication: "No paper" };
   function rampColor(n) {
     let i = 0;
     while (i < BREAKS.length - 1 && n >= BREAKS[i + 1]) i++;
     return css("--ramp-" + (i + 1));
   }
+  const G = () => state.grid; // {cell, cols, rows}
+  const cellOf = (lat, lon) => {
+    const g = G();
+    const r = Math.min(g.rows - 1, Math.max(0, Math.floor((lat + 90) / g.cell)));
+    const c = Math.min(g.cols - 1, Math.max(0, Math.floor((lon + 180) / g.cell)));
+    return [r, c];
+  };
+  function aggregate(studies) {
+    const g = G(), agg = new Float64Array(g.rows * g.cols);
+    for (const s of studies) for (let i = 0; i < s.cells.length; i += 2) agg[s.cells[i]] += s.cells[i + 1];
+    return agg;
+  }
+  function inArea(s, a) {
+    let n = 0;
+    const g = G();
+    for (let i = 0; i < s.cells.length; i += 2) {
+      const r = Math.floor(s.cells[i] / g.cols), c = s.cells[i] % g.cols;
+      if (r >= a.r0 && r <= a.r1 && c >= a.c0 && c <= a.c1) n += s.cells[i + 1];
+    }
+    return n;
+  }
+  function areaText(a) {
+    const g = G();
+    const ns = (v) => Math.abs(v) + "°" + (v < 0 ? "S" : v > 0 ? "N" : ""), ew = (v) => Math.abs(v) + "°" + (v < 0 ? "W" : v > 0 ? "E" : "");
+    const la0 = a.r0 * g.cell - 90, la1 = (a.r1 + 1) * g.cell - 90, lo0 = a.c0 * g.cell - 180, lo1 = (a.c1 + 1) * g.cell - 180;
+    return `${ns(la0)} to ${ns(la1)}, ${ew(lo0)} to ${ew(lo1)}`;
+  }
   function setupMap() {
     $("#ramp").innerHTML = BREAKS.map((b, i) => `<span><i style="background:var(--ramp-${i + 1})"></i>${i === BREAKS.length - 1 ? fmt(b) + "+" : fmt(b)}</span>`).join("");
-    const total = state.grid.cells.reduce((t, c) => t + c[2], 0);
-    $("#map-note").textContent = fmt(total) + " samples in " + fmt(state.grid.cells.length) + " cells";
-    const lookup = new Map(state.grid.cells.map((c) => [c[0] + "," + c[1], c[2]]));
     const canvas = $("#map"), tip = $("#map-tip"), box = $("#map-box");
     const draw = () => drawMap(canvas);
     new ResizeObserver(draw).observe(box);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
     new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     state.redrawMap = draw;
-    canvas.addEventListener("mousemove", (e) => {
+    const pos = (e) => {
       const r = canvas.getBoundingClientRect();
-      const lon = ((e.clientX - r.left) / r.width) * 360 - 180;
-      const lat = 90 - ((e.clientY - r.top) / r.height) * 180;
-      const c = state.grid.cell;
-      const la = Math.floor((lat + 90) / c) * c - 90, lo = Math.floor((lon + 180) / c) * c - 180;
-      const n = lookup.get(la + "," + lo);
+      const lon = Math.max(-180, Math.min(179.999, ((e.clientX - r.left) / r.width) * 360 - 180));
+      const lat = Math.max(-90, Math.min(89.999, 90 - ((e.clientY - r.top) / r.height) * 180));
+      return { lat, lon, x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    let drag = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      canvas.setPointerCapture(e.pointerId);
+      drag = { a: pos(e), b: pos(e) };
+      tip.hidden = true;
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (drag) { drag.b = pos(e); state.dragBox = drag; draw(); return; }
+      showTip(e, pos(e));
+    });
+    const finish = (e) => {
+      if (!drag) return;
+      const a = drag.a, b = pos(e);
+      drag = null; state.dragBox = null;
+      const [r0, c0] = cellOf(Math.min(a.lat, b.lat), Math.min(a.lon, b.lon));
+      const [r1, c1] = cellOf(Math.max(a.lat, b.lat), Math.max(a.lon, b.lon));
+      const moved = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 6;
+      if (!moved) {
+        // a click: select that one cell if it has samples, else clear nothing
+        if (!state.agg[r0 * G().cols + c0]) { draw(); return; }
+      }
+      setArea({ r0, r1, c0, c1 });
+    };
+    canvas.addEventListener("pointerup", finish);
+    canvas.addEventListener("pointercancel", () => { drag = null; state.dragBox = null; draw(); });
+    canvas.addEventListener("mouseleave", () => { tip.hidden = true; });
+    canvas.addEventListener("keydown", (e) => { if (e.key === "Escape") setArea(null); });
+    canvas.tabIndex = 0;
+    $("#clear-area").addEventListener("click", () => setArea(null));
+    $("#clear-area-2").addEventListener("click", () => setArea(null));
+    function showTip(e, p) {
+      const [r, c] = cellOf(p.lat, p.lon), g = G(), idx = r * g.cols + c, n = state.agg ? state.agg[idx] : 0;
       if (!n) { tip.hidden = true; return; }
-      const ns = (v) => Math.abs(v) + (v < 0 ? "°S" : "°N"), ew = (v) => Math.abs(v) + (v < 0 ? "°W" : "°E");
-      tip.innerHTML = `<b>${fmt(n)}</b> sample${n === 1 ? "" : "s"}<br><span style="color:var(--ink-3)">${ns(la)}–${ns(la + c)}, ${ew(lo)}–${ew(lo + c)}</span>`;
+      let k = 0;
+      for (const s of state.base) for (let i = 0; i < s.cells.length; i += 2) if (s.cells[i] === idx) { k++; break; }
+      const la = r * g.cell - 90, lo = c * g.cell - 180;
+      tip.innerHTML = `<b>${fmt(n)}</b> sample${n === 1 ? "" : "s"} in <b>${fmt(k)}</b> stud${k === 1 ? "y" : "ies"}<br><span style="color:var(--ink-3)">${areaText({ r0: r, r1: r, c0: c, c1: c })} · click to select</span>`;
       tip.hidden = false;
       const bx = box.getBoundingClientRect();
       let x = e.clientX - bx.left + 14, y = e.clientY - bx.top + 14;
       if (x + tip.offsetWidth > bx.width - 8) x = e.clientX - bx.left - tip.offsetWidth - 14;
       if (y + tip.offsetHeight > bx.height - 8) y = e.clientY - bx.top - tip.offsetHeight - 14;
       tip.style.left = x + "px"; tip.style.top = y + "px";
-    });
-    canvas.addEventListener("mouseleave", () => { tip.hidden = true; });
+    }
+  }
+  function setArea(a) {
+    state.area = a;
+    $("#clear-area").hidden = !a;
+    apply();
   }
   function drawMap(canvas) {
+    if (!state.agg) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -449,10 +545,31 @@ footer .wrap { display: grid; gap: 6px; }
       ring.forEach(([lo, la], i) => (i ? ctx.lineTo(X(lo), Y(la)) : ctx.moveTo(X(lo), Y(la))));
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    const c = state.grid.cell, cw = (c / 360) * w, ch = (c / 180) * h;
-    for (const [la, lo, n] of state.grid.cells) {
-      ctx.fillStyle = rampColor(n);
-      ctx.fillRect(X(lo) + .3, Y(la + c) + .3, Math.max(cw - .6, 1), Math.max(ch - .6, 1));
+    const g = G(), cw = (g.cell / 360) * w, ch = (g.cell / 180) * h, pad = Math.max(.6, cw * .1);
+    const colors = BREAKS.map((_, i) => css("--ramp-" + (i + 1)));
+    for (let idx = 0; idx < state.agg.length; idx++) {
+      const n = state.agg[idx]; if (!n) continue;
+      let k = 0; while (k < BREAKS.length - 1 && n >= BREAKS[k + 1]) k++;
+      const r = Math.floor(idx / g.cols), c = idx % g.cols;
+      const la = r * g.cell - 90, lo = c * g.cell - 180;
+      ctx.fillStyle = colors[k];
+      // at small sizes cells are drawn a little larger so single cells stay visible
+      const grow = cw < 4 ? (4 - cw) / 2 : 0;
+      ctx.fillRect(X(lo) - grow, Y(la + g.cell) - grow, cw + 2 * grow - (grow ? 0 : pad * .5), ch + 2 * grow - (grow ? 0 : pad * .5));
+    }
+    const a = state.area;
+    if (a) {
+      const x0 = X(a.c0 * g.cell - 180), x1 = X((a.c1 + 1) * g.cell - 180), y0 = Y((a.r1 + 1) * g.cell - 90), y1 = Y(a.r0 * g.cell - 90);
+      ctx.fillStyle = css("--dim");
+      ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill("evenodd");
+      ctx.lineWidth = 2.5; ctx.strokeStyle = css("--sel"); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    if (state.dragBox) {
+      const { a: p, b: q } = state.dragBox;
+      ctx.fillStyle = css("--sel-fill"); ctx.strokeStyle = css("--sel"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.fillRect(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.abs(p.x - q.x), Math.abs(p.y - q.y));
+      ctx.strokeRect(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.abs(p.x - q.x), Math.abs(p.y - q.y));
+      ctx.setLineDash([]);
     }
     if (state.mark && state.mark.center) {
       const [la, lo] = state.mark.center, b = state.mark.bbox;
@@ -480,6 +597,18 @@ footer .wrap { display: grid; gap: 6px; }
     ["#f-assay", "#f-access", "#f-source", "#f-sort"].forEach((id) => $(id).addEventListener("change", apply));
     $("#prev").addEventListener("click", () => { state.page--; renderRows(true); });
     $("#next").addEventListener("click", () => { state.page++; renderRows(true); });
+    $("#active-filters").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-clear]"); if (!b) return;
+      const k = b.dataset.clear;
+      if (k === "area") state.area = null;
+      if (k === "q" || k === "all") $("#q").value = "";
+      if (k === "assay" || k === "all") $("#f-assay").value = "";
+      if (k === "access" || k === "all") $("#f-access").value = "";
+      if (k === "source" || k === "all") $("#f-source").value = "";
+      if (k === "all") state.area = null;
+      $("#clear-area").hidden = !state.area;
+      apply();
+    });
     $("#rows").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-map]");
       if (btn) { const s = state.studies.find((x) => x.id === btn.dataset.map); state.mark = s; state.redrawMap(); $("#map-section").scrollIntoView(); return; }
@@ -496,24 +625,52 @@ footer .wrap { display: grid; gap: 6px; }
   function apply() {
     const q = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const assay = $("#f-assay").value, acc = $("#f-access").value, src = $("#f-source").value, sort = $("#f-sort").value;
-    let r = state.studies.filter((s) => (!assay || s.assays.includes(assay)) && (!acc || s.access === acc) && (!src || s.source === src) && q.every((w) => s._text.includes(w)));
+    // base: every filter except the map area; the map draws from it
+    state.base = state.studies.filter((s) => (!assay || s.assays.includes(assay)) && (!acc || s.access === acc) && (!src || s.source === src) && q.every((w) => s._text.includes(w)));
+    state.agg = aggregate(state.base);
+    let r = state.base;
+    const a = state.area;
+    for (const s of state.studies) s._area = 0;
+    if (a) { for (const s of r) s._area = inArea(s, a); r = r.filter((s) => s._area > 0); }
+    const n = (s) => (a ? s._area : s.samples);
     const by = {
-      samples: (a, b) => b.samples - a.samples || b.libraries - a.libraries,
-      libraries: (a, b) => b.libraries - a.libraries || b.samples - a.samples,
-      fill: (a, b) => b.project_fill - a.project_fill || b.samples - a.samples,
-      recent: (a, b) => (b.years ? b.years[1] : 0) - (a.years ? a.years[1] : 0) || b.samples - a.samples,
+      samples: (x, y) => n(y) - n(x) || y.libraries - x.libraries,
+      libraries: (x, y) => y.libraries - x.libraries || n(y) - n(x),
+      fill: (x, y) => y.project_fill - x.project_fill || n(y) - n(x),
+      recent: (x, y) => (y.years ? y.years[1] : 0) - (x.years ? x.years[1] : 0) || n(y) - n(x),
     }[sort];
-    state.filtered = r.sort(by); state.page = 0; state.open = null; renderRows(false);
+    state.filtered = r.slice().sort(by); state.page = 0; state.open = null;
+    // map note, area card, chips
+    let mapTotal = 0; for (const v of state.agg) mapTotal += v;
+    const filtered = assay || acc || src || q.length;
+    $("#map-note").textContent = `${fmt(mapTotal)} samples mapped` + (filtered ? " for the studies matching the table filters" : "");
+    $("#area-card").hidden = !a;
+    if (a) {
+      const tot = r.reduce((t, s) => t + s._area, 0);
+      $("#area-samples").textContent = fmt(tot); $("#area-studies").textContent = fmt(r.length); $("#area-where").textContent = areaText(a);
+    }
+    const chips = [];
+    if (a) chips.push(`<span class="fchip area">Map area: ${esc(areaText(a))}<button type="button" data-clear="area" aria-label="Clear map selection">×</button></span>`);
+    if (q.length) chips.push(`<span class="fchip">Search: “${esc($("#q").value.trim())}”<button type="button" data-clear="q" aria-label="Clear search">×</button></span>`);
+    if (assay) chips.push(`<span class="fchip">Method: ${esc(assay)}<button type="button" data-clear="assay" aria-label="Clear method filter">×</button></span>`);
+    if (acc) chips.push(`<span class="fchip">Paper: ${esc(ACC_LABEL[acc])}<button type="button" data-clear="access" aria-label="Clear paper filter">×</button></span>`);
+    if (src) chips.push(`<span class="fchip">Found through: ${esc(src)}<button type="button" data-clear="source" aria-label="Clear source filter">×</button></span>`);
+    if (chips.length > 1) chips.push(`<button class="linkish" type="button" data-clear="all">Clear all filters</button>`);
+    $("#active-filters").innerHTML = chips.join("");
+    $("#active-filters").hidden = !chips.length;
+    $("#th-samples").textContent = a ? "Samples in area" : "Samples";
+    state.redrawMap && state.redrawMap();
+    renderRows(false);
   }
   function renderRows(scroll) {
     const r = state.filtered, pages = Math.max(1, Math.ceil(r.length / state.per));
     state.page = Math.min(Math.max(0, state.page), pages - 1);
     const slice = r.slice(state.page * state.per, (state.page + 1) * state.per);
-    const totS = r.reduce((t, s) => t + s.samples, 0);
-    $("#count-line").textContent = `${fmt(r.length)} ${r.length === 1 ? "study" : "studies"} · ${fmt(totS)} samples`;
+    const totS = r.reduce((t, s) => t + (state.area ? s._area : s.samples), 0);
+    $("#count-line").textContent = `${fmt(r.length)} ${r.length === 1 ? "study" : "studies"} · ${fmt(totS)} samples${state.area ? " in the selected map area" : ""}`;
     $("#page-info").textContent = r.length ? `Page ${state.page + 1} of ${fmt(pages)}` : "";
     $("#prev").disabled = state.page === 0; $("#next").disabled = state.page >= pages - 1;
-    if (!slice.length) { $("#rows").innerHTML = '<tr><td colspan="7" class="empty">No studies match these filters. Clear the search or choose “All” in a filter.</td></tr>'; return; }
+    if (!slice.length) { $("#rows").innerHTML = `<tr><td colspan="7" class="empty">No studies match these filters. ${state.area ? "Clear the map selection or another filter above." : "Clear the search or choose “All” in a filter."}</td></tr>`; return; }
     $("#rows").innerHTML = slice.map((s) => rowHtml(s) + (state.open === s.id ? detailHtml(s) : "")).join("");
     if (scroll) $("#browse").scrollIntoView();
   }
@@ -521,10 +678,11 @@ footer .wrap { display: grid; gap: 6px; }
   function rowHtml(s) {
     const sub = [s.id, s.bioprojects[0]].filter(Boolean).join(" · ");
     const pct = Math.round(s.project_fill * 100);
+    const samples = state.area ? `${fmt(s._area)}<small>of ${fmt(s.samples)}</small>` : fmt(s.samples);
     return `<tr class="row" tabindex="0" data-id="${s.id}" aria-expanded="${state.open === s.id}">
       <td><span class="st-title">${esc(label(s))}</span><span class="st-sub">${esc(sub)}</span></td>
       <td><div class="chips">${s.assays.map((a) => `<span class="chip">${esc(a)}</span>`).join("") || '<span class="st-sub">not reported</span>'}</div></td>
-      <td class="r">${fmt(s.samples)}</td><td class="r">${fmt(s.libraries)}</td>
+      <td class="r">${samples}</td><td class="r">${fmt(s.libraries)}</td>
       <td class="num">${years(s)}</td>
       <td><span class="pill ${s.access}">${ACCESS[s.access] || s.access}</span></td>
       <td><div class="meter" title="${pct}% of mandatory and highly recommended project fields filled"><i style="--w:${pct}%"></i><span>${pct}%</span></div></td></tr>`;

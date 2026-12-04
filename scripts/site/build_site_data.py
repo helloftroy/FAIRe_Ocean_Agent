@@ -7,7 +7,9 @@ Writes OUT_DIR/:
   studies.json   one record per exported study, one JSON object per line
                  inside a single array (label, links, assays, genes,
                  counts, years, place, paper access, source, completeness)
-  grid.json      samples with coordinates, binned to 2 degree cells
+  grid.json      cell size; each study record carries its samples per
+                 1 degree cell ("cells": flat [cell index, count, ...],
+                 index = lat row * 360 + lon column, from 90S / 180W)
   fill.json      per FAIRe term: table, section, requirement, % filled
                  (fill_summary.csv: value or "other" counts as filled)
   sources.json   studies per discovery source and what happened to them
@@ -47,7 +49,7 @@ GROUPS = {"mdp": "Seed DOI lists", "usual": "Seed DOI lists", "m3": "Seed DOI li
           "mgnify": "MGnify", "gold": "JGI GOLD", "qiita": "Qiita", "cncb_gsa": "CNCB GSA", "mgrast": "MG-RAST"}
 SOURCE_ORDER = ["Seed DOI lists", "ENA", "MGnify", "JGI GOLD", "Qiita", "CNCB GSA", "MG-RAST",
                 "Citing papers", "Several sources", "No seed row"]
-CELL = 2.0
+CELL = 1.0
 
 
 def filled(v: str | None) -> bool:
@@ -129,7 +131,7 @@ def main() -> None:
     geo = collections.defaultdict(lambda: [999.0, -999.0, 999.0, -999.0, 0.0, 0.0, 0])
     years = collections.defaultdict(lambda: [9999, 0])
     media = collections.defaultdict(collections.Counter)
-    grid = collections.Counter()
+    grid = collections.defaultdict(collections.Counter)
     tot_samples = with_coords = with_date = shared_samples = 0
     for r in csv.DictReader(open(strict / "sampleMetadata.csv", newline="")):
         ids = [x for x in r["internal_study_id"].split("|") if x in exported]
@@ -153,7 +155,8 @@ def main() -> None:
                 g[4] += la
                 g[5] += lo
                 g[6] += 1
-                grid[(int((la + 90) // CELL), int((lo + 180) // CELL))] += 1
+                i, j = min(int((la + 90) // CELL), int(180 / CELL) - 1), min(int((lo + 180) // CELL), int(360 / CELL) - 1)
+                grid[s][i * int(360 / CELL) + j] += 1
         m = YEAR.match((r.get("eventDate") or "").strip())
         if m and 1900 < int(m.group(1)) < 2030:
             with_date += 1
@@ -186,7 +189,7 @@ def main() -> None:
         src = srcrows.get(s)
         rec = {
             "id": s,
-            "title": (t.get("title") or "").strip()[:300],
+            "title": (t.get("title") or "").replace("\ufffd", " ").strip()[:300],  # one source title has a broken character
             "year": (t.get("year") or "").strip(),
             "doi": doi,
             "bioprojects": prj[:20],
@@ -204,6 +207,7 @@ def main() -> None:
             "source": source_group(src) if src else "No seed row",
             "project_fill": round(pf[0] / pf[1], 3) if pf[1] else 0,
             "sample_fill": round(sf[0] / sf[1], 3) if sf and sf[1] else None,
+            "cells": [x for k, n in sorted(grid[s].items()) for x in (k, n)] if s in grid else [],
         }
         records.append(rec)
     records.sort(key=lambda r: (-r["samples"], r["id"]))
@@ -227,8 +231,8 @@ def main() -> None:
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
 
-    cells = [[round(i * CELL - 90, 1), round(j * CELL - 180, 1), n] for (i, j), n in sorted(grid.items())]
-    (out / "grid.json").write_text(json.dumps({"cell": CELL, "cells": cells}, separators=(",", ":")))
+    n_cells = len({k for c in grid.values() for k in c})
+    (out / "grid.json").write_text(json.dumps({"cell": CELL, "cols": int(360 / CELL), "rows": int(180 / CELL)}))
 
     fill = [{"table": r["table"], "term": r["term"], "section": r["section"], "req": r["requirement"],
              "rows": int(r["rows"]), "pct": float(r["pct_present"])} for r in fill_rows]
@@ -266,7 +270,7 @@ def main() -> None:
     (out / "land.json").write_text(json.dumps(rings, separators=(",", ":")))
 
     print(json.dumps(summary))
-    print(f"wrote {out}: {len(records):,} studies, {len(cells):,} map cells")
+    print(f"wrote {out}: {len(records):,} studies, {n_cells:,} map cells")
 
 
 if __name__ == "__main__":
