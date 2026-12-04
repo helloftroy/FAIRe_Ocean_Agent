@@ -52,6 +52,15 @@ export FAIR_OCEAN_DATABASE_URL="${FAIR_OCEAN_DATABASE_URL:-sqlite:///$(pwd)/data
 SEED_FILE="${SEED_FILE:-cluster/seeds_five_papers.csv}"
 echo "Database: ${FAIR_OCEAN_DATABASE_URL}"
 echo "Seed file: ${SEED_FILE}"
+# Citation expansion stays paused (2026-10-13, see cluster/README.md):
+# without this, --until-empty would also work through the ~679k pending
+# citation lookups. Pass FAIR_OCEAN_CITATION_EXPANSION_ENABLED=1 to resume.
+export FAIR_OCEAN_CITATION_EXPANSION_ENABLED="${FAIR_OCEAN_CITATION_EXPANSION_ENABLED:-0}"
+echo "Citation expansion enabled: ${FAIR_OCEAN_CITATION_EXPANSION_ENABLED}"
+if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|export|load_rerun)$"; then
+  echo "Another job that writes the database is running: start discovery after it finishes." >&2
+  exit 3
+fi
 
 # init-db (Base.metadata.create_all) only creates tables that don't exist
 # yet -- it never adds a new column to an already-existing table, so an
@@ -61,7 +70,12 @@ echo "Seed file: ${SEED_FILE}"
 # confirmed live it builds the exact same full schema from nothing on a
 # brand-new database too, so this is safe unconditionally, fresh or not.
 python -m alembic -c alembic.ini upgrade head
-python -m fair_ocean_agent.cli ingest-seeds "${SEED_FILE}"
+# SEED_FILE may list several files, space-separated (2026-12-04: ENA
+# community seeds + new-PDF seeds in one run).
+for f in ${SEED_FILE}; do
+  echo "=== ingest-seeds ${f} ==="
+  python -m fair_ocean_agent.cli ingest-seeds "${f}"
+done
 python -m fair_ocean_agent.cli enqueue-seed-backfill
 # --no-llm is belt-and-suspenders here: none of the three LLM task types
 # (EXTRACT_TEXT_FACTS/EXTRACT_SUPPLEMENT_TEXT_FACTS/VALIDATE_EVIDENCE)

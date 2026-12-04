@@ -35,6 +35,11 @@ DB_FILE="${DB_FILE:-$(pwd)/data/fair_ocean.db}"
 export FAIR_OCEAN_DATABASE_URL="sqlite:///${DB_FILE}"
 : "${AUDIT_DIR:?set AUDIT_DIR to the run_audits.sbatch output folder, e.g. data/audits/2026-11-12}"
 REVIEW="${REVIEW:-curation/bioproject_review_2026-11-11.csv}"
+# Studies kept relevant whatever the title rule says (2026-12-04: 9
+# freshwater/coastal studies flagged by mistake).
+KEEP="${KEEP:-curation/study_keep_2026-12-04.csv}"
+keep_arg=()
+if [ -f "${KEEP}" ]; then keep_arg=(--keep "${KEEP}"); fi
 mkdir -p "${AUDIT_DIR}"
 # Verdicts must come from the current code: re-run the BioProject audit here
 # (minutes) unless told not to.
@@ -61,10 +66,10 @@ if [ "${CURATION_APPLY:-0}" = "1" ]; then
     echo "Backing up to ${BAK}"
     cp "${DB_FILE}" "${BAK}"
   fi
-  python scripts/apply_curation.py --db "${DB_FILE}" --audit "${AUDIT_DIR}" --review "${REVIEW}" \
+  python scripts/apply_curation.py --db "${DB_FILE}" --audit "${AUDIT_DIR}" --review "${REVIEW}" "${keep_arg[@]}" \
     --out "${AUDIT_DIR}/plan_applied" --apply
 else
-  python scripts/apply_curation.py --db "${DB_FILE}" --audit "${AUDIT_DIR}" --review "${REVIEW}" \
+  python scripts/apply_curation.py --db "${DB_FILE}" --audit "${AUDIT_DIR}" --review "${REVIEW}" "${keep_arg[@]}" \
     --out "${AUDIT_DIR}/plan"
 fi
 echo "Job finished: $(date)"

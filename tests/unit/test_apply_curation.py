@@ -107,6 +107,11 @@ def test_plan(db):
     assert plan.flag[A][0] == "relevant" and plan.flag[B][0] == "relevant"
 
 
+def test_keep_list_overrides_not_marine_flag(db):
+    plan = apply_curation.make_plan(db, AUDIT, [], {C: "user review: lake sediment"})
+    assert plan.flag[C] == ("relevant", "manual keep: user review: lake sediment")
+
+
 def test_apply(db):
     plan = apply_curation.make_plan(db, AUDIT, [])
     apply_curation.apply_plan(db, plan, "test")

@@ -26,6 +26,9 @@ Decisions
                     title/description -> marine_relevance_status =
                     not_relevant (the export skips it); a study with a
                     marine/freshwater sample or title -> relevant
+  study kept        listed in the --keep CSV (study_id, reason; user
+                    review 2026-12-04 of freshwater/coastal studies the
+                    title rule flagged) -> always relevant
 Children of a deleted sample are deleted with it: alias samples
 (same_physical_sample_as), experiment runs derived only from deleted
 samples, sequencing runs used only by deleted experiment runs. Every
@@ -35,7 +38,7 @@ Default is a dry run: nothing is written to the database; the plan goes to
 OUT_DIR as CSVs. --apply needs a database the user has backed up.
 
 Usage:
-  python scripts/apply_curation.py --db DB --audit AUDIT_DIR --review REVIEW_CSV --out OUT_DIR [--apply]
+  python scripts/apply_curation.py --db DB --audit AUDIT_DIR --review REVIEW_CSV --out OUT_DIR [--keep KEEP_CSV] [--apply]
 """
 from __future__ import annotations
 
@@ -130,7 +133,7 @@ def _children(conn, samples: set[str]) -> tuple[set[str], set[str], set[str]]:
     return aliases - samples, exp_runs, seq_runs
 
 
-def make_plan(conn, audit_rows: list[dict], review_rows: list[dict]) -> Plan:
+def make_plan(conn, audit_rows: list[dict], review_rows: list[dict], keep: dict[str, str] | None = None) -> Plan:
     plan = Plan()
     for r in audit_rows:
         if r["verdict"] in DROP_VERDICTS:
@@ -213,7 +216,9 @@ def make_plan(conn, audit_rows: list[dict], review_rows: list[dict]) -> Plan:
                 left[s] += 1
     for s, title, desc in conn.execute("select study_id, title, description from studies where canonical_status != 'merged'"):
         tcat, _ = text_category(f"{title or ''} {desc or ''}")
-        if kept_kind[s] or tcat in KEPT_KINDS:
+        if keep and s in keep:
+            plan.flag[s] = ("relevant", f"manual keep: {keep[s]}")
+        elif kept_kind[s] or tcat in KEPT_KINDS:
             plan.flag[s] = ("relevant", f"{kept_kind[s]} marine/freshwater samples; title: {tcat}")
         elif tcat is not None:
             plan.flag[s] = ("not_relevant", f"no marine/freshwater samples; title: {tcat}")
@@ -394,6 +399,7 @@ def main() -> None:
     ap.add_argument("--audit", required=True, help="folder with bioproject_audit.csv (cluster/run_audits.sbatch)")
     ap.add_argument("--review", required=True, help="manual review CSV (curation/bioproject_review_*.csv)")
     ap.add_argument("--out", required=True, help="folder for the plan CSVs")
+    ap.add_argument("--keep", help="CSV of studies to keep relevant whatever the rules say (study_id, reason)")
     ap.add_argument("--apply", action="store_true", help="write to the database (back it up first)")
     ap.add_argument("--run-label", default=f"curation-{datetime.now():%Y-%m-%d}")
     args = ap.parse_args()
@@ -403,7 +409,8 @@ def main() -> None:
     uri = f"file:{args.db}" + ("" if args.apply else "?mode=ro")
     conn = sqlite3.connect(uri, uri=True, timeout=600)
     t0 = time.time()
-    plan = make_plan(conn, audit_rows, review_rows)
+    keep = {r["study_id"]: r["reason"] for r in csv.DictReader(open(args.keep))} if args.keep else {}
+    plan = make_plan(conn, audit_rows, review_rows, keep)
     write_plan(plan, Path(args.out))
     print(summarize(plan))
     print(f"plan written to {args.out} in {time.time() - t0:.0f}s")

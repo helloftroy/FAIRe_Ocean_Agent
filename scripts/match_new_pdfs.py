@@ -50,7 +50,8 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
+    # immutable: plain mode=ro fails with "locking protocol" on the cluster filesystem
+    conn = sqlite3.connect(f"file:{a.db}?mode=ro&immutable=1", uri=True)
 
     dois_of: dict[str, set[str]] = collections.defaultdict(set)
     study_of_doi: dict[str, set[str]] = collections.defaultdict(set)
@@ -84,6 +85,7 @@ def main() -> None:
                      "existing_dois": ";".join(sorted(set().union(*(dois_of.get(s, set()) for s in studies)))) if studies else "",
                      "already_extracted": "yes" if any(s in extracted for s in studies) else "no"})
 
+    conn.close()
     if a.apply and to_add:
         from sqlalchemy import create_engine
         from sqlalchemy.orm import Session

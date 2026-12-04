@@ -1235,3 +1235,46 @@ composition?
 5. B5: count MGnify coverage, then decide.
 
 A3 and B1–B3 stay as supporting numbers only.
+
+### A2f. One-pass additions: ENA, new PDFs, MG-RAST, 8 unflagged (plan, 2026-12-04)
+
+User decisions (2026-12-04): present current results and figures as they
+are; add the following, then remap and export once.
+- All 8,619 ENA community studies not in the export
+  (`cluster/seeds_ena_community_2026-12-04.csv`, from ena_check.csv
+  kind=community, status=not_in_export; 822 rows have a DOI). Not the 2,846
+  single-cell / genome seeds.
+- The 311 new PDFs (data/new_pdfs_2026-11-12), through the Claude API with
+  the new ENA papers, in one batch.
+- The MG-RAST marine/freshwater projects (~150 expected), chosen by
+  `scripts/explore/mgrast_select.py` on the samples' own environment fields.
+- Unflag 8 of the 9 studies from the not-marine screen:
+  `curation/study_keep_2026-12-04.csv`, applied by the curation run
+  (`apply_curation.py --keep`, run_curation.sbatch passes it when the file
+  exists). STUDY-9be2d70a0453 stays out: its full title is "deep
+  terrestrial subsurface" rock.
+- Loose duplicate strict files in data/snapshots/ deleted (identical to
+  faire_2026-12-04_strict/).
+
+Code changes: run_discovery.sbatch takes several SEED_FILEs, keeps
+citation expansion off by default (otherwise --until-empty would work
+through the ~679k pending citation lookups) and refuses to start while a
+database-writing job runs; match_new_pdfs.py reads with immutable=1.
+
+**Run order (one pass):**
+1. Cluster prep (login node): back up the DB; copy the new PDFs into
+   data/local_pdfs; `match_new_pdfs.py --apply` (records DOIs on
+   title-matched studies, writes no_study_seeds.csv); mgrast_select.py
+   (read-only).
+2. Discovery (service, internet): ENA seeds + new-PDF seeds in one job.
+   Fetches BioProject/BioSample/ENA run metadata, papers, PMC text, OA PDFs.
+3. MG-RAST: seeds + a loader for MG-RAST sample metadata (the main
+   pipeline has no MG-RAST sample fetcher), written while 2 runs, from the
+   mgrast_select result.
+4. Curation (run_curation.sbatch: audit, dry run, review, apply) over the
+   whole DB, with the keep list. Removes non-marine samples of new studies.
+5. Claude extraction for every full-text study not in the 11-30 rerun
+   (new ENA papers, new PDFs, the 8, MG-RAST papers): study list ->
+   build_bundle (cluster) -> claude_batch (local) -> load (cluster).
+6. Remap -> sharded export -> strict copy + fill summary -> figures,
+   tables, website data.
