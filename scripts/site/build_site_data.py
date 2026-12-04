@@ -14,6 +14,18 @@ Writes OUT_DIR/:
                  (fill_summary.csv: value or "other" counts as filled)
   sources.json   studies per discovery source and what happened to them
   land.json      Natural Earth 1:110m land rings, coordinates rounded
+  faire/         the three strict FAIRe tables split by study for the
+                 download buttons: <table>_<k>.csv.gz.b64.txt (gzip,
+                 base64-encoded because artifacts do not serve .gz) holds the rows of
+                 the studies whose record says "k" (k = 0..SHARDS-1, by
+                 sample count so the pieces are even), no header row;
+                 headers.json has each table's header. Each row goes once
+                 into the piece of its home study (first exported study
+                 listed); a row shared with studies in other pieces is
+                 copied into <table>_x<k>.csv.gz for those. Gzip members
+                 concatenate, so header + all main pieces = the full table
+                 (the full-dataset download does that); a selection reads
+                 main + x pieces of its studies.
 
 A shared sample or library counts once, under the first of its studies in
 the export (its home study), as dataset_counts.py does. Completeness of a
@@ -30,7 +42,10 @@ from __future__ import annotations
 
 import argparse
 import collections
+import base64
 import csv
+import gzip
+import io
 import json
 import re
 import sys
@@ -50,6 +65,7 @@ GROUPS = {"mdp": "Seed DOI lists", "usual": "Seed DOI lists", "m3": "Seed DOI li
 SOURCE_ORDER = ["Seed DOI lists", "ENA", "MGnify", "JGI GOLD", "Qiita", "CNCB GSA", "MG-RAST",
                 "Citing papers", "Several sources", "No seed row"]
 CELL = 1.0
+SHARDS = 32
 
 
 def filled(v: str | None) -> bool:
@@ -73,6 +89,36 @@ def dump_lines(path: Path, records: list[dict]) -> None:
         fh.write("[\n")
         fh.write(",\n".join(json.dumps(r, separators=(",", ":"), ensure_ascii=False) for r in records))
         fh.write("\n]\n")
+
+
+def write_shards(strict: Path, out: Path, shard_of: dict[str, int]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    headers = {}
+    for table in ("projectMetadata", "sampleMetadata", "experimentRunMetadata"):
+        names = [f"{table}_{k}" for k in range(SHARDS)] + [f"{table}_x{k}" for k in range(SHARDS)]
+        bufs = [io.BytesIO() for _ in names]
+        gzs = [gzip.GzipFile(fileobj=b, mode="wb", compresslevel=9, mtime=0) for b in bufs]
+        handles = [io.TextIOWrapper(g, encoding="utf-8", newline="") for g in gzs]
+        writers = [csv.writer(h, lineterminator="\n") for h in handles]
+        with open(strict / f"{table}.csv", newline="") as fh:
+            reader = csv.reader(fh)
+            header = next(reader)
+            headers[table] = header
+            col = header.index("internal_study_id")
+            for row in reader:
+                ks = [shard_of[x] for x in row[col].split("|") if x in shard_of]
+                if not ks:
+                    continue
+                writers[ks[0]].writerow(row)
+                for k in set(ks) - {ks[0]}:
+                    writers[SHARDS + k].writerow(row)
+        for name, h, g, b in zip(names, handles, gzs, bufs):
+            h.flush()
+            h.detach()
+            g.close()
+            # artifacts do not serve .gz, so the gzip bytes travel as base64 text
+            (out / f"{name}.csv.gz.b64.txt").write_bytes(base64.b64encode(b.getvalue()))
+    (out / "headers.json").write_text(json.dumps(headers))
 
 
 def main() -> None:
@@ -103,7 +149,7 @@ def main() -> None:
     for r in csv.DictReader(open(strict / "projectMetadata.csv", newline="")):
         s = r["internal_study_id"]
         d = st.setdefault(s, {"id": s, "assays": set(), "genes": set(), "primers": set(), "platforms": set(),
-                              "project_ids": set(), "citation": ""})
+                              "project_ids": set(), "citation": "", "summary": ""})
         for part in (r.get("assay_type") or "").split("|"):
             part = clean(part).replace("other: ", "")
             if part:
@@ -117,6 +163,8 @@ def main() -> None:
         if f or rv:
             d["primers"].add(f"{f or '?'} / {rv or '?'}"[:60])
         d["project_ids"].add(clean(r.get("project_id")))
+        if not d["summary"]:
+            d["summary"] = clean(r.get("study_factor"))[:600]
         if not d["citation"]:
             d["citation"] = clean(r.get("bibliographicCitation"))[:300]
         pf = proj_fill[s]
@@ -203,6 +251,7 @@ def main() -> None:
             "bbox": [round(g[0], 2), round(g[1], 2), round(g[2], 2), round(g[3], 2)] if g else None,
             "center": [round(g[4] / g[6], 2), round(g[5] / g[6], 2)] if g else None,
             "medium": media[s].most_common(1)[0][0] if media.get(s) else "",
+            "summary": d["summary"],
             "access": access.get(s, "unknown"),
             "source": source_group(src) if src else "No seed row",
             "project_fill": round(pf[0] / pf[1], 3) if pf[1] else 0,
@@ -211,6 +260,10 @@ def main() -> None:
         }
         records.append(rec)
     records.sort(key=lambda r: (-r["samples"], r["id"]))
+    shard_of = {}
+    for i, rec in enumerate(records):
+        rec["k"] = shard_of[rec["id"]] = i % SHARDS
+    write_shards(strict, out / "faire", shard_of)
     dump_lines(out / "studies.json", records)
 
     acc = collections.Counter(r["access"] for r in records)

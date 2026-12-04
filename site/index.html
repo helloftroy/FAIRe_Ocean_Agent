@@ -19,9 +19,9 @@
   --line: #d5e1e8;
   --on-dark: #eaf4f8;
   --on-dark-2: #a9c6d6;
-  --land: #d8e0e4;
-  --land-edge: #c3cfd5;
-  --sea: #edf5f8;
+  --land: #c5cfd5;
+  --land-edge: #b3bec5;
+  --sea: #dde8ee;
   --st-export: #1672a6;
   --st-notmarine: #5c6b74;
   --st-merged: #a3b1b9;
@@ -29,8 +29,8 @@
   --pill-full: #dcefe6; --pill-full-ink: #1d5e40;
   --pill-pay: #fbecd6; --pill-pay-ink: #7a4b0c;
   --pill-none: #e7ecf0; --pill-none-ink: #45545e;
-  --ramp-1: #fddc8c; --ramp-2: #fdae5a; --ramp-3: #f47c3c; --ramp-4: #d9452b; --ramp-5: #9c1f2e;
-  --sel: #0b5cad; --sel-fill: rgba(11, 92, 173, .10); --dim: rgba(10, 42, 67, .28);
+  --ramp-1: #ffffff; --ramp-2: #b8d5ee; --ramp-3: #6aa3d8; --ramp-4: #2563ab; --ramp-5: #0a2557;
+  --sel: #c2410c; --sel-fill: rgba(194, 65, 12, .10); --dim: rgba(10, 42, 67, .30);
   --font-display: "Merriweather", Georgia, "Times New Roman", serif;
   --font-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -44,8 +44,8 @@
     --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
     --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
     --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
-    --ramp-1: #7a2c2e; --ramp-2: #b8432f; --ramp-3: #ea6a35; --ramp-4: #f9a24f; --ramp-5: #ffdf8a;
-    --sel: #7cc7f2; --sel-fill: rgba(124, 199, 242, .14); --dim: rgba(0, 0, 0, .45);
+    --ramp-1: #1f4f86; --ramp-2: #3874bb; --ramp-3: #74a9de; --ramp-4: #bcd9f3; --ramp-5: #ffffff;
+    --sel: #fb923c; --sel-fill: rgba(251, 146, 60, .14); --dim: rgba(0, 0, 0, .50);
     color-scheme: dark;
   }
 }
@@ -56,8 +56,8 @@
   --st-export: #5db4e2; --st-notmarine: #8fa1ad; --st-merged: #56697a; --st-other: #2b3f4d;
   --pill-full: #163a2c; --pill-full-ink: #8fd6b2; --pill-pay: #3a2c14; --pill-pay-ink: #f1c47e;
   --pill-none: #1d2f3b; --pill-none-ink: #a9bbc6;
-  --ramp-1: #7a2c2e; --ramp-2: #b8432f; --ramp-3: #ea6a35; --ramp-4: #f9a24f; --ramp-5: #ffdf8a;
-  --sel: #7cc7f2; --sel-fill: rgba(124, 199, 242, .14); --dim: rgba(0, 0, 0, .45);
+  --ramp-1: #1f4f86; --ramp-2: #3874bb; --ramp-3: #74a9de; --ramp-4: #bcd9f3; --ramp-5: #ffffff;
+  --sel: #fb923c; --sel-fill: rgba(251, 146, 60, .14); --dim: rgba(0, 0, 0, .50);
   color-scheme: dark;
 }
 
@@ -114,8 +114,8 @@ section.band.alt { background: var(--surface); }
 .hint svg { color: var(--sel); flex: none; }
 .btn-clear { font: inherit; font-weight: 700; font-size: .95rem; color: #fff; background: var(--sel); border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .btn-clear:hover { filter: brightness(1.1); }
-:root[data-theme="dark"] .btn-clear { color: #06223a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-clear { color: #06223a; } }
+:root[data-theme="dark"] .btn-clear { color: #2a1204; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-clear { color: #2a1204; } }
 .area-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; padding: 12px 16px; border: 2px solid var(--sel); background: var(--sel-fill); border-radius: 6px; }
 .area-card b { font-variant-numeric: tabular-nums; }
 .area-card .where { font-family: var(--font-data); font-size: .85rem; color: var(--ink-2); }
@@ -127,6 +127,20 @@ section.band.alt { background: var(--surface); }
 .fchip button:hover { background: var(--line); color: var(--ink); }
 .linkish { font: inherit; font-size: .9rem; font-weight: 600; background: none; border: 0; color: var(--current); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; padding: 4px; }
 td small { color: var(--ink-3); font-size: .8rem; display: block; }
+.dlpanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; padding: 16px 18px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 760px) { .dlpanel { grid-template-columns: 1fr; } }
+.dlpanel h3 { font-family: var(--font-body); font-size: 1rem; }
+.dlpanel p { color: var(--ink-2); font-size: .92rem; }
+.dlbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn-primary { font: inherit; font-weight: 700; font-size: .95rem; color: #fff; background: var(--current); border: 0; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+:root[data-theme="dark"] .btn-primary { color: #04192a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #04192a; } }
+.btn-primary:disabled { opacity: .55; cursor: default; }
+.dlstatus { grid-column: 1 / -1; font-size: .92rem; color: var(--ink-2); min-height: 1.2em; }
+.dlstatus.err { color: var(--pill-pay-ink); }
+.dlopts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .92rem; color: var(--ink-2); }
+.summary { max-width: 80ch; margin: 8px 0 16px; padding-left: 12px; border-left: 3px solid var(--shoal); }
+.summary span { display: block; font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
 .map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 12px; align-items: center; color: var(--ink-2); font-size: .92rem; }
 .ramp { display: flex; align-items: center; gap: 8px; }
 .ramp-steps { display: flex; gap: 2px; }
@@ -296,6 +310,19 @@ footer .wrap { display: grid; gap: 6px; }
         <div class="field"><label for="f-sort">Sort</label><select id="f-sort"><option value="samples">Most samples</option><option value="fill">Most complete methods</option><option value="recent">Most recent sampling</option><option value="libraries">Most libraries</option></select></div>
       </div>
       <div class="active-filters" id="active-filters" hidden></div>
+      <div class="dlpanel" id="dlpanel">
+        <div>
+          <h3>Download</h3>
+          <p id="dl-desc">FAIRe project, sample and run tables for the studies listed below, or the sample and run accessions to fetch their sequences from ENA or NCBI SRA.</p>
+          <div class="dlopts"><label id="dl-area-opt" hidden><input type="checkbox" id="dl-area-only" checked> Only samples inside the map area</label></div>
+        </div>
+        <div class="dlbtns">
+          <button class="btn-primary" type="button" id="dl-faire">FAIRe metadata (.zip)</button>
+          <button class="btn" type="button" id="dl-acc">Sample and run accessions (.csv)</button>
+          <button class="btn" type="button" id="dl-all">Full dataset (.zip)</button>
+        </div>
+        <p class="dlstatus" id="dl-status" aria-live="polite"></p>
+      </div>
       <p class="count-line num" id="count-line">Loading studies…</p>
       <div class="table-scroll">
         <table>
@@ -386,6 +413,8 @@ footer .wrap { display: grid; gap: 6px; }
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -404,6 +433,7 @@ footer .wrap { display: grid; gap: 6px; }
       state.studies = studies;
       setupMap();
       setupBrowse();
+      setupDownloads();
       state.fill = fill; renderFill();
       renderSources(sources);
     })
@@ -414,6 +444,7 @@ footer .wrap { display: grid; gap: 6px; }
 
   /* ---------- summary ---------- */
   function renderSummary(s) {
+    state.exportName = s.export;
     document.querySelectorAll("#stats [data-k]").forEach((b) => { b.textContent = fmt(s[b.dataset.k]); });
     const d = s.export.match(/(\d{4})-(\d{2})-(\d{2})/);
     if (d) {
@@ -586,7 +617,7 @@ footer .wrap { display: grid; gap: 6px; }
   function setupBrowse() {
     const assays = new Map(), sources = new Map();
     for (const s of state.studies) {
-      s._text = [s.title, s.doi, s.id, s.bioprojects.join(" "), s.assays.join(" "), s.genes.join(" "), s.primers.join(" "), s.platforms.join(" "), s.medium, s.source].join(" ").toLowerCase();
+      s._text = [s.title, s.summary, s.doi, s.id, s.bioprojects.join(" "), s.assays.join(" "), s.genes.join(" "), s.primers.join(" "), s.platforms.join(" "), s.medium, s.source].join(" ").toLowerCase();
       s.assays.forEach((a) => assays.set(a, (assays.get(a) || 0) + 1));
       sources.set(s.source, (sources.get(s.source) || 0) + 1);
     }
@@ -661,6 +692,7 @@ footer .wrap { display: grid; gap: 6px; }
     $("#th-samples").textContent = a ? "Samples in area" : "Samples";
     state.redrawMap && state.redrawMap();
     renderRows(false);
+    if (typeof updateDownloadPanel === "function" && $("#dl-faire")) updateDownloadPanel();
   }
   function renderRows(scroll) {
     const r = state.filtered, pages = Math.max(1, Math.ceil(r.length / state.per));
@@ -696,7 +728,8 @@ footer .wrap { display: grid; gap: 6px; }
       links.push(`<a href="https://www.ncbi.nlm.nih.gov/bioproject/${p}" target="_blank" rel="noopener">${p} at NCBI</a>`);
       links.push(`<a href="https://www.ebi.ac.uk/ena/browser/view/${p}" target="_blank" rel="noopener">${p} at ENA</a>`);
     });
-    return `<tr class="detail"><td colspan="7"><dl class="dl">
+    const summary = s.summary ? `<p class="summary"><span>What the study tests (summary of the abstract, written by the language model)</span>${esc(s.summary)}</p>` : "";
+    return `<tr class="detail"><td colspan="7">${summary}<dl class="dl">
       ${item("Target genes", esc(s.genes.join("; ")))}
       ${item("Primers (forward / reverse)", esc(s.primers.join("; ")))}
       ${item("Instrument", esc(s.platforms.join("; ")))}
@@ -707,6 +740,203 @@ footer .wrap { display: grid; gap: 6px; }
       ${item("Sample fields filled (M + HR)", s.sample_fill == null ? "" : Math.round(s.sample_fill * 100) + "%")}
       ${item("Study ID", `<span class="st-sub">${s.id}</span>`)}
     </dl><div class="links">${links.join("")}${s.center ? `<button class="btn" type="button" data-map="${s.id}">Show on map</button>` : ""}</div></td></tr>`;
+  }
+
+  /* ---------- downloads ---------- */
+  // Files are offered through the viewer's save prompt inside Claude
+  // (the "downloads" capability); on a plain web host, through a normal
+  // browser download.
+  const TABLES = ["projectMetadata", "sampleMetadata", "experimentRunMetadata"];
+  const MAX_SELECTION_SAMPLES = 150000;
+  let downloadsApi = null;
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then((d) => { downloadsApi = d; }).catch(() => {});
+  }
+  async function saveFile(name, blob) {
+    if (downloadsApi) {
+      try { await downloadsApi.save({ filename: name, data: blob }); return true; }
+      catch (e) {
+        if (e && e.code === "declined") return false;
+        if (e && e.code === "rate_limited") throw new Error("Another save is still waiting for an answer. Finish that one, then try again.");
+        throw new Error("This view cannot save files" + (e && e.code ? ` (${e.code})` : "") + ". Open the page in a browser to download.");
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  }
+  // Pieces are gzip bytes stored as base64 text (the artifact host serves no .gz).
+  async function pieceBytes(table, k) {
+    const f = `data/faire/${table}_${k}.csv.gz.b64.txt`;
+    const r = await fetch(f);
+    if (!r.ok) throw new Error(`${f}: ${r.status}`);
+    const bin = atob((await r.text()).trim());
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  const isGzip = (b) => b.length > 1 && b[0] === 0x1f && b[1] === 0x8b;
+  async function pieceText(table, k) {
+    const b = await pieceBytes(table, k);
+    if (!isGzip(b)) return new TextDecoder().decode(b); // a server that already unpacked it
+    return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  async function gzipText(text) {
+    return new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  }
+  let headersPromise = null;
+  const headers = () => (headersPromise ||= load("faire/headers.json"));
+  function stamp() { return state.exportName ? state.exportName.replace(/_strict$/, "") : "faire"; }
+  function filterText() {
+    const parts = [];
+    if (state.area) parts.push("map area " + areaText(state.area));
+    if ($("#q").value.trim()) parts.push(`search "${$("#q").value.trim()}"`);
+    if ($("#f-assay").value) parts.push("method " + $("#f-assay").value);
+    if ($("#f-access").value) parts.push("paper " + ACC_LABEL[$("#f-access").value]);
+    if ($("#f-source").value) parts.push("found through " + $("#f-source").value);
+    return parts.length ? parts.join("; ") : "none (all studies)";
+  }
+  function setStatus(msg, err) { const el = $("#dl-status"); el.textContent = msg; el.classList.toggle("err", !!err); }
+  function busy(on) { ["#dl-faire", "#dl-acc", "#dl-all"].forEach((id) => { $(id).disabled = on || (id !== "#dl-all" && state.dlBlocked); }); }
+  function updateDownloadPanel() {
+    const sel = state.filtered || [];
+    const n = sel.reduce((t, s) => t + s.samples, 0);
+    $("#dl-area-opt").hidden = !state.area;
+    state.dlBlocked = !sel.length || n > MAX_SELECTION_SAMPLES;
+    $("#dl-faire").disabled = $("#dl-acc").disabled = state.dlBlocked;
+    $("#dl-desc").textContent = !sel.length ? "No studies are selected. Change the filters to choose some." :
+      n > MAX_SELECTION_SAMPLES ? `This selection has ${fmt(n)} samples, too many to assemble in the browser. Narrow the filters, or download the full dataset.` :
+      `FAIRe project, sample and run tables for the ${fmt(sel.length)} ${sel.length === 1 ? "study" : "studies"} listed below, or their sample and run accessions to fetch the sequences from ENA or NCBI SRA.`;
+  }
+  // Rows of the selected studies from their pieces. Sample rows can be limited
+  // to the map area; run rows then follow the kept samples.
+  async function selectionRows(withProject) {
+    const sel = state.filtered, ids = new Set(sel.map((s) => s.id));
+    const ks = [...new Set(sel.map((s) => s.k))];
+    const h = await headers(), out = {};
+    const areaOnly = state.area && $("#dl-area-only").checked;
+    const tables = withProject ? TABLES : TABLES.slice(1);
+    let keptSamples = null;
+    for (const table of tables) {
+      const head = h[table], col = head.indexOf("internal_study_id");
+      const la = head.indexOf("decimalLatitude"), lo = head.indexOf("decimalLongitude"), sn = head.indexOf("samp_name");
+      const rows = [], seen = new Set();
+      let done = 0;
+      for (const piece of ks.flatMap((k) => [k, "x" + k])) {
+        setStatus(`Reading ${table} (${++done} of ${ks.length * 2})…`);
+        const parsed = Papa.parse(await pieceText(table, piece), { skipEmptyLines: true }).data;
+        for (const row of parsed) {
+          if (!row[col].split("|").some((x) => ids.has(x))) continue;
+          if (table === "sampleMetadata" && areaOnly) {
+            const lat = parseFloat(row[la]), lon = parseFloat(row[lo]);
+            if (!(Number.isFinite(lat) && Number.isFinite(lon))) continue;
+            const [r, c] = cellOf(lat, lon);
+            if (r < state.area.r0 || r > state.area.r1 || c < state.area.c0 || c > state.area.c1) continue;
+          }
+          if (table === "experimentRunMetadata" && keptSamples && !keptSamples.has(row[sn])) continue;
+          const key = row.join("\u0001");
+          if (seen.has(key)) continue;
+          seen.add(key); rows.push(row);
+        }
+      }
+      if (table === "sampleMetadata" && areaOnly) keptSamples = new Set(rows.map((r) => r[sn]));
+      out[table] = { head, rows };
+    }
+    return out;
+  }
+  function readme(kind, counts) {
+    return [
+      "Ocean eDNA Metadata Atlas: download",
+      "",
+      `Export: ${state.exportName || "unknown"} (FAIRe eDNA checklist v1.0.2)`,
+      `Downloaded: ${new Date().toISOString().slice(0, 10)}`,
+      `Selection: ${kind}`,
+      `Filters: ${filterText()}`,
+      ...Object.entries(counts).map(([k, v]) => `${k}: ${v.toLocaleString("en-US")} rows`),
+      "",
+      "Files",
+      "  projectMetadata       one row per study and assay (methods, primers, sequencing)",
+      "  sampleMetadata        one row per sample (place, date, environment, sampling)",
+      "  experimentRunMetadata one row per sequencing library (run accession, files)",
+      "Tables join on internal_study_id (several studies are separated by |) and samp_name.",
+      "Empty fields carry FAIRe missing-value terms (\"missing: not provided\" and so on);",
+      "\"not applicable\" marks fields that do not apply (for example env_* for controls).",
+      "",
+      "Sequences",
+      "  seq_run_id holds the SRA / ENA / DDBJ run accession (SRR, ERR, DRR). Fetch reads with",
+      "  fasterq-dump <run> (NCBI SRA Toolkit) or from https://www.ebi.ac.uk/ena/browser/view/<run>.",
+      "  Samples without a run have records only at BioSample or in other archives (CNCB GSA, JGI).",
+      "",
+    ].join("\n");
+  }
+  function setupDownloads() {
+    $("#dl-faire").addEventListener("click", async () => {
+      busy(true);
+      try {
+        const t = await selectionRows(true);
+        setStatus("Packing the zip…");
+        const zip = new JSZip(), counts = {};
+        for (const [table, { head, rows }] of Object.entries(t)) {
+          zip.file(`${table}.csv`, Papa.unparse([head, ...rows]));
+          counts[table] = rows.length;
+        }
+        zip.file("README.txt", readme(`${fmt(state.filtered.length)} studies`, counts));
+        const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+        setStatus("");
+        const ok = await saveFile(`${stamp()}_selection_${state.filtered.length}_studies.zip`, blob);
+        setStatus(ok ? `Saved: ${fmt(counts.sampleMetadata)} samples and ${fmt(counts.experimentRunMetadata)} runs from ${fmt(state.filtered.length)} studies.` : "Save cancelled.");
+      } catch (e) { setStatus("The download did not finish: " + e.message, true); }
+      busy(false);
+    });
+    $("#dl-acc").addEventListener("click", async () => {
+      busy(true);
+      try {
+        const t = await selectionRows(false);
+        const S = t.sampleMetadata, R = t.experimentRunMetadata;
+        const si = (n) => S.head.indexOf(n), ri = (n) => R.head.indexOf(n);
+        const runsBy = new Map();
+        for (const r of R.rows) { const k = r[ri("samp_name")]; if (!runsBy.has(k)) runsBy.set(k, []); runsBy.get(k).push(r); }
+        const bp = new Map(state.filtered.map((s) => [s.id, s.bioprojects.join(" ")]));
+        const out = [["internal_study_id", "bioproject", "samp_name", "materialSampleID", "decimalLatitude", "decimalLongitude", "eventDate", "env_medium", "lib_id", "seq_run_id", "filename", "filename2"]];
+        const clean = (v) => (/^(missing|not applicable)/i.test(v || "") ? "" : v);
+        for (const s of S.rows) {
+          const sid = s[si("internal_study_id")], name = s[si("samp_name")];
+          const base = [sid, sid.split("|").map((x) => bp.get(x) || "").filter(Boolean).join(" "), name, clean(s[si("materialSampleID")]), clean(s[si("decimalLatitude")]), clean(s[si("decimalLongitude")]), clean(s[si("eventDate")]), clean(s[si("env_medium")])];
+          const runs = runsBy.get(name) || [];
+          if (!runs.length) out.push([...base, "", "", "", ""]);
+          for (const r of runs) out.push([...base, clean(r[ri("lib_id")]), clean(r[ri("seq_run_id")]), clean(r[ri("filename")]), clean(r[ri("filename2")])]);
+        }
+        setStatus("");
+        const ok = await saveFile(`${stamp()}_accessions_${state.filtered.length}_studies.csv`, new Blob([Papa.unparse(out)], { type: "text/csv" }));
+        setStatus(ok ? `Saved: ${fmt(S.rows.length)} samples, ${fmt(R.rows.length)} runs. Fetch reads with fasterq-dump or from the ENA browser.` : "Save cancelled.");
+      } catch (e) { setStatus("The download did not finish: " + e.message, true); }
+      busy(false);
+    });
+    $("#dl-all").addEventListener("click", async () => {
+      busy(true);
+      try {
+        const h = await headers(), zip = new JSZip(), shards = Math.max(...state.studies.map((s) => s.k)) + 1;
+        for (const table of TABLES) {
+          const parts = [await gzipText(Papa.unparse([h[table]]) + "\n")];
+          for (let k = 0; k < shards; k++) {
+            setStatus(`Collecting ${table} (${k + 1} of ${shards})…`);
+            const b = await pieceBytes(table, k);
+            parts.push(isGzip(b) ? b : await gzipText(new TextDecoder().decode(b)));
+          }
+          zip.file(`${table}.csv.gz`, new Blob(parts)); // gzip members concatenate into one valid file
+        }
+        zip.file("README.txt", readme("all studies", {}) + "\nThe three tables are gzip-compressed CSV files, identical to the export.\n");
+        setStatus("Packing the zip…");
+        const blob = await zip.generateAsync({ type: "blob", compression: "STORE" });
+        setStatus("");
+        const ok = await saveFile(`${stamp()}_all_studies.zip`, blob);
+        setStatus(ok ? `Saved the full dataset (${(blob.size / 1e6).toFixed(0)} MB).` : "Save cancelled.");
+      } catch (e) { setStatus("The download did not finish: " + e.message, true); }
+      busy(false);
+    });
+    updateDownloadPanel();
   }
 
   /* ---------- completeness ---------- */

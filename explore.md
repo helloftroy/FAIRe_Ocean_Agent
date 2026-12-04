@@ -1334,3 +1334,27 @@ samples per 1 degree cell. GitHub Pages: scripts/site/build_pages.py
 scripts/site/publish_pages.sh (force-pushes site_dist/ as the gh-pages
 branch). Site counts samples with coordinates in valid ranges (301,362);
 dataset_counts.py counts numeric coordinates (302,255).
+
+**Website v3 (2026-12-04).** Map scale white (few samples) to dark blue
+(many) on a darker sea; selection box in orange so it stands apart from the
+scale. Study detail shows study_factor, the one-sentence LLM summary of the
+abstract (extraction/study_factor.py); 2,933 of 7,605 studies have one (45%
+of project rows). Downloads (artifact `downloads` capability; a normal
+browser download on a plain web host): FAIRe tables for the listed studies
+(zip; samples can be limited to the map area, runs then follow the kept
+samples), sample + run accessions (csv: study, BioProject, samp_name,
+coordinates, date, env_medium, lib_id, seq_run_id, file names), and the full
+dataset (zip of the three tables as .csv.gz, built by joining gzip pieces).
+Selections over 150,000 samples are pointed to the full dataset. Data: the
+strict tables split into 32 pieces by study (+ 32 pieces of rows shared
+across pieces), gzip stored as base64 .txt because artifacts do not serve
+.gz (61 MB); checked: main pieces = export rows (project 9,234, sample
+439,045; runs 386,570 = 386,851 minus the 281 libraries of no exported
+study).
+
+**0 libraries but samples (1,595 studies, 45,747 samples):** CNCB GSA 1,207
+studies (their runs are GSA CRR accessions, which we do not fetch; only
+the BioSample-like records), JGI GOLD 352 (GOLD records and BioSamples
+without public SRA runs; single-cell and isolate projects), 36 others.
+818 have no paper. The samples are real records; their sequences are
+elsewhere (GSA, JGI IMG) or not public.
