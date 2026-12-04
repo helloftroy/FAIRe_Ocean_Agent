@@ -935,6 +935,61 @@ samples scraped for them.
   lack of a paper, and the 27 written ones were not ingested (reason open).
 - Scope kept as is (user, 2026-12-04): marine + freshwater only, no soil.
 
+**Fixed re-export (faire_2026-12-04, TABLES=projectMetadata, back 2026-12-04).**
+7,605 studies, 9,234 project rows (first 12-04 export: 6,880 / 7,747;
+11-30: 7,102). The fix brought back the 222 plus 503 more. All 503 are
+full-text papers (485 DOI list, 4 GOLD, 2 Qiita, 12 no source) that the
+same assay-link rule had already been skipping before the rerun; none were
+in the 11-30 export. 414 are relevance "relevant", 89 "unknown". No study
+left the export. 7,605 + 2,495 not exported = 10,100.
+
+**Not exported (data/audits/not_exported.csv), 2,495 studies:** not_marine
+1,840, merged 522, analysis_only 124, other 9 (empty records: no samples,
+links or values). All 1,840 not_marine carry the curation reason
+study_not_marine. Title screen: 9 have aquatic titles and look like
+freshwater or coastal misflags (anchialine cave sediments, Sonneratia
+mangrove sediment, six-lake sediment, aquatic-plant sediment, Poyang Lake
+microplastics, Guadeloupe freshwater mosquito sites with 894 samples,
+UK river/effluent): STUDY-9be2d70a0453, -5420253d9691, -43f88d9efb40,
+-8bdd4c79611a, -1fe9c32039b3, -6c046c7c6d7a, -1198aecdedaa,
+-471f11fa38aa, -2967bfe91f86. The rest (zebrafish, soil, gut, sludge) are
+correctly out.
+
+**MG-RAST environments (title screen of the 780 seeds, 23,059 samples).**
+Mostly not marine: host/human 79 seeds (7,744 samples), soil/plant 86
+(2,790), engineered 46 (420), freshwater 26 (1,901), marine 68 (1,699),
+unclear 475 (8,505). The MG-RAST seed "marine" tag is loose. Adding it
+would bring roughly 100-150 marine/freshwater projects and 3-5k samples,
+almost all without a paper. Low priority.
+
+**ENA seeds (scripts/explore/ena_check.py, data/audits/ena_check.csv).**
+14,546 seed studies, all ENA marine-tagged (high confidence), 493,372
+samples, 624,866 runs. Matched to the fixed 12-04 strict export by run
+accession (377,510 in the export) or BioProject/ERP (3,780). Kind from the
+seed runs: community = METAGENOMIC/METATRANSCRIPTOMIC source or AMPLICON.
+| Kind | Status | Paper | Studies | Samples | Runs |
+|---|---|---|---|---|---|
+| community | in export | no paper | 2,331 | 78,399 | 114,486 |
+| community | in export | paper | 444 | 45,683 | 60,407 |
+| community | not in export | no paper | 7,797 | 245,931 | 303,634 |
+| community | not in export | paper | 822 | 58,658 | 73,191 |
+| single cell / genome | in export | no paper | 250 | 8,418 | 9,153 |
+| single cell / genome | in export | paper | 56 | 5,990 | 8,026 |
+| single cell / genome | not in export | no paper | 2,479 | 43,953 | 48,155 |
+| single cell / genome | not in export | paper | 367 | 6,340 | 7,814 |
+- 3,081 ENA seeds are already in the export, most under other sources
+  (GOLD, DOI list); the "1,372 ENA studies" count is only those whose seed
+  row is ENA.
+- Gap: 8,619 community studies, about 305k samples and 377k runs, not in
+  the export. Random title check: almost all marine (seawater, sediment,
+  coral, oyster, EMO BON, cruises); a few soil/host titles (233 of 8,619
+  match soil/gut/wastewater words) that curation would remove.
+- 4,174 of them are 1-sample projects (mostly JGI one-BioProject-per-sample
+  metagenomes and sorted cells). 3,380 have 10+ samples.
+- Paper link: "paper" = publication_resolution_status resolved*; 8,990
+  seeds are openalex_no_resolve_reprocess.
+- Sample counts are per seed and can overlap between umbrella projects.
+
 **Why the 222 dropped (answered 2026-12-04, `data/audits/why_dropped.csv`).**
 - An export bug, not curation. All 222 home no samples or runs (0),
   but each has assay entities (median 2, max 7). The rerun loader
