@@ -810,6 +810,117 @@ backup is not repeated.
 - Next: sharded export, then correct_to_faire.py, then redo the
   figures.
 
+**Export after the rerun: faire_2026-12-04 (merge job 92812, 2026-12-04
+09:20 CST).** Local copy: `data/snapshots/faire_2026-12-04_strict`.
+All figures are redrawn into the top-level `figures/` folder.
+
+Totals, 11-30 → 12-04. Both are counted the same way here: a shared
+sample counts for every study it lists, and project_id is any value.
+This is why the "in N studies" numbers differ from the earlier summary
+(4,883 / 3,291 / 3,769 / 2,262), which used another definition.
+
+| Count | 11-30 | 12-04 |
+|---|---|---|
+| Studies (projectMetadata) | 7,102 | 6,880 |
+| projectMetadata rows (study x assay) | 7,546 | 7,747 |
+| Samples | 439,045 in 4,935 studies | 439,045 in 4,935 studies |
+| Libraries | 386,851 in 3,350 studies | 386,851 in 3,350 studies |
+| Distinct project_id values | 5,843 | 5,622 |
+| PRJ* BioProject accessions | 3,758 | 3,755 |
+| Studies with neither samples nor runs | 2,167 | 1,945 |
+| Study access (all 10,100 DB studies) | 5,165 full text / 1,131 paywalled / 3,804 no paper | same |
+
+**222 studies left the export (open).**
+- All 222 are full-text papers that were in the rerun (220 from the
+  seed DOI list, 2 from Qiita). All had no samples or runs.
+- The LLM classed them as amplicon (221) or metatranscriptome (1).
+  None were flagged not marine on 2026-12-01 (189 relevant,
+  33 unknown).
+- None appear on any sample or run row of the new export.
+- So the export skipped them either because nothing was mapped (no
+  project_id and no study-wide value) or because they now link to
+  other studies' samples without homing any.
+- Read-only check: `scripts/explore/why_dropped.py DB
+  cluster/dropped_studies_2026-12-04.csv OUT`, with 30 kept rerun
+  studies as controls.
+- They also explain most of the projectMetadata drops below.
+
+**Fill, % present: 11-30 → 12-04** (projectMetadata denominators
+7,546 → 7,747; samples 439,045 both times).
+- Gains:
+  - pcr_primer_name_forward 7.3 → 28.9, reverse 5.4 → 28.7;
+  - pcr_primer_forward 11.5 → 19.0, reverse 12.5 → 18.8;
+  - instrument 49.0 → 67.4;
+  - seq_kit 7.9 → 16.6;
+  - assay_type 43.8 → 48.4;
+  - platform 64.9 → 68.2;
+  - samples: samp_collect_device 23.5 → 34.2, filter_material
+    6.4 → 14.6, samp_vol_we_dna_ext_unit 24.5 → 34.8.
+- Drops:
+  - pcr_primer_reference_forward/reverse 34.1 → 16.5;
+  - pos_cont_0_1 18.2 → 5.0;
+  - pcr_0_1 46.9 → 35.6;
+  - neg_cont_0_1 24.3 → 14.6;
+  - nucl_acid_ext_lysis 25.8 → 16.2 (samples);
+  - ampliconSize 13.9 → 7.5;
+  - target_gene 41.4 → 35.2;
+  - samp_store_sol 17.2 → 12.0;
+  - annealingTemp 20.8 → 16.0;
+  - pcr_cycles 21.3 → 16.6;
+  - otu_db 37.7 → 33.9.
+- Why the drops: the 222 lost studies, the extra assay rows, and the
+  rerun's quote requirement. The new extraction gives a value only
+  with a supporting quote, so the old 0/1 defaults and loose primer
+  citations are gone.
+- Unchanged: decimalLatitude 68.8; nucl_acid_ext_kit 42.8 → 43.8;
+  size_frac 23.6 → 24.4.
+
+**Funnel (ENA AMPLICON population, same n), all ten basics reported:**
+- a (n = 1,756): 4.3% → 9.1% (75 → 160 studies).
+- b (n = 1,200, full text): 6.2% → 13.3%.
+
+Per field, reports % (b):
+- forward primer 40.8 → 76.6, reverse 40.6 → 76.1;
+- extraction kit 74.6 → 73.2;
+- pore size 82.7 → 86.2;
+- volume 55.2 → 57.6;
+- negative controls 35.8 → 30.1;
+- target gene 87.8 → 87.5.
+
+The primer jump drives the doubling. Cumulative after both primers
+(b): 29.7 → 63.8.
+
+**Overview figure:** unchanged. Samples did not change (15,735
+locations, 301,362 samples with coordinates, 2,789 home studies).
+
+**New figure: where the studies came from**
+(`figures/study_sources.{pdf,svg,png,csv}`, made by
+`scripts/explore/plot_sources.py data/audits/source_counts/study_sources.csv STRICT_DIR figures`).
+Each study is counted once, under its single source or under
+"Several sources".
+- a: studies per source, split into in export / flagged not marine /
+  merged into another study / not exported for another reason.
+- b: samples in the export.
+
+| Source | Studies | In export | Not marine | Merged | Other | Samples |
+|---|---|---|---|---|---|---|
+| Seed DOI list | 3,149 | 2,357 | 19 | 0 | 773 | 119,773 |
+| ENA | 1,337 | 1,314 | 1 | 0 | 22 | 82,876 |
+| MGnify | 207 | 140 | 62 | 0 | 5 | 9,639 |
+| JGI GOLD | 1,859 | 1,130 | 704 | 0 | 25 | 137,345 |
+| Qiita | 181 | 77 | 97 | 0 | 7 | 23,060 |
+| CNCB GSA | 2,536 | 1,585 | 951 | 0 | 0 | 33,129 |
+| MG-RAST | 0 | 0 | 0 | 0 | 0 | 0 |
+| Citing papers | 143 | 133 | 0 | 7 | 3 | 354 |
+| Small hand lists | 1 | 1 | 0 | 0 | 0 | 622 |
+| Several sources | 112 | 104 | 6 | 0 | 2 | 31,943 |
+| No seed row | 575 | 39 | 0 | 527 | 9 | 304 |
+| Total | 10,100 | 6,880 | 1,840 | 534 | 846 | 439,045 |
+
+The source and status columns are from the 2026-12-01 database
+(study_sources.csv); "in export" is from the 12-04 export.
+"Not marine" counts only studies that are neither exported nor merged.
+
 ### A3. Access and completeness
 
 How much does a paywalled paper cost in metadata? Medians from study_table:

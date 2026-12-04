@@ -108,7 +108,7 @@ marine screen is done later, per sample (section 7).
 
 From `cluster/run_source_counts.sbatch` (2026-12-01, read-only on the
 cluster database; output in `data/audits/source_counts/`) and
-`scripts/explore/source_table.py` (joins it with the 2026-11-30 export;
+`scripts/explore/source_table.py` (joins it with the 2026-12-04 export, after the LLM rerun; the 11-30 export had 7,102 studies, 2,653 / 91 for the DOI list / Qiita;
 `source_table.csv`).
 
 **Repository crawl funnel** (seed-discovery databases):
@@ -127,22 +127,23 @@ studies; a study can have several sources):
 
 | Source | Studies (any source) | Only this source | Flagged not relevant | In export (any) | In export, only this source | Samples in export (only this source) |
 |---|---|---|---|---|---|---|
-| Seed DOI list (mdp) | 3,228 | 3,149 | 20 | 2,653 | 2,577 | 119,773 |
+| Seed DOI list (mdp) | 3,228 | 3,149 | 20 | 2,433 | 2,357 | 119,773 |
 | ENA | 1,372 | 1,337 | 2 | 1,347 | 1,314 | 82,876 |
 | MGnify | 230 | 207 | 65 | 160 | 140 | 9,639 |
 | JGI GOLD | 1,923 | 1,859 | 709 | 1,188 | 1,130 | 137,345 |
-| Qiita | 197 | 181 | 101 | 91 | 79 | 23,060 |
+| Qiita | 197 | 181 | 101 | 89 | 77 | 23,060 |
 | CNCB GSA | 2,549 | 2,536 | 953 | 1,596 | 1,585 | 33,129 |
 | MG-RAST | 0 | 0 | 0 | 0 | 0 | 0 |
 | Small hand lists ("usual", "m3") | 7 | 1 | 1 | 6 | 1 | 622 |
 | Citation expansion (PubMed cites a BioProject) | 143 | 143 | 0 | 133 | 133 | 354 |
 | No seed row (566 merged into another study) | 575 | 575 | 0 | 39 | 39 | 304 |
 | Several sources | 112 | | | | 104 | 31,943 |
-| **Total** | **10,100** | | **1,840** | | **7,102** | **439,045** |
+| **Total** | **10,100** | | **1,840** | | **6,880** | **439,045** |
 
 A sample counts once, under the first of its studies that is in the
 export. Notes:
-- The seed DOI list gives the most studies (2,577 in the export) but
+- Figure: `figures/study_sources.{pdf,png}` (`scripts/explore/plot_sources.py`).
+- The seed DOI list gives the most studies (2,357 in the export) but
   JGI GOLD the most samples (137,345). ENA-first seeds keep almost all
   their studies (1,347 of 1,372); GOLD, CNCB, MGnify and Qiita lose
   30-50% to the marine curation.
