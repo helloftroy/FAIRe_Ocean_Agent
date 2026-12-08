@@ -83,13 +83,13 @@ python -m fair_ocean_agent.cli enqueue-seed-backfill
 # behind its own explicit enqueue-*-backfill command, none of which are
 # run here -- but the flag costs nothing and guarantees it even if that
 # ever changes.
-python -m fair_ocean_agent.cli worker --until-empty --no-llm
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
 
 echo "=== identifiers/full-text discovery done -- warming supplement cache ==="
 python -m fair_ocean_agent.cli enqueue-supplement-discovery-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
 python -m fair_ocean_agent.cli enqueue-supplement-retrieval-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
 
 # Auto-fetch is a no-op (skips before any network call) for anything that
 # already has a PMCID or PDF, so it's safe and cheap to always run here --
