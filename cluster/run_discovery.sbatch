@@ -57,6 +57,22 @@ echo "Seed file: ${SEED_FILE}"
 # citation lookups. Pass FAIR_OCEAN_CITATION_EXPANSION_ENABLED=1 to resume.
 export FAIR_OCEAN_CITATION_EXPANSION_ENABLED="${FAIR_OCEAN_CITATION_EXPANSION_ENABLED:-0}"
 echo "Citation expansion enabled: ${FAIR_OCEAN_CITATION_EXPANSION_ENABLED}"
+# NCBI key check (2026-12-09): a rejected key would make every NCBI call
+# fail, so test it once; on a rejection, warn and run without it (3/s).
+if [ -n "${NCBI_API_KEY:-}" ]; then
+  ncbi_reply=$(curl -s -m 30 "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?db=bioproject&retmode=json&api_key=${NCBI_API_KEY}" || true)
+  if echo "${ncbi_reply}" | grep -q '"einforesult"'; then
+    echo "NCBI_API_KEY: accepted by NCBI (10 requests/s)"
+  elif echo "${ncbi_reply}" | grep -qi 'api.key'; then
+    echo "WARNING: NCBI rejected NCBI_API_KEY (${ncbi_reply:0:120}); continuing without it (3 requests/s)" >&2
+    echo "WARNING: NCBI rejected NCBI_API_KEY; continuing without it (3 requests/s)"
+    unset NCBI_API_KEY
+  else
+    echo "NCBI_API_KEY: could not check (no reply from NCBI); using it as given"
+  fi
+else
+  echo "NCBI_API_KEY: not set (3 requests/s)"
+fi
 if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|export|load_rerun)$"; then
   echo "Another job that writes the database is running: start discovery after it finishes." >&2
   exit 3
