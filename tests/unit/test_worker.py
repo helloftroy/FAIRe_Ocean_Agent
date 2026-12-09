@@ -247,3 +247,21 @@ def test_run_worker_task_time_limit_sends_a_stuck_task_to_manual_review(db_sessi
         assert done.status == TaskStatus.COMPLETED.value
     finally:
         del TASK_HANDLERS[TaskType.FETCH_SOURCE]
+
+
+def test_progress_every_prints_completed_and_left(db_session, capsys):
+    """2026-12-09: one progress line after every Nth completed task, from a
+    count taken once at the start."""
+    TASK_HANDLERS[TaskType.FETCH_SOURCE] = lambda session, task: None
+    try:
+        for i in range(7):
+            enqueue_task(db_session, TaskType.FETCH_SOURCE, study_id=None, payload={"i": i})
+        db_session.commit()
+        summary = run_worker(db_session, worker_id="w1", until_empty=True, progress_every=5)
+        assert summary["completed"] == 7
+        lines = [l for l in capsys.readouterr().out.splitlines() if "progress:" in l]
+        assert "7 tasks queued at start" in lines[0]
+        assert len(lines) == 2
+        assert "5 completed this run, 0 set aside, about 2 left" in lines[1]
+    finally:
+        del TASK_HANDLERS[TaskType.FETCH_SOURCE]

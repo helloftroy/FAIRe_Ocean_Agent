@@ -61,6 +61,55 @@ if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fi
   echo "Another job that writes the database is running: start discovery after it finishes." >&2
   exit 3
 fi
+if squeue -u "$USER" -h -t RUNNING -o "%i %j" | awk -v me="${SLURM_JOB_ID}" '$2=="faire_discovery" && $1!=me' | grep -q .; then
+  echo "Another faire_discovery job is already running: not starting a second worker on the same database." >&2
+  exit 3
+fi
+
+# --- Self-chaining (2026-12-09) ---------------------------------------
+# Each job queues its own successor at start (afterany: it starts when
+# this one ends, however it ends), so a queue bigger than 48 hours keeps
+# going without resubmitting by hand. The successor is cancelled again
+# when this job finishes the whole script (queue done), or when it fails
+# within its first 30 minutes (a real error, not a time limit: stops a
+# loop of failing jobs). CHAIN_MAX caps the chain (default 6 jobs, about
+# 12 days); CHAIN_INDEX counts it. Continuation jobs skip ingest-seeds,
+# since the seeds and their tasks are already in the database.
+# Set CHAIN_MAX=1 for a single job with no successor.
+CHAIN_INDEX="${CHAIN_INDEX:-1}"
+CHAIN_MAX="${CHAIN_MAX:-6}"
+JOB_START=$(date +%s)
+NEXT_JOB=""
+TIMED_OUT=0
+echo "Chain: job ${CHAIN_INDEX} of at most ${CHAIN_MAX}"
+if [ "${CHAIN_INDEX}" -lt "${CHAIN_MAX}" ]; then
+  THIS_JOB="${SLURM_JOB_ID}"
+  THIS_ACCOUNT="${SLURM_JOB_ACCOUNT:-191001-364393}"
+  # The successor must not inherit this job's own SLURM_* settings.
+  NEXT_JOB=$(env $(compgen -e | grep '^SLURM_' | sed 's/^/-u /') \
+    sbatch --parsable --account="${THIS_ACCOUNT}" --dependency="afterany:${THIS_JOB}" \
+    --export=ALL,CHAIN_INDEX=$((CHAIN_INDEX + 1)),CHAIN_MAX="${CHAIN_MAX}" \
+    cluster/run_discovery.sbatch)
+  echo "Chain: queued job ${NEXT_JOB} to continue after this one"
+else
+  echo "Chain: last job allowed by CHAIN_MAX, nothing queued after it"
+fi
+on_term() { TIMED_OUT=1; echo "Chain: received SIGTERM (time limit or scancel) at $(date)"; exit 143; }
+on_exit() {
+  rc=$?
+  elapsed=$(( $(date +%s) - JOB_START ))
+  if [ -n "${NEXT_JOB}" ]; then
+    if [ "${rc}" -eq 0 ]; then
+      scancel "${NEXT_JOB}" && echo "Chain: discovery finished, cancelled queued job ${NEXT_JOB}"
+    elif [ "${TIMED_OUT}" -eq 0 ] && [ "${elapsed}" -lt 1800 ]; then
+      scancel "${NEXT_JOB}" && echo "Chain: failed after ${elapsed}s (exit ${rc}), cancelled queued job ${NEXT_JOB} -- check this log"
+    else
+      echo "Chain: stopped after ${elapsed}s (exit ${rc}); job ${NEXT_JOB} continues the work"
+    fi
+  fi
+}
+trap on_term TERM
+trap on_exit EXIT
 
 # init-db (Base.metadata.create_all) only creates tables that don't exist
 # yet -- it never adds a new column to an already-existing table, so an
@@ -72,24 +121,32 @@ fi
 python -m alembic -c alembic.ini upgrade head
 # SEED_FILE may list several files, space-separated (2026-12-04: ENA
 # community seeds + new-PDF seeds in one run).
-for f in ${SEED_FILE}; do
-  echo "=== ingest-seeds ${f} ==="
-  python -m fair_ocean_agent.cli ingest-seeds "${f}"
-done
-python -m fair_ocean_agent.cli enqueue-seed-backfill
+if [ "${CHAIN_INDEX}" -eq 1 ]; then
+  for f in ${SEED_FILE}; do
+    echo "=== ingest-seeds ${f} ==="
+    python -m fair_ocean_agent.cli ingest-seeds "${f}"
+  done
+  python -m fair_ocean_agent.cli enqueue-seed-backfill
+else
+  echo "=== continuation job: seeds already ingested, skipping ingest-seeds ==="
+fi
+# A job that ended at its time limit leaves its in-flight task "claimed";
+# put it back in the queue. Safe: no other discovery worker is running
+# (checked above), so every claim left is stale.
+python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
 # --no-llm is belt-and-suspenders here: none of the three LLM task types
 # (EXTRACT_TEXT_FACTS/EXTRACT_SUPPLEMENT_TEXT_FACTS/VALIDATE_EVIDENCE)
 # ever get enqueued by anything this script calls -- each is strictly
 # behind its own explicit enqueue-*-backfill command, none of which are
 # run here -- but the flag costs nothing and guarantees it even if that
 # ever changes.
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
 
 echo "=== identifiers/full-text discovery done -- warming supplement cache ==="
 python -m fair_ocean_agent.cli enqueue-supplement-discovery-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
 python -m fair_ocean_agent.cli enqueue-supplement-retrieval-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}}
+python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
 
 # Auto-fetch is a no-op (skips before any network call) for anything that
 # already has a PMCID or PDF, so it's safe and cheap to always run here --

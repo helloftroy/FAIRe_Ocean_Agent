@@ -15,9 +15,12 @@ from contextlib import contextmanager
 from typing import Callable, Iterator
 
 import httpx
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from fair_ocean_agent.database.enums import TaskType
+from fair_ocean_agent.clock import utcnow
+
+from fair_ocean_agent.database.enums import TaskStatus, TaskType
 from fair_ocean_agent.database.models import Task
 from fair_ocean_agent.llm.base import LLMUnreachableError
 from fair_ocean_agent.logging_setup import get_logger, log_context
@@ -132,6 +135,7 @@ def run_worker(
     task_types: list[TaskType] | None = None,
     max_consecutive_rate_limit_failures: int | None = DEFAULT_MAX_CONSECUTIVE_RATE_LIMIT_FAILURES,
     task_time_limit_seconds: int | None = None,
+    progress_every: int = 0,
 ) -> dict[str, int | str | None]:
     """Process tasks until `max_tasks` is reached, the queue is empty (if
     until_empty), or neither limit is set (processes exactly one task).
@@ -158,7 +162,24 @@ def run_worker(
     _task_time_limit). A task over the limit goes straight to manual
     review rather than being retried: a paper that hangs once almost
     always hangs again, and each retry would cost the full limit. None or
-    0 means no limit."""
+    0 means no limit.
+
+    `progress_every` (2026-12-09): print one line to stdout after every
+    Nth completed task -- completed so far in this run and roughly how
+    many are left. The queue is counted once at the start; "left" is that
+    count minus what this run completed or set aside, so printing costs
+    nothing. Retries and tasks queued during the run make it approximate.
+    0 turns it off."""
+    remaining_at_start = 0
+    set_aside = 0
+    if progress_every > 0:
+        count_q = select(func.count()).select_from(Task).where(
+            Task.status.in_((TaskStatus.PENDING.value, TaskStatus.RETRY_PENDING.value))
+        )
+        if task_types is not None:
+            count_q = count_q.where(Task.task_type.in_([t.value for t in task_types]))
+        remaining_at_start = session.scalar(count_q) or 0
+        print(f"[{utcnow():%Y-%m-%d %H:%M}] progress: {remaining_at_start:,} tasks queued at start", flush=True)
     processed = 0
     completed = 0
     failed = 0
@@ -195,10 +216,18 @@ def run_worker(
                 completed += 1
                 consecutive_rate_limit_failures = 0
                 logger.info("task completed")
+                if progress_every > 0 and completed % progress_every == 0:
+                    left = max(remaining_at_start - completed - set_aside, 0)
+                    print(
+                        f"[{utcnow():%Y-%m-%d %H:%M}] progress: {completed:,} completed this run, "
+                        f"{set_aside:,} set aside, about {left:,} left",
+                        flush=True,
+                    )
             except TaskTimeLimitExceeded as exc:
                 session.rollback()
                 send_to_manual_review(session, task, error=str(exc))
                 failed += 1
+                set_aside += 1
                 consecutive_rate_limit_failures = 0
                 logger.warning("task stopped: %s -- sent to manual review", exc)
             except TaskDeferred as exc:
@@ -232,6 +261,8 @@ def run_worker(
                 session.rollback()
                 fail_task(session, task, error=str(exc))
                 failed += 1
+                if task.status != TaskStatus.RETRY_PENDING.value:
+                    set_aside += 1
                 logger.warning("task failed: %s", exc)
                 if is_rate_limit_error(exc):
                     consecutive_rate_limit_failures += 1

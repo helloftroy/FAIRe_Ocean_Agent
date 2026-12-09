@@ -407,6 +407,10 @@ def worker_command(
         "if it cannot be interrupted, the worker prints every thread's stack and exits "
         "5 minutes later. 0 means no limit.",
     ),
+    progress_every: int = typer.Option(
+        0,
+        help="Print completed / left after every Nth completed task (counter for this run only). 0 = off.",
+    ),
 ) -> None:
     if task_type and no_llm:
         console.print("[red]--task-type and --no-llm are mutually exclusive -- pick one.[/red]")
@@ -441,6 +445,7 @@ def worker_command(
                 task_types=task_types,
                 max_consecutive_rate_limit_failures=max_consecutive_429s if max_consecutive_429s > 0 else None,
                 task_time_limit_seconds=task_time_limit_seconds or None,
+                progress_every=progress_every,
             )
     finally:
         fair_ocean_agent.workflow.handlers.reset_adapter_cache()
