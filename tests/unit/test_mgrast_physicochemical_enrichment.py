@@ -164,3 +164,89 @@ def test_reports_studies_that_already_completed_map_faire(db_session, tmp_path):
     result = apply_enrichment(db_session, mgrast_db, apply=True)
 
     assert result["studies_needing_remap"] == ["STUDY-8"]
+
+
+# --- 2026-12-09: --projects, --runs, --enqueue-discovery ---------------------
+
+_DATASET_COLUMNS = (
+    "mgrast_project_id", "mgrast_sample_id", "mgrast_dataset_id", "dataset_name", "platform", "instrument_model",
+    "target_gene", "raw_sequence_available", "input_filename", "checksum", "download_locator", "run_accessions_json",
+)
+
+
+def _add_datasets(db_path: Path, datasets: list[dict]) -> None:
+    conn = sqlite3.connect(db_path)
+    conn.execute(f"CREATE TABLE mgrast_datasets ({', '.join(f'{c} TEXT' for c in _DATASET_COLUMNS)})")
+    for d in datasets:
+        conn.execute(
+            f"INSERT INTO mgrast_datasets({', '.join(_DATASET_COLUMNS)}) VALUES ({', '.join('?' for _ in _DATASET_COLUMNS)})",
+            tuple(d.get(c) for c in _DATASET_COLUMNS),
+        )
+    conn.commit()
+    conn.close()
+
+
+def test_projects_runs_and_discovery(db_session, tmp_path):
+    from fair_ocean_agent.database.models import EntityRelationship
+
+    _mgrast_identifier(db_session, "STUDY-K", "mgp10")   # on the keep list
+    _mgrast_identifier(db_session, "STUDY-X", "mgp99")   # not on the list: untouched
+    db_session.add(ExternalIdentifier(study_id="STUDY-K", identifier_type=IdentifierType.DOI.value, identifier_value="10.1/x"))
+    db_session.flush()
+    db = _mgrast_db(tmp_path, [
+        {"mgrast_project_id": "mgp10", "mgrast_sample_id": "mgs1", "sample_name": "S1", "temperature": "5"},
+        {"mgrast_project_id": "mgp99", "mgrast_sample_id": "mgs9", "sample_name": "S9", "temperature": "6"},
+    ])
+    _add_datasets(db, [
+        {"mgrast_project_id": "mgp10", "mgrast_sample_id": "mgs1", "mgrast_dataset_id": "mgm4441.3", "dataset_name": "d1",
+         "platform": "Illumina", "instrument_model": "Illumina MiSeq", "target_gene": "16S rRNA",
+         "raw_sequence_available": "1", "input_filename": "d1.fastq", "checksum": "abc", "run_accessions_json": "[]"},
+        {"mgrast_project_id": "mgp10", "mgrast_sample_id": "mgs1", "mgrast_dataset_id": "mgm4442.3",
+         "raw_sequence_available": "1", "run_accessions_json": '["SRR123"]'},
+        {"mgrast_project_id": "mgp10", "mgrast_sample_id": "", "mgrast_dataset_id": "mgm4443.3"},
+    ])
+
+    def run():
+        r = apply_enrichment(db_session, db, apply=True, projects={"mgp10", "mgp77"}, runs=True, enqueue_discovery=True)
+        db_session.commit()
+        return r
+
+    r = run()
+    assert r["projects_in_list_without_study"] == ["mgp77"]
+    assert r["sample_entities_new"] == 1
+    assert r["run_entities_new"] == 2 and r["datasets_without_sample"] == 1
+    assert r["discovery_tasks_queued"] == 1
+    assert db_session.query(Entity).filter_by(external_identifier="mgrast:mgs9").count() == 0
+
+    sample = db_session.query(Entity).filter_by(external_identifier="mgrast:mgs1").one()
+    run1 = db_session.query(Entity).filter_by(entity_level=EntityLevel.EXPERIMENT_RUN.value, external_identifier="mgrast:mgm4441.3").one()
+    run2 = db_session.query(Entity).filter_by(entity_level=EntityLevel.EXPERIMENT_RUN.value, external_identifier="SRR123").one()
+    assert run1.parent_entity_id == sample.entity_id == run2.parent_entity_id
+    assert db_session.query(EntityRelationship).filter_by(from_entity_id=run1.entity_id, to_entity_id=sample.entity_id).count() == 1
+    f1 = {f.fact_type_candidate: f.raw_value for f in db_session.query(RawFact).filter_by(entity_id=run1.entity_id)}
+    assert f1["lib_id"] == "mgm4441.3" and f1["seq_run_id"] == "mgm4441.3"
+    assert f1["associatedSequences"] == "https://api.mg-rast.org/download/mgm4441.3?file=050.1"
+    assert f1["instrument_model"] == "Illumina MiSeq" and f1["filename"] == "d1.fastq"
+    f2 = {f.fact_type_candidate: f.raw_value for f in db_session.query(RawFact).filter_by(entity_id=run2.entity_id)}
+    assert f2["seq_run_id"] == "SRR123" and f2["lib_id"] == "mgm4442.3"
+    sample_facts = {f.fact_type_candidate for f in db_session.query(RawFact).filter_by(entity_id=sample.entity_id)}
+    assert "target_gene" in sample_facts
+    assert db_session.query(Task).filter_by(task_type=TaskType.DISCOVER_IDENTIFIERS.value, study_id="STUDY-K").count() == 1
+
+    n_facts = db_session.query(RawFact).count()
+    r2 = run()  # idempotent
+    assert r2["run_entities_new"] == 0 and r2["run_facts_created"] == 0 and r2["facts_created"] == 0
+    assert db_session.query(RawFact).count() == n_facts
+    assert db_session.query(Task).filter_by(task_type=TaskType.DISCOVER_IDENTIFIERS.value).count() == 1
+
+
+def test_seed_file_gives_each_kept_project_an_mgrast_identifier(db_session):
+    from fair_ocean_agent.discovery.seed_loader import ingest_seed_file
+
+    root = Path(__file__).resolve().parents[2]
+    results = ingest_seed_file(db_session, root / "cluster/seeds_mgrast_2026-12-04.csv")
+    db_session.commit()
+    assert len(results) == 101
+    values = {v for (v,) in db_session.query(ExternalIdentifier.identifier_value).filter_by(
+        identifier_type=IdentifierType.MGRAST_PROJECT_ID.value)}
+    assert len(values) == 101 and all(v.startswith("mgp") for v in values)

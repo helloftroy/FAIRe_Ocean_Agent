@@ -1294,6 +1294,41 @@ hot springs, glacier ice and snow, groundwater and deep subsurface, Andean
 salt flats, cultures and microcosms, and code-named projects with no
 readable habitat (Y1-3, W1-6, psaA, OGS_1/2, ts_mg ...).
 
+**Discovery progress (2026-12-08/09).** Two 48 h jobs finished only 234
+DISCOVER_IDENTIFIERS tasks: 3,135 leftover tasks from 2026-09-08 to
+2026-10-28 (2,629 from 09-11) sat ahead of the 8,626 new seeds (claim
+order is priority, then created_at), and they ran 2 to 45 min each.
+Fix: new-seed tasks moved ahead (`priority = priority - 1000` for
+DISCOVER_IDENTIFIERS pending/retry_pending created >= 2026-12-04; undo with
++ 1000), TASK_TIME_LIMIT=600 (task over 10 min -> manual review), restart.
+After that: 381 studies in 15 h (~25/h, so ~14 days for the rest at that
+rate). last_error on completed tasks is often left from an earlier failed
+attempt (never cleared), not from the run that completed.
+
+**Discovery job changes (2026-12-09, commits 2c9b9e7, 6b75302).**
+run_discovery.sbatch: optional TASK_TIME_LIMIT; queues its own successor
+at start (afterany), cancelled when the script finishes or fails within
+30 min; CHAIN_MAX (default 6) caps the chain; continuation jobs skip
+ingest-seeds; refuses to start beside another running faire_discovery job;
+release-stale-claims --stale-after-minutes 0 before the worker. worker
+--progress-every N (job default 5) prints "N completed this run, M set
+aside, about K left" to the .out log, from one count at the start.
+
+**MG-RAST loader (2026-12-09).** `cluster/seeds_mgrast_2026-12-04.csv`
+(101 seeds from the keep list, dataset_id = mgp id, repository mgrast,
+"/abstract" stripped from one DOI) -> ingest-seeds gives each study an
+mgrast_project_id identifier. `scripts/apply_mgrast_physicochemical_enrichment.py`
+(existing sample loader) gains --projects (keep list only), --runs (one
+experiment_run per mgrast_datasets row, linked to its sample: lib_id and
+seq_run_id = MG-RAST dataset id, or its single INSDC run accession;
+filename, checksum, download URL .../download/mgmX?file=050.1 as
+associatedSequences, platform, instrument; target_gene on the sample) and
+--enqueue-discovery (DISCOVER_IDENTIFIERS for the 5 with a DOI). Dry run by
+default; MG-RAST DB opened immutable. Primers, assay type and
+library_strategy are not loaded (no sample/run-level mapping rule).
+MG-RAST-only studies have no identifier DISCOVER_IDENTIFIERS can resolve,
+so they are not queued for it.
+
 ### W1. Website draft (2026-12-04)
 
 `site/index.html` (single page, published as a private Claude artifact for

@@ -1,0 +1,102 @@
+seed_id,title,doi,pmid,pmcid,bioproject_accession,ena_study_accession,sra_study_accession,dataset_id,repository,url,notes
+mgrast-mgp12954,18S_v9_diversity,,,,,,,mgp12954,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12954,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13128,18S_v9_diversity_02,,,,,,,mgp13128,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13128,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12549,Abrolhos_2014,,,,,,,mgp12549,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12549,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104741,Akagera Lake Cores,,,,,,,mgp104741,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104741,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp16378,"An Integrated Study of Energy Metabolism, Carbon Fixation, and Colonization Mechanisms in Chemosynthetic Microbial Communities at Deep-Sea Vents",,,,,,,mgp16378,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp16378,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104302,Antarctic lakes,,,,,,,mgp104302,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104302,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12456,Antarctic_16S_checked,,,,,,,mgp12456,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12456,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11523,Antarctica-CyanobacterialMatsBlightedViromes,,,,,,,mgp11523,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11523,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10128,Antarctica-LakeLimnopolarRNAVirome,,,,,,,mgp10128,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10128,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13170,Arctic_Ocean_Microbial_Community,,,,,,,mgp13170,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13170,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13457,Australian sea lion faecal collection,,,,,,,mgp13457,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13457,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10820,Bacterial Mangrove Profile,,,,,,,mgp10820,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10820,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10898,Baltic Sea Project 16S,,,,,,,mgp10898,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10898,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10811,Baltic Sea Project Metagenome,,,,,,,mgp10811,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10811,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10947,Beaufort Sea sediments,,,,,,,mgp10947,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10947,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1167,BIOS Microbial Oceanography Course,,,,,,,mgp1167,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1167,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1012,BP-Gulf,,,,,,,mgp1012,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1012,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp103922,Brisaster Gut Microbiome 1,,,,,,,mgp103922,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp103922,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104407,Catchment characteristics and seasonality control the composition of microbial assemblages exported from three outlet glaciers of the Greenland Ice Sheet,,,,,,,mgp104407,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104407,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp138,Catlin Arctic Survey 2010_Findlay,,,,,,,mgp138,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp138,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11,"Chula Vista, CA Solar Saltern Study",,,,,,,mgp11,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12498,Coral White Plague Microbial Sampling,,,,,,,mgp12498,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12498,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12299,DCM for teaching,,,,,,,mgp12299,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12299,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp15628,Deception_Lecom,,,,,,,mgp15628,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp15628,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11822,Depth profiling of bacterial communities of Hamelin Pool microbial mats,,,,,,,mgp11822,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11822,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14437,Diel Mussismilia ,,,,,,,mgp14437,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14437,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp103477,Diversity of Bacterial Communities in Wetlands of Calakmul Biosphere Reserve,,,,,,,mgp103477,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp103477,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10814,Eastern Med lignin set 2,,,,,,,mgp10814,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10814,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10823,eastern med lignin set 3,,,,,,,mgp10823,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10823,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10029,Eastern Mediterranean 16s Survey,,,,,,,mgp10029,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10029,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12991,Effect of storm events on transport of antibiotic resistance genes in surface water,,,,,,,mgp12991,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12991,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp101232,Effects of ocean acidification on plastic metagenome off Xiamen,,,,,,,mgp101232,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp101232,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104729,Estero Pargo,,,,,,,mgp104729,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104729,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1207,Freshwater Microcystis Bloom Metagenomes,,,,,,,mgp1207,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1207,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp16373,Freshwater Sponge Microbiota,,,,,,,mgp16373,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp16373,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11518,Gionfriddo_et_al_Sea_ice,10.1038/nmicrobiol.2016.127,,,,,,mgp11518,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11518,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13753,Hypereutrophic freshwater metagenome,,,,,,,mgp13753,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13753,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp15822,Identification of growing bacteria during litter decomposition in freshwater during leaf litter decomposition,,,,,,,mgp15822,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp15822,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10545,Indian Ocean OMZ,,,,,,,mgp10545,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10545,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10826,Indian Ocean OMZ sediment metagenomes,,,,,,,mgp10826,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10826,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp140,Intertidal Microbes 16s_Pfister,,,,,,,mgp140,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp140,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp100256,"INVASIVES - Bacterial communities associated to the invasive, NE Atlantic, Sargassum muticum",,,,,,,mgp100256,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp100256,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13644,IODP331_amplicons,,,,,,,mgp13644,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13644,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14357,IODP331_HiSeq_SiteC0014B_assembled,,,,,,,mgp14357,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14357,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13161,Kueisantao sediment,,,,,,,mgp13161,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13161,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp139,L4 Timeseries 2009_2010_Cansu,,,,,,,mgp139,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp139,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11394,Lake Greifensee,,,,,,,mgp11394,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11394,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12387,Lake Matoaka Viral Metagenomes,,,,,,,mgp12387,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12387,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104424,Lake_Alalay,,,,,,,mgp104424,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104424,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp105054,lakebuluan,,,,,,,mgp105054,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp105054,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14881,LI2010-CoralAlgaeHolobionts,,,,,,,mgp14881,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14881,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10047,LucasStal-mats-gradient,,,,,,,mgp10047,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10047,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp16533,Macrophyte biofilms,,,,,,,mgp16533,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp16533,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12320,Mangrove Litter Decomposition Metatranscriptome,,,,,,,mgp12320,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12320,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13300,Mangrove Litter Decomposition_Metagenome,,,,,,,mgp13300,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13300,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp105091,Mangrove microbiome_Ting Kok,,,,,,,mgp105091,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp105091,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp134,Mangroves,,,,,,,mgp134,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp134,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp127,McMahon Temperate Bog Lake Timeseries,,,,,,,mgp127,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp127,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14567,Metagenomic analysis of the microbial community associated with the coral Fungia echinata from Andaman Sea,,,,,,,mgp14567,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14567,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11266,Metatranscriptome analysis of the reef-building coral Orbicella faveolata indicates holobiont response to coral disease,10.3389/fmars.2015.00062,,,,,,mgp11266,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11266,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp100030,Microbial communities from Krossfjorden sediments via shotgun sequencing,,,,,,,mgp100030,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp100030,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14,Microbial Community Genomics at the HOT/ALOHA,,,,,,,mgp14,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12164,Microbial Community in the Helgoland mud area_ North Sea_ Germany,,,,,,,mgp12164,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12164,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1555,Microbial Diversity Of Deep Sea Sponges ,,,,,,,mgp1555,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1555,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10509,Microbial diversity of porifera from BG e Ilhas Maricas,,,,,,,mgp10509,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10509,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11836,Microbial ecology of lake sediment from Japan,,,,,,,mgp11836,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11836,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13797,Microbiota of the Black Cockle,,,,,,,mgp13797,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13797,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp101017,Microflora of shrimp rearing system Initial (sediment),,,,,,,mgp101017,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp101017,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1413,MiddleValley,10.1111/gbi.12034,,,,,,mgp1413,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1413,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11628,Mining of new genes and pathways from soil of mangrove forest ,,,,,,,mgp11628,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11628,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13099,Mining of new genes and pathways from soil of mangrove forest-2,,,,,,,mgp13099,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13099,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp102077,Mono Lake metagenomics 2022,,,,,,,mgp102077,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp102077,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp12548,morrissey_wetland,,,,,,,mgp12548,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp12548,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp103478,Mose9_Diatomea,,,,,,,mgp103478,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp103478,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11247,Neoteredo reynei microbiome,,,,,,,mgp11247,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11247,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp15218,Oyster ,,,,,,,mgp15218,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp15218,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14441,oyster microbiome,,,,,,,mgp14441,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14441,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14564,oyster microbiome 2,,,,,,,mgp14564,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14564,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1310,Peru_MarginI_metatranscriptome,,,,,,,mgp1310,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1310,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp16384,Pine_Creek_metagenomics,,,,,,,mgp16384,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp16384,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13530,Porites lobata viromes,,,,,,,mgp13530,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13530,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11128,Ransome ARMS OA and Methods2,,,,,,,mgp11128,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11128,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13110,RiverPlasmidome,10.1111/j.1469-0691.2012.03862.x,,,,,,mgp13110,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13110,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp15903,SEAPROLIF_Northeast Atlantic Asparagopsis Microbiome,,,,,,,mgp15903,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp15903,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11271,Sedimentary bacterial diversity of Irish Sea surface sediments,,,,,,,mgp11271,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11271,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14795,SharkBay_seagrass,,,,,,,mgp14795,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14795,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp102285,Spatitemporal  Variation and Drivers of Planktonic Eukaryotes in a  Trans-Basin Water Transfer Canal,,,,,,,mgp102285,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp102285,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp1236,Sponge metagenome,,,,,,,mgp1236,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp1236,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp10459,SPOT_890m_092012_metagenome,,,,,,,mgp10459,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp10459,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp103977,TaihuN2LA,,,,,,,mgp103977,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp103977,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14307,Thaumarchaeota in Four Marine Deepwater Basins,,,,,,,mgp14307,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14307,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13471,The gill chamber epibiosis of deep-sea shrimp,,,,,,,mgp13471,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13471,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp101864,"The seasonal patterns, ecological function and assembly processes of bacterioplankton communities",,,,,,,mgp101864,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp101864,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp14356,Thresher_Shark,,,,,,,mgp14356,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp14356,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13799,Tropical Freshwater Reservoir,,,,,,,mgp13799,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13799,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp104,Ultra-micro-sized organisms in deep-sea hydrothermal fluid,10.1007/s10126-010-9351-6,,,,,,mgp104,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp104,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13279,Viral Metagenome of Lake Soyang,,,,,,,mgp13279,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13279,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp16102,Vitoria-Trindade Seamounts Chain,,,,,,,mgp16102,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp16102,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp100207,Whole genome metagenomics of river sediments of India,,,,,,,mgp100207,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp100207,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp11969,Wolf Creek,,,,,,,mgp11969,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp11969,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
+mgrast-mgp13888,XIXIMI_3_metag_sed,,,,,,,mgp13888,mgrast,https://www.mg-rast.org/linkin.cgi?project=mgp13888,seed_source=mgrast; keep_list=curation/mgrast_keep_2026-12-04.csv
