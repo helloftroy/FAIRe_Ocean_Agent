@@ -134,6 +134,27 @@ fi
 # put it back in the queue. Safe: no other discovery worker is running
 # (checked above), so every claim left is stale.
 python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
+
+# --- Queued database steps (2026-12-09) ---------------------------------
+# On this Lustre mount a lock only works on the node that took it, so
+# nothing outside this job can write (or even plainly read) the database
+# while discovery runs: "locking protocol". Put a bash script in
+# data/db_steps/pending/ and the next discovery job runs it here, before
+# the worker, on the job's own node. Scripts run in name order; each one's
+# output goes to logs/db_step_<name>_<jobid>.log and the script moves to
+# data/db_steps/done/ (exit 0) or data/db_steps/failed/. A failed step
+# does not stop discovery.
+mkdir -p data/db_steps/pending data/db_steps/done data/db_steps/failed
+for step in data/db_steps/pending/*.sh; do
+  [ -e "${step}" ] || continue
+  name="$(basename "${step}" .sh)"
+  echo "=== db step ${name} (log: logs/db_step_${name}_${SLURM_JOB_ID}.log) ==="
+  if bash "${step}" > "logs/db_step_${name}_${SLURM_JOB_ID}.log" 2>&1; then
+    mv "${step}" data/db_steps/done/ && echo "db step ${name}: done"
+  else
+    mv "${step}" data/db_steps/failed/ && echo "db step ${name}: FAILED -- see its log"
+  fi
+done
 # --no-llm is belt-and-suspenders here: none of the three LLM task types
 # (EXTRACT_TEXT_FACTS/EXTRACT_SUPPLEMENT_TEXT_FACTS/VALIDATE_EVIDENCE)
 # ever get enqueued by anything this script calls -- each is strictly

@@ -59,3 +59,4 @@ figures/
 # website data, built by scripts/site/build_site_data.py
 site/data/
 site_dist/
+data/db_steps/
