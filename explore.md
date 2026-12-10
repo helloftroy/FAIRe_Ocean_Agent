@@ -1369,6 +1369,23 @@ indexes, each hung task's study and the studies that share its identifiers,
 and their row counts per table. It is to be queued with the next job. A later
 db step without a time limit will finish those merges.
 
+### M1. Pipeline figure for the Methods (2026-12-10)
+
+`figures/pipeline.png` from `scripts/explore/plot_pipeline.py` (PNG only,
+Arial, no title). The counts are typed into the script, copied from
+docs/pipeline_overview.md and this file, export faire_2026-12-04_strict.
+- Discovery: 3,624 seed DOIs; crawls of ENA, MGnify, JGI GOLD, Qiita and
+  CNCB GSA; citation expansion of 143 studies, then paused.
+- Ingest: 10,100 studies.
+- Paper access: full text 5,165, paywalled 1,131, no paper 3,804.
+- Re-extraction: 3,573 papers (Claude 3,015, Codex 558).
+- Curation: 1,840 studies flagged not marine; samples 1,009,474 before
+  curation, 439,045 after.
+- Output: 7,605 studies, 9,234 study x assay rows, 439,045 samples, 386,851
+  runs.
+
+MG-RAST is left out, because none of its studies are in the 12-04 export.
+
 ### W1. Website draft (2026-12-04)
 
 `site/index.html` (single page, published as a private Claude artifact for
