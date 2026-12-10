@@ -719,9 +719,12 @@ def status_command(as_json: bool = typer.Option(False, "--json")) -> None:
 @app.command("release-stale-claims")
 def release_stale_claims_command(
     stale_after_minutes: int = typer.Option(30),
+    hung_after_seconds: int = typer.Option(
+        0, help="A task that started more than this long ago goes to manual review instead of back to the queue. 0 = off."
+    ),
 ) -> None:
     with session_scope() as session:
-        n = release_stale_claims(session, stale_after_minutes)
+        n = release_stale_claims(session, stale_after_minutes, hung_after_seconds=hung_after_seconds or None)
     console.print(f"Released {n} stale claim(s).")
 
 

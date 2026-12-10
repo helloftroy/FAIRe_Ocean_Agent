@@ -19,7 +19,7 @@ from sqlalchemy import Select, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from fair_ocean_agent.clock import utcnow
+from fair_ocean_agent.clock import as_aware_utc, utcnow
 from fair_ocean_agent.database.enums import TaskStatus, TaskType
 from fair_ocean_agent.database.models import Task
 from fair_ocean_agent.workflow.retries import compute_backoff_seconds
@@ -275,11 +275,20 @@ def cancel_task(session: Session, task: Task) -> None:
     session.flush()
 
 
-def release_stale_claims(session: Session, stale_after_minutes: int) -> int:
+def release_stale_claims(
+    session: Session, stale_after_minutes: int, hung_after_seconds: int | None = None
+) -> int:
     """Recover tasks orphaned by a crashed/killed worker: any task still
     `claimed` or `running` past the staleness window goes back through
-    fail_task's retry/manual-review logic. Returns the number released."""
-    cutoff = utcnow() - timedelta(minutes=stale_after_minutes)
+    fail_task's retry/manual-review logic. Returns the number released.
+
+    `hung_after_seconds` (2026-12-10): a task that started more than that
+    long ago goes straight to manual review instead of back to the queue.
+    Found live: one discovery task hung past the task time limit, the
+    worker's hard backstop ended the process (exit 1), and plain release
+    would have queued the same task to hang again on the next start."""
+    now = utcnow()
+    cutoff = now - timedelta(minutes=stale_after_minutes)
     stmt = select(Task).where(
         Task.status.in_(_IN_FLIGHT_STATUSES),
         Task.claimed_at.is_not(None),
@@ -287,7 +296,15 @@ def release_stale_claims(session: Session, stale_after_minutes: int) -> int:
     )
     stale_tasks = session.scalars(stmt).all()
     for task in stale_tasks:
-        fail_task(session, task, error="stale claim released (worker did not report completion)")
+        started = task.started_at or task.claimed_at
+        if hung_after_seconds and started is not None and as_aware_utc(started) <= now - timedelta(seconds=hung_after_seconds):
+            send_to_manual_review(
+                session,
+                task,
+                error=f"hung: still running {hung_after_seconds}s+ after it started; the worker was stopped",
+            )
+        else:
+            fail_task(session, task, error="stale claim released (worker did not report completion)")
     return len(stale_tasks)
 
 

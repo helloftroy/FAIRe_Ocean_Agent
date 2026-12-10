@@ -136,6 +136,29 @@ def test_release_stale_claims_moves_orphaned_tasks_back_to_queue(db_session):
     assert claimed.status == TaskStatus.RETRY_PENDING.value
 
 
+def test_release_stale_claims_sends_a_hung_task_to_manual_review(db_session):
+    from datetime import timedelta
+
+    hung = claim_next_task(db_session, worker_id="w") if enqueue_task(
+        db_session, TaskType.DISCOVER_IDENTIFIERS, study_id="STUDY-HUNG"
+    ) else None
+    db_session.commit()
+    hung.started_at = hung.claimed_at - timedelta(hours=2)
+    fresh_task = enqueue_task(db_session, TaskType.DISCOVER_IDENTIFIERS, study_id="STUDY-FRESH")
+    db_session.commit()
+    fresh = claim_next_task(db_session, worker_id="w2")
+    db_session.commit()
+    assert fresh.task_id == fresh_task.task_id
+
+    released = release_stale_claims(db_session, stale_after_minutes=0, hung_after_seconds=3600)
+    db_session.commit()
+
+    assert released == 2
+    assert hung.status == TaskStatus.MANUAL_REVIEW_REQUIRED.value
+    assert hung.last_error.startswith("hung:")
+    assert fresh.status == TaskStatus.RETRY_PENDING.value
+
+
 def test_compute_backoff_seconds_grows_and_caps():
     assert compute_backoff_seconds(1, base_seconds=30, max_seconds=3600) == 30
     assert compute_backoff_seconds(2, base_seconds=30, max_seconds=3600) == 60

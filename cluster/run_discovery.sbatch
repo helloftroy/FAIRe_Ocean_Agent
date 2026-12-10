@@ -149,7 +149,7 @@ fi
 # A job that ended at its time limit leaves its in-flight task "claimed";
 # put it back in the queue. Safe: no other discovery worker is running
 # (checked above), so every claim left is stale.
-python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0
+python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0 --hung-after-seconds "${TASK_TIME_LIMIT:-0}"
 
 # --- Queued database steps (2026-12-09) ---------------------------------
 # On this Lustre mount a lock only works on the node that took it, so
@@ -171,19 +171,46 @@ for step in data/db_steps/pending/*.sh; do
     mv "${step}" data/db_steps/failed/ && echo "db step ${name}: FAILED -- see its log"
   fi
 done
+# Worker with restart (2026-12-10). Found live: job 96526 ended after
+# 8.8 h with exit 1 -- one task hung past TASK_TIME_LIMIT and the worker's
+# hard backstop (faulthandler) dumped the stack to the .err log and ended
+# the process. Now the hung task goes to manual review and the worker
+# starts again in this same job. Gives up (exit 1) after
+# MAX_WORKER_RESTARTS restarts, or when the worker fails twice in a row
+# within 2 minutes of starting (a real bug, not one bad study).
+run_worker() {
+  local restarts=0 quick_fails=0 started rc
+  while true; do
+    started=$(date +%s)
+    rc=0
+    python -m fair_ocean_agent.cli worker --until-empty --no-llm \
+      ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} \
+      --progress-every "${PROGRESS_EVERY:-5}" || rc=$?
+    [ "${rc}" -eq 0 ] && return 0
+    restarts=$((restarts + 1))
+    if [ $(( $(date +%s) - started )) -lt 120 ]; then quick_fails=$((quick_fails + 1)); else quick_fails=0; fi
+    echo "Worker stopped with exit ${rc} at $(date) (restart ${restarts}); stack in the .err log"
+    if [ "${quick_fails}" -ge 2 ] || [ "${restarts}" -gt "${MAX_WORKER_RESTARTS:-20}" ]; then
+      echo "Worker keeps failing -- not restarting again" >&2
+      return 1
+    fi
+    python -m fair_ocean_agent.cli release-stale-claims --stale-after-minutes 0 --hung-after-seconds "${TASK_TIME_LIMIT:-0}"
+  done
+}
+
 # --no-llm is belt-and-suspenders here: none of the three LLM task types
 # (EXTRACT_TEXT_FACTS/EXTRACT_SUPPLEMENT_TEXT_FACTS/VALIDATE_EVIDENCE)
 # ever get enqueued by anything this script calls -- each is strictly
 # behind its own explicit enqueue-*-backfill command, none of which are
 # run here -- but the flag costs nothing and guarantees it even if that
 # ever changes.
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
+run_worker
 
 echo "=== identifiers/full-text discovery done -- warming supplement cache ==="
 python -m fair_ocean_agent.cli enqueue-supplement-discovery-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
+run_worker
 python -m fair_ocean_agent.cli enqueue-supplement-retrieval-backfill
-python -m fair_ocean_agent.cli worker --until-empty --no-llm ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} --progress-every ${PROGRESS_EVERY:-5}
+run_worker
 
 # Auto-fetch is a no-op (skips before any network call) for anything that
 # already has a PMCID or PDF, so it's safe and cheap to always run here --

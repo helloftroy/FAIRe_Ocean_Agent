@@ -1329,6 +1329,31 @@ library_strategy are not loaded (no sample/run-level mapping rule).
 MG-RAST-only studies have no identifier DISCOVER_IDENTIFIERS can resolve,
 so they are not queued for it.
 
+### A2h. Discovery job ended early with exit 1 (2026-12-10)
+
+Job 96526 stopped after 31,560 s (8.8 h) with exit 1. Its .err log ended in a
+faulthandler stack dump through cli.py. That dump is the worker's hard
+backstop: a task ran 300 s past TASK_TIME_LIMIT without SIGALRM getting
+through (stuck in C code or a blocking call), so the whole process exited.
+The chain kept successor 96527, but plain release-stale-claims would have
+sent the same task back to the queue to hang again.
+
+Fix:
+- release-stale-claims takes `--hung-after-seconds N`. An in-flight task that
+  started more than N s ago goes straight to manual review, with last_error
+  starting "hung:". Others are retried as before.
+- run_discovery.sbatch wraps all three worker calls in run_worker(). On a
+  nonzero exit it releases claims with `--hung-after-seconds
+  ${TASK_TIME_LIMIT}` and starts the worker again within the same job. It
+  gives up (exit 1, chain logic as before) after MAX_WORKER_RESTARTS
+  (default 20), or after two failures in a row within 2 minutes of start.
+- The job-start release also uses `--hung-after-seconds`.
+- Test: test_release_stale_claims_sends_a_hung_task_to_manual_review. The
+  loop was checked with a stub worker: fail-once-then-ok, and fail-always
+  (gives up after 2 quick failures).
+
+To find hung tasks: `status='manual_review_required' and last_error like 'hung:%'`.
+
 ### W1. Website draft (2026-12-04)
 
 `site/index.html` (single page, published as a private Claude artifact for
