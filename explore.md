@@ -1354,6 +1354,21 @@ Fix:
 
 To find hung tasks: `status='manual_review_required' and last_error like 'hung:%'`.
 
+Follow-up: job 96607 (chain job 4, still the old script because the repo
+was not pulled) released the stale claim, reclaimed the same task
+(PRJEB72878 / ERP157677, STUDY-d91423b86ac544fdb7a9) and hung again after
+about 2 min of network calls. The dump was `Timeout (0:15:00)!` (600 s limit
+plus 300 s grace) inside merge_study_into, deduplication.py:116: the bulk
+`UPDATE <table> SET study_id` that re-points a merged study's rows. It
+failed after 1,050 s (under 1,800 s), so the chain cancelled its successor
+96633. All study_id indexes are defined in the migrations, so the working
+guess is volume: a study with very many raw_facts/standardized_values rows,
+rewritten on Lustre with a rollback journal (no WAL).
+cluster/db_steps/diagnose_hung_tasks_2026-12-10.sh (read-only) prints the
+indexes, each hung task's study and the studies that share its identifiers,
+and their row counts per table. It is to be queued with the next job. A later
+db step without a time limit will finish those merges.
+
 ### W1. Website draft (2026-12-04)
 
 `site/index.html` (single page, published as a private Claude artifact for
