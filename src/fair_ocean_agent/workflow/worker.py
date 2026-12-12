@@ -169,17 +169,38 @@ def run_worker(
     many are left. The queue is counted once at the start; "left" is that
     count minus what this run completed or set aside, so printing costs
     nothing. Retries and tasks queued during the run make it approximate.
-    0 turns it off."""
-    remaining_at_start = 0
+    0 turns it off.
+
+    2026-12-12: studies (DISCOVER_IDENTIFIERS) are counted apart from
+    everything else. Found live: each finished study queues follow-up
+    tasks (component settle checks, which defer and come back, then
+    MAP_FAIRE), so the all-task count at the next job's start was barely
+    lower than the last job's start, and it looked as if progress was
+    lost. The line is printed after every Nth finished study; when no
+    study is queued (later stages) it falls back to every Nth task."""
+    main_type = TaskType.DISCOVER_IDENTIFIERS.value
+    studies_at_start = 0
+    others_at_start = 0
     set_aside = 0
+    studies_done = 0
+    studies_set_aside = 0
+    others_done = 0
     if progress_every > 0:
-        count_q = select(func.count()).select_from(Task).where(
-            Task.status.in_((TaskStatus.PENDING.value, TaskStatus.RETRY_PENDING.value))
+        count_q = (
+            select(Task.task_type, func.count())
+            .where(Task.status.in_((TaskStatus.PENDING.value, TaskStatus.RETRY_PENDING.value)))
+            .group_by(Task.task_type)
         )
         if task_types is not None:
             count_q = count_q.where(Task.task_type.in_([t.value for t in task_types]))
-        remaining_at_start = session.scalar(count_q) or 0
-        print(f"[{utcnow():%Y-%m-%d %H:%M}] progress: {remaining_at_start:,} tasks queued at start", flush=True)
+        by_type = dict(session.execute(count_q).all())
+        studies_at_start = by_type.get(main_type, 0)
+        others_at_start = sum(n for t, n in by_type.items() if t != main_type)
+        print(
+            f"[{utcnow():%Y-%m-%d %H:%M}] progress: {studies_at_start:,} studies to discover and "
+            f"{others_at_start:,} other tasks queued at start",
+            flush=True,
+        )
     processed = 0
     completed = 0
     failed = 0
@@ -216,18 +237,30 @@ def run_worker(
                 completed += 1
                 consecutive_rate_limit_failures = 0
                 logger.info("task completed")
-                if progress_every > 0 and completed % progress_every == 0:
-                    left = max(remaining_at_start - completed - set_aside, 0)
-                    print(
-                        f"[{utcnow():%Y-%m-%d %H:%M}] progress: {completed:,} completed this run, "
-                        f"{set_aside:,} set aside, about {left:,} left",
-                        flush=True,
-                    )
+                if task.task_type == main_type:
+                    studies_done += 1
+                else:
+                    others_done += 1
+                if progress_every > 0:
+                    if studies_at_start:
+                        due = task.task_type == main_type and studies_done % progress_every == 0
+                    else:
+                        due = completed % progress_every == 0
+                    if due:
+                        left = max(studies_at_start - studies_done - studies_set_aside, 0)
+                        print(
+                            f"[{utcnow():%Y-%m-%d %H:%M}] progress: {studies_done:,} studies done this run, "
+                            f"{studies_set_aside:,} set aside, about {left:,} studies left; "
+                            f"{others_done:,} follow-up tasks done (other tasks set aside: "
+                            f"{set_aside - studies_set_aside:,})",
+                            flush=True,
+                        )
             except TaskTimeLimitExceeded as exc:
                 session.rollback()
                 send_to_manual_review(session, task, error=str(exc))
                 failed += 1
                 set_aside += 1
+                studies_set_aside += task.task_type == main_type
                 consecutive_rate_limit_failures = 0
                 logger.warning("task stopped: %s -- sent to manual review", exc)
             except TaskDeferred as exc:
@@ -263,6 +296,7 @@ def run_worker(
                 failed += 1
                 if task.status != TaskStatus.RETRY_PENDING.value:
                     set_aside += 1
+                    studies_set_aside += task.task_type == main_type
                 logger.warning("task failed: %s", exc)
                 if is_rate_limit_error(exc):
                     consecutive_rate_limit_failures += 1

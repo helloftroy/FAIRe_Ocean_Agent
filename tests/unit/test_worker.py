@@ -260,8 +260,30 @@ def test_progress_every_prints_completed_and_left(db_session, capsys):
         summary = run_worker(db_session, worker_id="w1", until_empty=True, progress_every=5)
         assert summary["completed"] == 7
         lines = [l for l in capsys.readouterr().out.splitlines() if "progress:" in l]
-        assert "7 tasks queued at start" in lines[0]
+        assert "0 studies to discover and 7 other tasks queued at start" in lines[0]
         assert len(lines) == 2
-        assert "5 completed this run, 0 set aside, about 2 left" in lines[1]
+        assert "5 follow-up tasks done" in lines[1]
     finally:
+        del TASK_HANDLERS[TaskType.FETCH_SOURCE]
+
+
+def test_progress_counts_studies_apart_from_the_tasks_they_queue(db_session, capsys):
+    """2026-12-12: each finished study queues a follow-up task; the study
+    count must still go down by one per study."""
+    def discover(session, task):
+        enqueue_task(session, TaskType.FETCH_SOURCE, study_id=None, payload={"from": task.task_id})
+
+    TASK_HANDLERS[TaskType.DISCOVER_IDENTIFIERS], saved = discover, TASK_HANDLERS.get(TaskType.DISCOVER_IDENTIFIERS)
+    TASK_HANDLERS[TaskType.FETCH_SOURCE] = lambda session, task: None
+    try:
+        for i in range(6):
+            enqueue_task(db_session, TaskType.DISCOVER_IDENTIFIERS, study_id=None, payload={"i": i})
+        db_session.commit()
+        run_worker(db_session, worker_id="w1", until_empty=True, progress_every=2)
+        lines = [l for l in capsys.readouterr().out.splitlines() if "progress:" in l]
+        assert "6 studies to discover and 0 other tasks queued at start" in lines[0]
+        assert len(lines) == 4  # start + after studies 2, 4, 6
+        assert "6 studies done this run, 0 set aside, about 0 studies left" in lines[-1]
+    finally:
+        TASK_HANDLERS[TaskType.DISCOVER_IDENTIFIERS] = saved
         del TASK_HANDLERS[TaskType.FETCH_SOURCE]

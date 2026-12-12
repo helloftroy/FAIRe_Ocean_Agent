@@ -1369,6 +1369,23 @@ indexes, each hung task's study and the studies that share its identifiers,
 and their row counts per table. It is to be queued with the next job. A later
 db step without a time limit will finish those merges.
 
+### A2i. "About N left" reset with every job (2026-12-12)
+
+Job 96648 started at about 11,623 tasks queued; the job before it had
+ended at "about 8,938 left". No work was lost. Every task commits on its
+own. The old counter counted all task types once at the start and
+subtracted what the run finished. But a finished DISCOVER_IDENTIFIERS
+queues CHECK_COMPONENT_SETTLED (it defers and comes back, then queues
+MAP_FAIRE), plus a few primer-reference discoveries, and those new tasks
+were never added. So the next job's start count was barely lower, and
+the 2,685 "completed" included settle checks and mapping, not only
+studies.
+
+Fix: the progress line counts studies (DISCOVER_IDENTIFIERS) apart from
+follow-up tasks, and it prints after every Nth finished study. It falls
+back to all tasks when no study is queued. Test:
+test_progress_counts_studies_apart_from_the_tasks_they_queue.
+
 ### M1. Pipeline figure for the Methods (2026-12-10)
 
 `figures/pipeline.png` from `scripts/explore/plot_pipeline.py` (PNG only,
