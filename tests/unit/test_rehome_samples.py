@@ -152,3 +152,39 @@ def test_fetched_and_resolved_accessions_are_not_resolved_again(db_session):
         db_session.add(ExternalIdentifier(study_id="STUDY-S", identifier_type=t, identifier_value=value, source=src))
     db_session.flush()
     assert _sequence_source_identifier_values(db_session, "STUDY-S") == ["SAMN1", "SAMN5", "SRR4"]
+
+
+def test_drop_projects_deletes_or_unlinks_instead_of_seeding(tmp_path):
+    db, audit = _db(tmp_path), _audit(tmp_path)
+    with Session(create_engine(f"sqlite:///{db}")) as s:
+        for eid, acc in (("E-gut", "SAMN8"), ("E-gut2", "SAMN7")):
+            s.add(Entity(entity_id=eid, study_id="STUDY-W", entity_level="sample", external_identifier=acc, root_study_id="STUDY-W"))
+            s.flush()
+            s.add(EntityStudy(entity_id=eid, study_id="STUDY-W", relationship_type="is_home_of", confidence="structured_source"))
+            s.add(RawFact(study_id="STUDY-W", entity_id=eid, raw_field_name="lat", raw_value="1", support_type="structured_source"))
+        s.add(Entity(entity_id="E-gut-run", study_id="STUDY-W", entity_level="experiment_run", external_identifier="SRX8",
+                     parent_entity_id="E-gut", root_study_id="STUDY-W"))
+        # E-gut2 is also linked to the reanalysis study R: only unlinked from W
+        s.add(EntityStudy(entity_id="E-gut2", study_id="STUDY-R", relationship_type="shares_accession_with", confidence="structured_source"))
+        s.add(ExternalIdentifier(study_id="STUDY-W", identifier_type="bioproject_accession", identifier_value="PRJNA8",
+                                 source="external_identifier_sequence_accession_resolution"))
+        s.commit()
+    with audit.open("a", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["SAMN8", "STUDY-W", "STUDY-W", "foreign", "PRJNA8", ""])
+        w.writerow(["SAMN7", "STUDY-W", "STUDY-W", "foreign", "PRJNA8", ""])
+    drop = tmp_path / "drop.csv"
+    drop.write_text("project,title\nPRJNA8,Human gut\n")
+    out = _run(db, audit, tmp_path / "p", "--apply", "--drop-projects", str(drop))
+    assert "removed: 2 samples in 1 projects" in out
+    seeds = [r["bioproject_accession"] for r in csv.DictReader(open(tmp_path / "p/seeds_missing_projects.csv"))]
+    assert seeds == ["PRJNA9"]
+    c = sqlite3.connect(db)
+    q = lambda sql: c.execute(sql).fetchall()  # noqa: E731
+    assert q("select count(*) from entities where entity_id in ('E-gut', 'E-gut-run')") == [(0,)]
+    assert q("select study_id from entities where entity_id='E-gut2'") == [("STUDY-R",)]
+    assert q("select study_id from entity_studies where entity_id='E-gut2'") == [("STUDY-R",)]
+    assert q("select count(*) from raw_facts where entity_id in ('E-gut','E-gut2')") == [(0,)]
+    assert q("select count(*) from external_identifiers where identifier_value='PRJNA8'") == [(0,)]
+    assert sorted(q("select accession, action from curation_exclusions where rule='rehome_non_marine_project'")) == [
+        ("SAMN7", "unlinked"), ("SAMN8", "deleted")]

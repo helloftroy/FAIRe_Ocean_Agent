@@ -1429,6 +1429,110 @@ To do in the curation step of the one-pass plan (A2f), not done yet:
 Until then, numbers that group by study (reuse ranking, per-study lists)
 carry these records.
 
+Follow-up: A2k (per-sample audit, cause, fix).
+
+### A2k. Samples filed under the wrong study: audit and fix (2026-12-12)
+
+User request: keep all samples, but make each one point to its own
+study and title; a sample under the wrong paper gets that paper's
+metadata. Also: is this only JGI GOLD, and did the "not marine" study
+flags drop marine samples?
+
+Cause (traced with scripts/explore/hub_provenance.py on the cluster):
+1. SAMEA/SAMD-as-UID bug (data_integrity_audit.md Finding 1): efetch
+   read the digits of a SAMEA/SAMD accession as an NCBI UID and returned
+   an unrelated SAMN sample.
+2. `_resolve_sequence_source_identifiers` resolved those wrong samples to
+   their BioProjects (source external_identifier_sequence_accession_resolution).
+3. Discovery fetched those BioProjects (up to 300 samples each) and
+   resolved their samples again: a snowball.
+4. Separately, reanalysis papers took the public datasets they cite as
+   their own samples.
+The November curation missed most of it: it exempted extra BioProjects
+of GOLD studies (verdict jgi_gold) and kept paper-cited projects.
+
+Snowball guard (handlers.py `_sequence_source_identifier_values`):
+accessions added by a BioSample fetch or by sequence resolution are no
+longer resolved to more projects. Seed and paper-scan accessions still
+are. Test: test_fetched_and_resolved_accessions_are_not_resolved_again.
+
+Audit: scripts/explore/sample_project_audit.py on the strict export
+(7,605 studies). Each INSDC sample's real project comes from the local
+ENA crawl (126,305 samples) or ENA (284,628 samples, 949 queries; one
+batch of 100 timed out). A sample is "own" if a real project is one of
+its study's projects.
+- 439,045 exported samples: own 202,625, foreign 111,690, unchecked
+  124,730 (non-INSDC accessions, or ENA has no project).
+- 603 studies hold at least one foreign sample: 162 only foreign,
+  313 at least half, 128 under half.
+- Not only GOLD. Studies with a GOLD source: 314 studies, 56,507 foreign
+  samples. Other sources: 289 studies, 55,183 foreign samples. By
+  sample, the others are MDP 24,311, ENA 11,640, Qiita 6,554, MGnify
+  6,088, MDP+Qiita 3,998, CNCB 1,235.
+- Largest: STUDY-c284867d8519 (GOLD, sponge CO2) 7,101 of 7,153 foreign;
+  STUDY-4767bbc5b065 (ENA, "PAFTOL Angiosperms") 6,415; STUDY-1a54865d2803
+  (MGnify, endemic/cosmopolitan taxa reanalysis) 4,063.
+- Only 2,363 foreign samples belong to a project another exported study
+  holds. 109,282 belong to 7,728 projects that no exported study holds
+  (6,505 of them with one sample here: the UID bug's random picks); 45
+  have no BioProject.
+- Real project titles (ENA, scripts/explore/fetch_project_titles.py,
+  7,800 projects, 7,792 with a title), classified with
+  marine_audit.categorize (title, then description), by sample:
+  marine 47,430; unclear 33,655; terrestrial 11,290; freshwater 9,362;
+  medical 8,775; other_host 693; engineered 485.
+
+Outputs: data/audits/sample_audit/ (sample_audit.csv, study_audit.csv,
+true_projects.json cache, foreign_project_titles.csv).
+
+"Not marine" studies (1,712 flagged not_relevant): none had a marine or
+freshwater sample, and all had non-marine titles. They are fine. But
+project-level drops in the November curation removed marine projects
+(Tara, Sponge Microbiome, Blanes Bay, freshwater lakes), some because the
+samples stored for them were bug-chain strangers.
+cluster/seeds_recover_dropped_2026-12-12.csv brings back 224
+marine/freshwater projects (about 19,627 samples).
+
+Fix: scripts/rehome_samples.py, run on the cluster by
+cluster/db_steps/rehome_2026-12-12.sh. Inputs in cluster/rehome/:
+- sample_audit_foreign_2026-12-12.csv: the 111,690 foreign rows;
+- project_titles_2026-12-12.csv: ENA titles for the seed records;
+- drop_projects_2026-12-12.csv: 431 no-study projects (16,642 samples)
+  whose title classifies non-marine and whose title and description have
+  no water or marine word. Keyword classes alone were wrong too often
+  (a reef sponge and a coral necrosis study came out "medical",
+  "aquatic metagenome" came out "terrestrial"), so anything watery is
+  seeded instead and the normal marine check decides.
+Steps:
+1. Backup copy of the database.
+2. Pass 1:
+   - move samples (with runs, raw facts, links) to a study that owns
+     their project (primary identifier, or in its exported project list;
+     a paper citation is not ownership);
+   - the old study keeps a shares_accession_with link only when its own
+     paper cites the project;
+   - the old study loses the chain identifiers;
+   - samples of drop-list projects are deleted (action deleted), or
+     unlinked when another study links them;
+   - projects with no study get a seed (rehome-<project>);
+   - all recorded in curation_exclusions (rehomed / deleted / unlinked).
+3. Ingest those seeds (about 7,300 projects) and the 224 recovery seeds;
+   their discovery tasks go to the front of the queue (priority -3000).
+4. Pass 2 moves the remaining samples into the new seed studies. Emptied
+   studies with a non-marine title are flagged not_relevant.
+5. MAP_FAIRE for every affected study, at the front of the queue. Moved
+   samples lose the values copied from the wrong paper; re-mapping their
+   new study rebuilds them.
+Tests: tests/unit/test_rehome_samples.py (6).
+
+Cost: the seeds add about 7,500 studies to discovery, each fetching up to
+300 samples, ahead of the existing backlog. Expect some of the "unclear"
+ones to be flagged not marine by discovery.
+
+After the step: check data/audits/rehome-2026-12-12/ (pass1, pass2,
+emptied_studies.csv, drops.csv), then re-export and rebuild site data and
+figures (reuse.png, pipeline counts).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

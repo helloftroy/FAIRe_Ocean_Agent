@@ -29,7 +29,12 @@ filed under now:
 - W loses the chain identifiers: the sample's BioSample accession and the
   project accessions it got through resolution or a biosample fetch, so
   discovery cannot snowball again;
-- every move is written to curation_exclusions (action 'rehomed').
+- every move is written to curation_exclusions (action 'rehomed');
+- --drop-projects CSV (column project): projects with no study whose ENA
+  title is clearly not marine/freshwater are not seeded; their samples
+  (and child runs) are deleted, or only unlinked from W when another study
+  also links them (apply_curation.py SQL; action 'deleted' / 'unlinked',
+  rule rehome_non_marine_project, so later discovery skips them).
 
 Values the pipeline copied onto these samples from W's paper (41 sample
 fields can come from study-level facts) disappear with W's values: they
@@ -72,7 +77,7 @@ def chunks(xs, n=500):
         yield xs[i:i + n]
 
 
-def make_plan(conn, audit_rows):
+def make_plan(conn, audit_rows, drop_projects=frozenset()):
     foreign = [r for r in audit_rows if r["status"] == "foreign"]
     acc_projects = {r["samp_name"]: r["true_projects"].split() for r in foreign}
     # exported studies whose own project list (export project_id) holds the sample's project
@@ -101,7 +106,7 @@ def make_plan(conn, audit_rows):
             if canon != "merged":
                 holders[val].append((sid, src, created or "", rel, bool(primary)))
 
-    moves, missing = [], {}
+    moves, missing, drops = [], {}, []
     for acc, projects in acc_projects.items():
         if acc not in ent:
             continue
@@ -127,11 +132,13 @@ def make_plan(conn, audit_rows):
                           "keep_link": int(w_cites)})
         else:
             p = next((x for x in projects if PRJ.match(x)), projects[0] if projects else "")
-            if p:
+            if p in drop_projects:
+                drops.append({"accession": acc, "entity_id": eid, "from_study": w, "project": p})
+            elif p:
                 m = missing.setdefault(p, {"project": p, "samples": 0, "from_studies": set()})
                 m["samples"] += 1
                 m["from_studies"].add(w)
-    return moves, missing, acc_projects, holders
+    return moves, missing, drops, acc_projects, holders
 
 
 def children(conn, eids):
@@ -212,12 +219,63 @@ def apply_moves(conn, moves, acc_projects, holders, missing, run_label):
     conn.commit()
 
 
+def apply_drops(conn, drops, run_label):
+    """Samples of clearly non-marine projects that no study owns: delete them
+    (with their runs), or unlink them from W when another study links them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from apply_curation import _ENTITY_DELETES, _UNLINK_DELETES, _record  # noqa: E402
+
+    conn.execute("create temp table if not exists cur_x (entity_id text primary key, accession text)")
+    conn.execute("create temp table if not exists cur_u (entity_id text, study_id text, accession text, primary key (entity_id, study_id))")
+    by_eid = {d["entity_id"]: d for d in drops}
+    others = set()
+    for ch in chunks(by_eid):
+        q = ",".join("?" * len(ch))
+        for eid, sid in conn.execute(f"select entity_id, study_id from entity_studies where entity_id in ({q})", ch):
+            if sid != by_eid[eid]["from_study"]:
+                others.add(eid)
+    unlink = [d for d in drops if d["entity_id"] in others]
+    delete = [d for d in drops if d["entity_id"] not in others]
+    rule = "rehome_non_marine_project"
+    for ch in chunks(unlink, 5000):
+        kids = children(conn, [d["entity_id"] for d in ch])
+        conn.execute("delete from cur_u")
+        conn.executemany("insert or ignore into cur_u values (?,?,?)",
+                         [(d["entity_id"], d["from_study"], d["accession"]) for d in ch]
+                         + [(k, w, "") for k in kids for w in {d["from_study"] for d in ch}])
+        for sql in _UNLINK_DELETES:
+            conn.execute(sql)
+        _record(conn, [("sample", d["accession"], d["entity_id"], d["from_study"], "unlinked", rule,
+                        f"real project {d['project']} has a non-marine title") for d in ch], run_label)
+        conn.commit()
+    for ch in chunks(delete, 5000):
+        kids = children(conn, [d["entity_id"] for d in ch])
+        kid_acc = {}
+        for kc in chunks(kids):
+            q = ",".join("?" * len(kc))
+            kid_acc.update(conn.execute(f"select entity_id, coalesce(external_identifier,'') from entities where entity_id in ({q})", kc))
+        conn.execute("delete from cur_x")
+        conn.executemany("insert or ignore into cur_x values (?,?)",
+                         [(d["entity_id"], d["accession"]) for d in ch] + [(k, kid_acc.get(k, "")) for k in kids])
+        for sql in _ENTITY_DELETES:
+            conn.execute(sql)
+        _record(conn, [("sample", d["accession"], d["entity_id"], d["from_study"], "deleted", rule,
+                        f"real project {d['project']} has a non-marine title") for d in ch], run_label)
+        conn.commit()
+    for w, p in {(d["from_study"], d["project"]) for d in drops}:
+        conn.execute("delete from external_identifiers where study_id = ? and identifier_value = ?", (w, p))
+    conn.commit()
+    print(f"non-marine projects: {len(delete):,} samples deleted, {len(unlink):,} unlinked from the wrong study", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
     ap.add_argument("--audit", required=True, help="sample_audit.csv")
     ap.add_argument("--out", required=True)
     ap.add_argument("--titles", help="CSV project,title (ENA study titles) for the seeds of missing projects")
+    ap.add_argument("--drop-projects", help="CSV with a project column: no-owner projects with a non-marine title; "
+                    "their samples are deleted instead of seeded")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--flag-emptied", action="store_true",
                     help="mark a study left with no samples and a non-marine title (marine_audit.categorize) not_relevant")
@@ -231,13 +289,18 @@ def main() -> None:
 
     rows = list(csv.DictReader(open(a.audit, newline="")))
     t0 = time.time()
-    moves, missing, acc_projects, holders = make_plan(conn, rows)
+    drop = {r["project"] for r in csv.DictReader(open(a.drop_projects, newline=""))} if a.drop_projects else set()
+    moves, missing, drops, acc_projects, holders = make_plan(conn, rows, drop)
     titles = {r["project"]: r["title"] for r in csv.DictReader(open(a.titles, newline=""))} if a.titles else {}
 
     with (out / "moves.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["accession", "entity_id", "from_study", "to_study", "project", "keep_link"])
         w.writeheader()
         w.writerows(moves)
+    with (out / "drops.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["accession", "entity_id", "from_study", "project"])
+        w.writeheader()
+        w.writerows(drops)
     with (out / "missing_projects.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["project", "samples", "from_studies", "title"])
@@ -254,7 +317,7 @@ def main() -> None:
             w.writerow([f"rehome-{p}", titles.get(p, ""), "", "", "", bp, ena, sra, "", "ena", "",
                         f"seed_source=rehome; reason=samples filed under another study ({a.run_label})"])
     affected = sorted({m["from_study"] for m in moves} | {m["to_study"] for m in moves}
-                      | {w for m in missing.values() for w in m["from_studies"]})
+                      | {w for m in missing.values() for w in m["from_studies"]} | {d["from_study"] for d in drops})
     (out / "affected_studies.txt").write_text("\n".join(affected) + "\n")
 
     n_keep = sum(m["keep_link"] for m in moves)
@@ -264,12 +327,16 @@ def main() -> None:
           f"({len({m['to_study'] for m in moves}):,} target studies; {n_keep:,} keep a reanalysis link)")
     print(f"project has no study yet: {sum(m['samples'] for m in missing.values()):,} samples in {len(missing):,} projects "
           f"-> seeds_missing_projects.csv")
+    print(f"non-marine project, removed: {len(drops):,} samples in {len({d['project'] for d in drops}):,} projects -> drops.csv")
     print(f"studies to re-map: {len(affected):,}; plan in {out} ({time.time() - t0:.0f}s)")
 
     if a.apply:
         apply_moves(conn, moves, acc_projects, holders, missing, a.run_label)
+        if drops:
+            apply_drops(conn, drops, a.run_label)
         left = []
-        candidates = {m["from_study"] for m in moves} | {r["home_study"] for r in rows if r["status"] == "foreign"}
+        candidates = ({m["from_study"] for m in moves} | {d["from_study"] for d in drops}
+                      | {r["home_study"] for r in rows if r["status"] == "foreign"})
         for w in sorted(candidates):
             n = conn.execute("select count(*) from entities where study_id=? and entity_level='sample'", (w,)).fetchone()[0]
             if n == 0:

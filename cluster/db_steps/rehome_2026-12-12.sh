@@ -7,7 +7,10 @@
 #
 # 1. back up the database (SKIP_BACKUP=1 to skip; needs free space = db size)
 # 2. pass 1: move samples to existing owner studies; old studies give up the
-#    chain identifiers and the projects that have no study yet
+#    chain identifiers and the projects that have no study yet; samples of
+#    431 no-study projects with a clearly non-marine title (nothing watery
+#    in title or description; cluster/rehome/drop_projects_2026-12-12.csv)
+#    are deleted, or only unlinked when another study links them
 # 3. ingest seeds: those projects + 224 dropped marine/freshwater projects
 #    (cluster/seeds_recover_dropped_2026-12-12.csv); their discovery tasks
 #    go to the front of the queue
@@ -19,6 +22,7 @@ set -euo pipefail
 LABEL=rehome-2026-12-12
 AUDIT=cluster/rehome/sample_audit_foreign_2026-12-12.csv
 TITLES=cluster/rehome/project_titles_2026-12-12.csv
+DROP=cluster/rehome/drop_projects_2026-12-12.csv
 RECOVER=cluster/seeds_recover_dropped_2026-12-12.csv
 OUT=data/audits/${LABEL}
 DB_FILE="${FAIR_OCEAN_DATABASE_URL#sqlite:///}"
@@ -55,7 +59,7 @@ print(f"{held} of {len(rows)} projects to recover are already held by a study (t
 EOF
 
 echo "=== pass 1 ($(date)) ==="
-python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" \
+python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" --drop-projects "${DROP}" \
   --out "${OUT}/pass1" --run-label "${LABEL}" --apply --flag-emptied
 
 echo "=== ingest seeds ($(date)) ==="
@@ -72,7 +76,7 @@ print(f"{n} new DISCOVER_IDENTIFIERS tasks moved to the front")
 EOF
 
 echo "=== pass 2 ($(date)) ==="
-python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" \
+python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" --drop-projects "${DROP}" \
   --out "${OUT}/pass2" --run-label "${LABEL}" --apply --flag-emptied
 
 echo "=== queue re-mapping ($(date)) ==="
