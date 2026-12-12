@@ -1386,6 +1386,129 @@ follow-up tasks, and it prints after every Nth finished study. It falls
 back to all tasks when no study is queued. Test:
 test_progress_counts_studies_apart_from_the_tasks_they_queue.
 
+### A2j. Exported studies whose title is not marine: JGI GOLD hub records (open, 2026-12-12)
+
+Found while building the reuse figure (M2). 413 of 7,605 exported studies
+have a title with a non-marine word: human, stool, fecal, gut, oral,
+patients, milk, cheese, soil, rhizosphere, sludge, wastewater and so on.
+They hold 29,083 home samples.
+- By source: CNCB GSA 200, JGI GOLD 110, seed DOI list 61, ENA 22,
+  Qiita 9, MGnify 7, several sources 4.
+- Relevance flags: 239 "relevant", 174 "unknown".
+- Some are legitimate: fish-pond water, zooplankton gut in the Baltic, an
+  urban river, estuarine food webs.
+
+Many of the JGI GOLD ones are hub records. The title does not describe
+the samples attached to it:
+- "Human feces microbial communities from individuals in Italy"
+  (STUDY-4babb3d43c74): 1,163 samples, mostly coastal sea water and ocean
+  water, plus NCTC and JCM culture-collection strains (SAMD and SAMEA
+  accessions).
+- "Human lung microbial community from USA" (STUDY-f52316b7c62e): 691
+  samples, including Baltic Sea and Primorsky Krai samples.
+- "Soil, rhizosphere, and roots ... oilseed rape" (STUDY-c90933897485):
+  1,156 samples, Hokkaido wetland soil.
+- "Dairy cheese ... INRA" (STUDY-ded3e3dc1fa4): 292 samples with no
+  metadata at all.
+
+So the per-sample marine screen kept marine samples, but the samples sit
+under wrong study records: GOLD study to sample links. Some records also
+keep non-marine samples (soil).
+
+Separately, a few repository records carry an unrelated paper; that is
+how they got program tags from paper text (A2/W2). Example:
+STUDY-06deee1c406b "Forest soil microbial community from Canada" has an
+IODP Expedition 349 South China Sea paper.
+
+To do in the curation step of the one-pass plan (A2f), not done yet:
+1. Re-check GOLD study to BioSample links. Is each sample's BioProject the
+   GOLD study's own?
+2. Re-screen the 413 by title and sample content.
+3. Decide with the user: drop, re-home the samples, or retitle.
+
+Until then, numbers that group by study (reuse ranking, per-study lists)
+carry these records.
+
+### W2. Program or expedition filter on the website (2026-12-12)
+
+PI request: list the expedition, cruise or sampling program in the map
+and table filter. FAIRe v1.0.2 has no such field; the NOAA FAIRe variant
+has expedition_id and expeditionName.
+`scripts/site/study_programs.py STRICT_DIR` writes
+data/audits/study_programs.csv, using two sources:
+1. Marine Microbial Observatories catalogue (microbial-observatories.org,
+   PI suggestion). Reduced copy in reference/microbial_observatories/
+   (revision d101525, CC BY 4.0, contacts left out): 85 time series, 14
+   expeditions, 34 coordination networks, with BioProjects and sample
+   accessions. Matched on samp_name / materialSampleID and project_id.
+   Expeditions with any match: 7 of 14 (bioGEOTRACES 684 of 684 samples,
+   Bio-GO-SHIP 971 of 1,282, GOS 129 of 129, Malaspina 81 of 81,
+   MOSAiC 103 of 137, OSD 162 of 214, Tara 460 of 564). Not in the export:
+   ACE, AMT, EXPORTS, NAAMES, Nansen Legacy, WCOA, Western Arctic 2019.
+   Time series with any match: 23 of 85. Networks: 2 of 34.
+2. Hand-written name patterns (about 45) on the title, study_factor and
+   internal_expedition_id. The last is used only for the sample's home
+   study; a shared sample's text had tagged a forest soil study as IODP.
+   Acronyms only where they cannot be ordinary words (HOT only as HOT-nnn,
+   AMT with a cruise number). Place names alone do not count.
+
+Result:
+- 124 of 7,605 studies have a program. Top: Tara 24, MOSAiC 20 (JGI
+  registers one study per sample), IODP 11, Polarstern 9, BBMO 8, BATS 8,
+  OSD 6, HOT 5.
+- 143 have a short cruise text as reported (for example SR2111, KM1920,
+  AT18-2), filtered to cruise-like strings.
+
+Site (artifact version 6):
+- "Program or expedition" filter, including "Any named program".
+- Program shown under the study title.
+- Detail fields "Program or expedition" and "Cruise or expedition, as
+  reported".
+- Search covers programs and cruise text.
+- A note on the page credits the catalogue.
+- build_site_data.py takes --programs (default
+  data/audits/study_programs.csv).
+
+### M2. Data reuse map (2026-12-12)
+
+The user asked whether the "how many studies use these samples" map was
+ever built. It was not; B6 lists it as an idea. The paused citation
+expansion (PubMed papers linked to each BioProject or BioSample through
+NCBI) is one route. A cheaper one was already on disk: Europe PMC's
+text-mined accession file, data/seed_discovery/europepmc_bulk/accessions/
+bioproject.csv (2026-08-22; 116,577 mentions, 93,042 BioProjects).
+
+`scripts/explore/plot_reuse.py` writes figures/reuse.png,
+reuse_by_study.csv and reuse_classes.csv.
+- Later papers = distinct papers mentioning any of a study's BioProjects,
+  minus the study's own paper. The own paper is found from the study DOI
+  turned into PubMed / Europe PMC IDs (data/audits/reuse/doi_pmid.csv;
+  1,006 of 1,036 DOIs found through the Europe PMC REST search). Own
+  paper found among the mentions: 807 studies.
+- Lower bound: only papers whose text Europe PMC mines (mostly open
+  access).
+- Studies with no BioProject are left off.
+
+Studies with a BioProject (3,822):
+
+| Later papers | Studies | Samples | Mapped |
+|---|---|---|---|
+| 0 | 3,329 | 284,522 | 211,661 |
+| 1 | 337 | 72,983 | 39,409 |
+| 2–4 | 134 | 36,810 | 29,036 |
+| 5–9 | 18 | 16,990 | 15,526 |
+| 10 or more | 4 | 574 | 156 |
+
+On the map, cruise tracks of reused datasets stand out (Malaspina,
+GEOTRACES and GO-SHIP-like lines, Tara). A "most often mentioned" panel
+was dropped: its top entries are hub or non-marine records (A2j: an
+Achromobacter genome, rheumatoid arthritis gut, Caprinae gut, ice cream).
+Rerun after the A2j cleanup.
+
+Within the export, 25,663 samples are linked to more than one exported
+study, across 389 studies. These are mostly Tara Pacific multi-assay
+records and reanalyses (metaPR2, primer coverage).
+
 ### M1. Pipeline figure for the Methods (2026-12-10)
 
 `figures/pipeline.png` from `scripts/explore/plot_pipeline.py` (PNG only,

@@ -105,6 +105,8 @@ section.band { padding-block: 56px; border-bottom: 1px solid var(--line); }
 section.band.alt { background: var(--surface); }
 .sec-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 70ch; }
 .sec-head p { color: var(--ink-2); }
+.sec-head p.sec-note { color: var(--ink-3); font-size: 0.875rem; }
+.sec-head p.sec-note a { color: inherit; }
 
 /* map */
 .map-box { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -300,12 +302,14 @@ footer .wrap { display: grid; gap: 6px; }
       <div class="sec-head">
         <span class="eyebrow">Browse</span>
         <h2>Studies</h2>
-        <p>Search by DOI, BioProject, study ID, gene, primer, instrument or environment. Open a row for its methods and links back to the original records.</p>
+        <p>Search by DOI, BioProject, study ID, gene, primer, instrument, environment or cruise. Open a row for its methods and links back to the original records.</p>
+        <p class="sec-note">FAIRe has no program or expedition field, so “Program or expedition” is matched in two ways: sample and project accessions listed in the <a href="https://microbial-observatories.org" target="_blank" rel="noopener">Marine Microbial Observatories</a> catalogue (CC BY 4.0), and program names written in a study’s title, summary or cruise details. Most studies name no program, so this filter finds only part of each one.</p>
       </div>
       <div class="filters">
         <div class="field"><label for="q">Search</label><input id="q" type="search" placeholder="e.g. 18S, PRJNA, MiFish, seawater" autocomplete="off"></div>
         <div class="field"><label for="f-assay">Method</label><select id="f-assay"><option value="">All methods</option></select></div>
         <div class="field"><label for="f-access">Paper</label><select id="f-access"><option value="">Any</option><option value="fulltext">Full text read</option><option value="no_fulltext">Paywalled</option><option value="no_publication">No paper (repository only)</option></select></div>
+        <div class="field"><label for="f-program">Program or expedition</label><select id="f-program"><option value="">All programs</option><option value="__any">Any named program</option></select></div>
         <div class="field"><label for="f-source">Found through</label><select id="f-source"><option value="">All sources</option></select></div>
         <div class="field"><label for="f-sort">Sort</label><select id="f-sort"><option value="samples">Most samples</option><option value="fill">Most complete methods</option><option value="recent">Most recent sampling</option><option value="libraries">Most libraries</option></select></div>
       </div>
@@ -615,17 +619,22 @@ footer .wrap { display: grid; gap: 6px; }
   /* ---------- browse ---------- */
   function label(s) { return s.title || (s.doi ? "doi:" + s.doi : s.bioprojects[0] || s.id); }
   function setupBrowse() {
-    const assays = new Map(), sources = new Map();
+    const assays = new Map(), sources = new Map(), programs = new Map();
     for (const s of state.studies) {
-      s._text = [s.title, s.summary, s.doi, s.id, s.bioprojects.join(" "), s.assays.join(" "), s.genes.join(" "), s.primers.join(" "), s.platforms.join(" "), s.medium, s.source].join(" ").toLowerCase();
+      s.programs = s.programs || []; s.cruise = s.cruise || [];
+      s._text = [s.title, s.summary, s.doi, s.id, s.bioprojects.join(" "), s.assays.join(" "), s.genes.join(" "), s.primers.join(" "), s.platforms.join(" "), s.medium, s.source, s.programs.join(" "), s.cruise.join(" ")].join(" ").toLowerCase();
+      s.programs.forEach((p) => programs.set(p, (programs.get(p) || 0) + 1));
       s.assays.forEach((a) => assays.set(a, (assays.get(a) || 0) + 1));
       sources.set(s.source, (sources.get(s.source) || 0) + 1);
     }
     [...assays].sort((a, b) => b[1] - a[1]).forEach(([a, n]) => $("#f-assay").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)} (${fmt(n)})</option>`));
     [...sources].sort((a, b) => b[1] - a[1]).forEach(([a, n]) => $("#f-source").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)} (${fmt(n)})</option>`));
+    const anyProgram = state.studies.filter((s) => s.programs.length).length;
+    $("#f-program option[value='__any']").textContent = `Any named program (${fmt(anyProgram)})`;
+    [...programs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([a, n]) => $("#f-program").insertAdjacentHTML("beforeend", `<option value="${esc(a)}">${esc(a)} (${fmt(n)})</option>`));
     let t;
     $("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
-    ["#f-assay", "#f-access", "#f-source", "#f-sort"].forEach((id) => $(id).addEventListener("change", apply));
+    ["#f-assay", "#f-access", "#f-program", "#f-source", "#f-sort"].forEach((id) => $(id).addEventListener("change", apply));
     $("#prev").addEventListener("click", () => { state.page--; renderRows(true); });
     $("#next").addEventListener("click", () => { state.page++; renderRows(true); });
     $("#active-filters").addEventListener("click", (e) => {
@@ -636,6 +645,7 @@ footer .wrap { display: grid; gap: 6px; }
       if (k === "assay" || k === "all") $("#f-assay").value = "";
       if (k === "access" || k === "all") $("#f-access").value = "";
       if (k === "source" || k === "all") $("#f-source").value = "";
+      if (k === "program" || k === "all") $("#f-program").value = "";
       if (k === "all") state.area = null;
       $("#clear-area").hidden = !state.area;
       apply();
@@ -656,8 +666,10 @@ footer .wrap { display: grid; gap: 6px; }
   function apply() {
     const q = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const assay = $("#f-assay").value, acc = $("#f-access").value, src = $("#f-source").value, sort = $("#f-sort").value;
+    const prog = $("#f-program").value;
+    const progOk = (s) => !prog || (prog === "__any" ? s.programs.length > 0 : s.programs.includes(prog));
     // base: every filter except the map area; the map draws from it
-    state.base = state.studies.filter((s) => (!assay || s.assays.includes(assay)) && (!acc || s.access === acc) && (!src || s.source === src) && q.every((w) => s._text.includes(w)));
+    state.base = state.studies.filter((s) => (!assay || s.assays.includes(assay)) && (!acc || s.access === acc) && (!src || s.source === src) && progOk(s) && q.every((w) => s._text.includes(w)));
     state.agg = aggregate(state.base);
     let r = state.base;
     const a = state.area;
@@ -673,7 +685,7 @@ footer .wrap { display: grid; gap: 6px; }
     state.filtered = r.slice().sort(by); state.page = 0; state.open = null;
     // map note, area card, chips
     let mapTotal = 0; for (const v of state.agg) mapTotal += v;
-    const filtered = assay || acc || src || q.length;
+    const filtered = assay || acc || src || prog || q.length;
     $("#map-note").textContent = `${fmt(mapTotal)} samples mapped` + (filtered ? " for the studies matching the table filters" : "");
     $("#area-card").hidden = !a;
     if (a) {
@@ -685,6 +697,7 @@ footer .wrap { display: grid; gap: 6px; }
     if (q.length) chips.push(`<span class="fchip">Search: “${esc($("#q").value.trim())}”<button type="button" data-clear="q" aria-label="Clear search">×</button></span>`);
     if (assay) chips.push(`<span class="fchip">Method: ${esc(assay)}<button type="button" data-clear="assay" aria-label="Clear method filter">×</button></span>`);
     if (acc) chips.push(`<span class="fchip">Paper: ${esc(ACC_LABEL[acc])}<button type="button" data-clear="access" aria-label="Clear paper filter">×</button></span>`);
+    if (prog) chips.push(`<span class="fchip">Program: ${esc(prog === "__any" ? "any named program" : prog)}<button type="button" data-clear="program" aria-label="Clear program filter">×</button></span>`);
     if (src) chips.push(`<span class="fchip">Found through: ${esc(src)}<button type="button" data-clear="source" aria-label="Clear source filter">×</button></span>`);
     if (chips.length > 1) chips.push(`<button class="linkish" type="button" data-clear="all">Clear all filters</button>`);
     $("#active-filters").innerHTML = chips.join("");
@@ -708,7 +721,7 @@ footer .wrap { display: grid; gap: 6px; }
   }
   function years(s) { return !s.years ? "–" : s.years[0] === s.years[1] ? String(s.years[0]) : s.years[0] + "–" + s.years[1]; }
   function rowHtml(s) {
-    const sub = [s.id, s.bioprojects[0]].filter(Boolean).join(" · ");
+    const sub = [s.programs.join(", "), s.id, s.bioprojects[0]].filter(Boolean).join(" · ");
     const pct = Math.round(s.project_fill * 100);
     const samples = state.area ? `${fmt(s._area)}<small>of ${fmt(s.samples)}</small>` : fmt(s.samples);
     return `<tr class="row" tabindex="0" data-id="${s.id}" aria-expanded="${state.open === s.id}">
@@ -735,6 +748,8 @@ footer .wrap { display: grid; gap: 6px; }
       ${item("Instrument", esc(s.platforms.join("; ")))}
       ${item("Environment (most common)", esc(s.medium))}
       ${item("Location", esc(place))}
+      ${item("Program or expedition", esc(s.programs.join("; ")))}
+      ${item("Cruise or expedition, as reported", esc(s.cruise.join("; ")))}
       ${item("Found through", esc(s.source))}
       ${item("Project fields filled (M + HR)", Math.round(s.project_fill * 100) + "%")}
       ${item("Sample fields filled (M + HR)", s.sample_fill == null ? "" : Math.round(s.sample_fill * 100) + "%")}
@@ -795,6 +810,7 @@ footer .wrap { display: grid; gap: 6px; }
     if ($("#q").value.trim()) parts.push(`search "${$("#q").value.trim()}"`);
     if ($("#f-assay").value) parts.push("method " + $("#f-assay").value);
     if ($("#f-access").value) parts.push("paper " + ACC_LABEL[$("#f-access").value]);
+    if ($("#f-program").value) parts.push("program " + ($("#f-program").value === "__any" ? "any named program" : $("#f-program").value));
     if ($("#f-source").value) parts.push("found through " + $("#f-source").value);
     return parts.length ? parts.join("; ") : "none (all studies)";
   }

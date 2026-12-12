@@ -37,6 +37,11 @@ Usage:
   python scripts/site/build_site_data.py STRICT_DIR OUT_DIR
       [--sources data/audits/source_counts/study_sources.csv]
       [--titles STUDY_TITLES_CSV]   (scripts/site/study_titles.py, cluster)
+      [--programs data/audits/study_programs.csv]  (scripts/site/study_programs.py)
+
+Each study record also carries "programs" (sampling program / expedition
+labels) and "cruise" (up to three short cruise texts as reported), from
+--programs when that file exists (2026-12-12).
 """
 from __future__ import annotations
 
@@ -127,6 +132,7 @@ def main() -> None:
     ap.add_argument("out")
     ap.add_argument("--sources", default=str(ROOT / "data/audits/source_counts/study_sources.csv"))
     ap.add_argument("--titles")
+    ap.add_argument("--programs", default=str(ROOT / "data/audits/study_programs.csv"))
     a = ap.parse_args()
     strict, out = Path(a.strict), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -139,6 +145,9 @@ def main() -> None:
 
     access = {r["study_id"]: r["access"] for r in csv.DictReader(open(strict / "study_access.csv", newline=""))}
     srcrows = {r["study_id"]: r for r in csv.DictReader(open(a.sources, newline=""))} if Path(a.sources).exists() else {}
+    programs = {}
+    if Path(a.programs).exists():
+        programs = {r["study_id"]: r for r in csv.DictReader(open(a.programs, newline=""))}
     titles = {}
     if a.titles:
         titles = {r["study_id"]: r for r in csv.DictReader(open(a.titles, newline=""))}
@@ -254,6 +263,8 @@ def main() -> None:
             "summary": d["summary"],
             "access": access.get(s, "unknown"),
             "source": source_group(src) if src else "No seed row",
+            "programs": [x for x in programs.get(s, {}).get("programs", "").split(" | ") if x],
+            "cruise": [x for x in programs.get(s, {}).get("cruise_text", "").split(" | ") if x],
             "project_fill": round(pf[0] / pf[1], 3) if pf[1] else 0,
             "sample_fill": round(sf[0] / sf[1], 3) if sf and sf[1] else None,
             "cells": [x for k, n in sorted(grid[s].items()) for x in (k, n)] if s in grid else [],
