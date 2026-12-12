@@ -1,0 +1,90 @@
+#!/bin/bash
+# Re-home samples filed under the wrong study, and bring back marine
+# projects the November curation dropped (explore.md A2j, 2026-12-12).
+# Runs inside a discovery job (the database is only writable there):
+#   cp cluster/db_steps/rehome_2026-12-12.sh data/db_steps/pending/
+# The job has already cd'd to the repo root and activated the environment.
+#
+# 1. back up the database (SKIP_BACKUP=1 to skip; needs free space = db size)
+# 2. pass 1: move samples to existing owner studies; old studies give up the
+#    chain identifiers and the projects that have no study yet
+# 3. ingest seeds: those projects + 224 dropped marine/freshwater projects
+#    (cluster/seeds_recover_dropped_2026-12-12.csv); their discovery tasks
+#    go to the front of the queue
+# 4. pass 2: move the remaining samples into the new studies; flag emptied
+#    studies with a non-marine title not_relevant
+# 5. queue MAP_FAIRE for every affected study, at the front of the queue
+#    (the discovery worker runs them)
+set -euo pipefail
+LABEL=rehome-2026-12-12
+AUDIT=cluster/rehome/sample_audit_foreign_2026-12-12.csv
+TITLES=cluster/rehome/project_titles_2026-12-12.csv
+RECOVER=cluster/seeds_recover_dropped_2026-12-12.csv
+OUT=data/audits/${LABEL}
+DB_FILE="${FAIR_OCEAN_DATABASE_URL#sqlite:///}"
+mkdir -p "${OUT}"
+[ -f "${AUDIT}" ] || { echo "missing ${AUDIT}" >&2; exit 2; }
+
+if [ "${SKIP_BACKUP:-0}" != "1" ]; then
+  need=$(stat -c %s "${DB_FILE}")
+  free=$(df --output=avail -B1 "$(dirname "${DB_FILE}")" | tail -1)
+  if [ "${free}" -lt $((need + need / 10)) ]; then
+    echo "Not enough space for a backup copy (${need} bytes needed, ${free} free)." >&2
+    exit 4
+  fi
+  BAK="${DB_FILE}.bak-pre-${LABEL}"
+  echo "=== backup to ${BAK} ($(date)) ==="
+  cp "${DB_FILE}" "${BAK}"
+fi
+START=$(date -u +"%Y-%m-%d %H:%M:%S")
+
+echo "=== who holds the projects to recover, before ingest ($(date)) ==="
+python - "${DB_FILE}" "${RECOVER}" <<'EOF'
+import csv, sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+rows = list(csv.DictReader(open(sys.argv[2])))
+held = 0
+for r in rows:
+    h = c.execute("select ei.study_id, s.marine_relevance_status, coalesce(ei.source,'') from external_identifiers ei "
+                  "join studies s on s.study_id = ei.study_id where ei.identifier_value = ? and s.canonical_status != 'merged'",
+                  (r["bioproject_accession"],)).fetchall()
+    if h:
+        held += 1
+        print(r["bioproject_accession"], h)
+print(f"{held} of {len(rows)} projects to recover are already held by a study (the seed will join that study)")
+EOF
+
+echo "=== pass 1 ($(date)) ==="
+python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" \
+  --out "${OUT}/pass1" --run-label "${LABEL}" --apply --flag-emptied
+
+echo "=== ingest seeds ($(date)) ==="
+python -m fair_ocean_agent.cli ingest-seeds "${OUT}/pass1/seeds_missing_projects.csv"
+python -m fair_ocean_agent.cli ingest-seeds "${RECOVER}"
+python -m fair_ocean_agent.cli enqueue-seed-backfill
+python - "${DB_FILE}" "${START}" <<'EOF'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+n = c.execute("update tasks set priority = priority - 3000 where task_type = 'DISCOVER_IDENTIFIERS' "
+              "and status in ('pending','retry_pending') and created_at >= ?", (sys.argv[2],)).rowcount
+c.commit()
+print(f"{n} new DISCOVER_IDENTIFIERS tasks moved to the front")
+EOF
+
+echo "=== pass 2 ($(date)) ==="
+python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" \
+  --out "${OUT}/pass2" --run-label "${LABEL}" --apply --flag-emptied
+
+echo "=== queue re-mapping ($(date)) ==="
+sort -u "${OUT}/pass1/affected_studies.txt" "${OUT}/pass2/affected_studies.txt" > "${OUT}/affected_studies.txt"
+wc -l "${OUT}/affected_studies.txt"
+python scripts/remap_all.py --label "${LABEL}" --studies "${OUT}/affected_studies.txt"
+python - "${DB_FILE}" "${START}" <<'EOF'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+n = c.execute("update tasks set priority = priority - 3000 where task_type = 'MAP_FAIRE' "
+              "and status in ('pending','retry_pending') and created_at >= ?", (sys.argv[2],)).rowcount
+c.commit()
+print(f"{n} MAP_FAIRE tasks moved to the front")
+EOF
+echo "rehome done: $(date)"

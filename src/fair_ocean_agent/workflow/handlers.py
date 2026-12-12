@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Callable
 
 import httpx
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from fair_ocean_agent.clock import utcnow
@@ -1089,10 +1089,25 @@ _SEQUENCE_SOURCE_IDENTIFIER_TYPES = (
 )
 
 
+# Identifiers these sources added are outputs of fetching or resolving, not
+# inputs: resolving them again is how the SAMEA/SAMD-as-UID bug snowballed
+# (one wrong BioSample -> its BioProject -> 300 more samples -> their
+# projects ...; data_integrity_audit.md Finding 1, explore.md A2j: JGI GOLD
+# studies holding thousands of other projects' samples). Seeds, paper and
+# PDF scans and repository records stay inputs.
+_NOT_RESOLVED_AGAIN_SOURCES = ("ncbi_biosample", "external_identifier_sequence_accession_resolution")
+
+
 def _sequence_source_identifier_values(session: Session, study_id: str) -> list[str]:
     values: list[str] = []
     for identifier_type in _SEQUENCE_SOURCE_IDENTIFIER_TYPES:
-        values.extend(_identifier_values(session, study_id, identifier_type))
+        values.extend(session.scalars(
+            select(ExternalIdentifier.identifier_value)
+            .where(ExternalIdentifier.study_id == study_id)
+            .where(ExternalIdentifier.identifier_type == identifier_type.value)
+            .where(func.coalesce(ExternalIdentifier.source, "").not_in(_NOT_RESOLVED_AGAIN_SOURCES))
+            .order_by(ExternalIdentifier.created_at)
+        ).all())
     return list(dict.fromkeys(values))
 
 
