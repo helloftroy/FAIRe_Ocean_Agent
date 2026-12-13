@@ -24,7 +24,7 @@ DATASET_DOI_PREFIXES = ("10.5281/", "10.1594/", "10.5061/", "10.6084/", "10.2600
 
 def main() -> None:
     db_path, missing_pdfs, out = sys.argv[1:4]
-    db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    db = sqlite3.connect(f"file:{db_path}?mode=ro&immutable=1", uri=True)
     fulltext = {s for (s,) in db.execute("select distinct study_id from sources where source_type='article_fulltext'")}
     paper = set()
     for study_id, kind, value in db.execute(

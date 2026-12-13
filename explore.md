@@ -1533,6 +1533,24 @@ After the step: check data/audits/rehome-2026-12-12/ (pass1, pass2,
 emptied_studies.csv, drops.csv), then re-export and rebuild site data and
 figures (reuse.png, pipeline counts).
 
+Interim export (user plan, 2026-12-12): export once the relinking is
+re-mapped, while discovery goes on, so the site and CSVs show correctly
+linked data in a day or two; export again when discovery is done.
+- Queue order problem: the seed DISCOVER_IDENTIFIERS tasks and the
+  affected studies' MAP_FAIRE tasks both got priority -2900, and the
+  queue breaks ties by creation time, so about 7,500 discoveries would run
+  before the re-mapping.
+- cluster/db_steps/snapshot_after_rehome_2026-12-12.sh (next job start,
+  before the worker): runs every pending MAP_FAIRE, reports what is left,
+  then copies the database to
+  data/snapshots/fair_ocean_rehome-2026-12-12.db.
+- Export scripts accept a copy: with DB_FILE outside data/fair_ocean.db
+  they skip the "writer job running" check and read without locking
+  (FAIR_OCEAN_SQLITE_IMMUTABLE=1); study_access.py now opens the database
+  with immutable=1.
+- In the interim export, the new seed studies carry their ENA title and
+  sample-level metadata only; discovery adds papers later.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

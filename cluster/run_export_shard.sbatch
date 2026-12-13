@@ -32,7 +32,10 @@ export FAIR_OCEAN_DATABASE_URL="sqlite:///${DB_FILE}"
 # nothing writes the database, so refuse to start if a writer job runs.
 export FAIR_OCEAN_SQLITE_IMMUTABLE=1
 export FAIR_OCEAN_SQLITE_CACHE_MB="${FAIR_OCEAN_SQLITE_CACHE_MB:-8192}"
-if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|discovery|discovery_parallel)$"; then
+# A copy (DB_FILE under data/snapshots/, 2026-12-12) can be exported while
+# discovery writes the live database.
+if [ "${DB_FILE}" = "$(pwd)/data/fair_ocean.db" ] && \
+   squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|discovery|discovery_parallel)$"; then
   echo "A job that writes the database is running: export after it finishes." >&2
   exit 3
 fi

@@ -36,7 +36,13 @@ STRICT="${OUT}_strict"
 MISSING_PDFS="${MISSING_PDFS:-data/missing_pdfs.csv}"
 echo "Job started: $(date)  db: ${DB_FILE}  out: ${OUT}"
 
-if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped)$"; then
+# A copy (DB_FILE under data/snapshots/, 2026-12-12) is read without
+# locking and can be exported while discovery writes the live database.
+if [ "${DB_FILE}" != "$(pwd)/data/fair_ocean.db" ]; then
+  export FAIR_OCEAN_SQLITE_IMMUTABLE=1
+fi
+if [ "${DB_FILE}" = "$(pwd)/data/fair_ocean.db" ] && \
+   squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped)$"; then
   echo "A job that writes the database is still running: export after it finishes." >&2
   exit 3
 fi
