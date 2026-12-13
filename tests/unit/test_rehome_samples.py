@@ -188,3 +188,47 @@ def test_drop_projects_deletes_or_unlinks_instead_of_seeding(tmp_path):
     assert q("select count(*) from external_identifiers where identifier_value='PRJNA8'") == [(0,)]
     assert sorted(q("select accession, action from curation_exclusions where rule='rehome_non_marine_project'")) == [
         ("SAMN7", "unlinked"), ("SAMN8", "deleted")]
+
+
+def test_cleanup_removes_stray_chain_projects_and_misjoined_seeds(tmp_path):
+    db, audit = _db(tmp_path), _audit(tmp_path)
+    with Session(create_engine(f"sqlite:///{db}")) as s:
+        # T's own sample is in PRJNA5, which T got through resolution: supported, stays
+        s.add(ExternalIdentifier(study_id="STUDY-T", identifier_type="bioproject_accession", identifier_value="PRJNA5",
+                                 source="external_identifier_sequence_accession_resolution"))
+        # H (not exported) holds a chain project: removed
+        s.add(ExternalIdentifier(study_id="STUDY-H", identifier_type="bioproject_accession", identifier_value="PRJNA6",
+                                 source="ncbi_biosample"))
+        # a run-1 seed record for PRJNA2 that joined R (R only cites it): removed; T owns PRJNA2 as primary: kept
+        for sid in ("STUDY-R", "STUDY-T"):
+            s.add(RawFact(study_id=sid, raw_field_name="seed_row", source_locator="seed_file",
+                          fact_type_candidate="seed_record", support_type="structured_source",
+                          raw_value='{"seed_id":"rehome-PRJNA2","bioproject_accession":"PRJNA2"}'))
+        s.commit()
+    sup = tmp_path / "supported.csv"
+    sup.write_text("study_id,project\nSTUDY-W,\nSTUDY-T,\nSTUDY-R,\nSTUDY-T,PRJNA5\n")
+    out = _run(db, audit, tmp_path / "p", "--apply", "--cleanup", str(sup))
+    assert "stray project identifiers: 3 of 4" in out  # W's PRJNA2 and PRJNA9 (no own sample) and H's PRJNA6
+    c = sqlite3.connect(db)
+    q = lambda sql: c.execute(sql).fetchall()  # noqa: E731
+    assert q("select study_id from external_identifiers where identifier_value='PRJNA5'") == [("STUDY-T",)]
+    assert q("select count(*) from external_identifiers where identifier_value='PRJNA6'") == [(0,)]
+    assert q("select study_id from raw_facts where fact_type_candidate='seed_record'") == [("STUDY-T",)]
+    assert (tmp_path / "p/not_found.csv").exists()
+
+
+def test_seed_primary_only_does_not_join_a_citing_study(db_session):
+    from fair_ocean_agent.discovery.seed_loader import SeedRow, ingest_seed_row
+
+    db_session.add(Study(study_id="STUDY-C", title="cites it"))
+    db_session.flush()
+    db_session.add(ExternalIdentifier(study_id="STUDY-C", identifier_type="bioproject_accession", identifier_value="PRJNA77",
+                                      source="external_identifier_sequence_accession_resolution"))
+    db_session.flush()
+    row = SeedRow(seed_id="rehome-PRJNA77", title="Its own title", bioproject_accession="PRJNA77", repository="ena")
+    joined = ingest_seed_row(db_session, row)
+    assert joined.study_id == "STUDY-C" and not joined.created  # the old behaviour
+    own = ingest_seed_row(db_session, row, primary_only=True)
+    assert own.created and own.study_id != "STUDY-C"
+    again = ingest_seed_row(db_session, row, primary_only=True)
+    assert again.study_id == own.study_id and not again.created

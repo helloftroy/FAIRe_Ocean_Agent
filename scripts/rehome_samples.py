@@ -138,7 +138,7 @@ def make_plan(conn, audit_rows, drop_projects=frozenset()):
                 m = missing.setdefault(p, {"project": p, "samples": 0, "from_studies": set()})
                 m["samples"] += 1
                 m["from_studies"].add(w)
-    return moves, missing, drops, acc_projects, holders
+    return moves, missing, drops, acc_projects, holders, set(ent)
 
 
 def children(conn, eids):
@@ -268,6 +268,91 @@ def apply_drops(conn, drops, run_label):
     print(f"non-marine projects: {len(delete):,} samples deleted, {len(unlink):,} unlinked from the wrong study", flush=True)
 
 
+def cleanup(conn, supported_csv: str, out: Path, run_label: str) -> None:
+    """Run once, before pass 1 (2026-12-12, explore.md A2k).
+
+    1. Stray project identifiers: a project identifier added by the bug
+       chain (CHAIN_SOURCES, not primary) stays only where the study's own
+       samples belong to that project (supported_csv: study_id, project
+       from the audit's "own" samples; exported_study rows list every
+       exported study). Discovery fetches every project a study holds,
+       whatever the source, so a stray one pulls the wrong samples back in.
+    2. Seed records of an earlier rehome/recover ingest that joined a study
+       not holding the seed's project as primary (ingest-seeds matched any
+       holder): the seed fact goes; the project is seeded again with
+       --primary-only.
+    """
+    supported, exported = set(), set()
+    for r in csv.DictReader(open(supported_csv, newline="")):
+        exported.add(r["study_id"])
+        if r["project"]:
+            supported.add((r["study_id"], r["project"]))
+    q_types = ",".join("?" * len(PROJECT_TYPES))
+    q_src = ",".join("?" * len(CHAIN_SOURCES))
+    rows = conn.execute(
+        f"select identifier_id, study_id, identifier_type, identifier_value, source from external_identifiers "
+        f"where identifier_type in ({q_types}) and source in ({q_src}) and coalesce(is_primary, 0) = 0",
+        (*PROJECT_TYPES, *CHAIN_SOURCES)).fetchall()
+    stray = [r for r in rows if r[1] not in exported or (r[1], r[3]) not in supported]
+    with (out / "stray_identifiers.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["identifier_id", "study_id", "identifier_type", "identifier_value", "source", "study_exported"])
+        w.writerows([(*r, int(r[1] in exported)) for r in stray])
+    for ch in chunks([r[0] for r in stray]):
+        conn.execute(f"delete from external_identifiers where identifier_id in ({','.join('?' * len(ch))})", ch)
+    conn.commit()
+    print(f"stray project identifiers: {len(stray):,} of {len(rows):,} chain-sourced removed "
+          f"({sum(1 for r in stray if r[1] in exported):,} in exported studies) -- stray_identifiers.csv", flush=True)
+
+    import json
+    facts = conn.execute(
+        "select fact_id, study_id, raw_value from raw_facts where fact_type_candidate = 'seed_record' "
+        "and source_locator = 'seed_file' and (raw_value like '%\"seed_id\":\"rehome-%' "
+        "or raw_value like '%\"seed_id\":\"recover-%')").fetchall()
+    wrong = []
+    for fid, sid, raw in facts:
+        try:
+            d = json.loads(raw)
+        except ValueError:
+            continue
+        p = d.get("bioproject_accession") or d.get("ena_study_accession") or d.get("sra_study_accession")
+        if p and not conn.execute(
+                "select 1 from external_identifiers where study_id = ? and identifier_value = ? and is_primary = 1",
+                (sid, p)).fetchone():
+            wrong.append((fid, sid, d.get("seed_id", ""), p))
+    with (out / "misjoined_seeds.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["fact_id", "study_id", "seed_id", "project"])
+        w.writerows(wrong)
+    for ch in chunks([x[0] for x in wrong]):
+        conn.execute(f"delete from raw_facts where fact_id in ({','.join('?' * len(ch))})", ch)
+    conn.commit()
+    print(f"seed records joined to a study without the project as primary: {len(wrong):,} of {len(facts):,} removed "
+          f"-- misjoined_seeds.csv", flush=True)
+
+
+def write_not_found(conn, audit_rows, found: set[str], out: Path) -> None:
+    """Foreign samples with no sample entity: what the database has under that accession."""
+    lost = [r["samp_name"] for r in audit_rows if r["status"] == "foreign" and r["samp_name"] not in found]
+    info = collections.defaultdict(list)
+    for ch in chunks(lost):
+        q = ",".join("?" * len(ch))
+        for acc, lvl, sid in conn.execute(
+                f"select external_identifier, entity_level, study_id from entities where external_identifier in ({q})", ch):
+            info[acc].append(f"entity:{lvl}:{sid}")
+        for acc, action, rule, label in conn.execute(
+                f"select accession, action, rule, run_label from curation_exclusions where accession in ({q})", ch):
+            info[acc].append(f"curation:{action}:{rule}:{label}")
+    with (out / "not_found.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["accession", "what_the_db_has"])
+        w.writerows((a, " ".join(info.get(a, []))) for a in lost)
+    kinds = collections.Counter((info[a][0].split(":")[0] + ":" + info[a][0].split(":")[1]) if info.get(a) else "nothing"
+                                for a in lost)
+    print(f"foreign samples not found as sample entities: {len(lost):,} {dict(kinds.most_common(6))} -- not_found.csv",
+          flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
@@ -276,6 +361,8 @@ def main() -> None:
     ap.add_argument("--titles", help="CSV project,title (ENA study titles) for the seeds of missing projects")
     ap.add_argument("--drop-projects", help="CSV with a project column: no-owner projects with a non-marine title; "
                     "their samples are deleted instead of seeded")
+    ap.add_argument("--cleanup", help="CSV study_id,project (projects supported by the study's own samples): "
+                    "remove stray chain-sourced project identifiers and misjoined seed records first (needs --apply)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--flag-emptied", action="store_true",
                     help="mark a study left with no samples and a non-marine title (marine_audit.categorize) not_relevant")
@@ -296,8 +383,11 @@ def main() -> None:
 
     rows = list(csv.DictReader(open(a.audit, newline="")))
     t0 = time.time()
+    if a.cleanup and a.apply:
+        cleanup(conn, a.cleanup, out, a.run_label)
     drop = {r["project"] for r in csv.DictReader(open(a.drop_projects, newline=""))} if a.drop_projects else set()
-    moves, missing, drops, acc_projects, holders = make_plan(conn, rows, drop)
+    moves, missing, drops, acc_projects, holders, found = make_plan(conn, rows, drop)
+    write_not_found(conn, rows, found, out)
     titles = {r["project"]: r["title"] for r in csv.DictReader(open(a.titles, newline=""))} if a.titles else {}
 
     with (out / "moves.csv").open("w", newline="") as fh:

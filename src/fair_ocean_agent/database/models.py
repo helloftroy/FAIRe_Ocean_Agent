@@ -223,7 +223,7 @@ class Source(Base, TimestampMixin):
     inspection_level: Mapped[str] = mapped_column(
         String, default=InspectionLevel.NONE.value
     )
-    parent_source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"))
+    parent_source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"), index=True)
     # Publication-flavored fields (source_type="publication_api" only; see
     # class docstring). open_access_status folds onto access_status above
     # -- same AccessStatus enum, same meaning, no separate column needed.
@@ -332,7 +332,7 @@ class Entity(Base, TimestampMixin):
     entity_level: Mapped[str] = mapped_column(String)
     label: Mapped[str | None] = mapped_column(String)
     external_identifier: Mapped[str | None] = mapped_column(String, index=True)
-    parent_entity_id: Mapped[str | None] = mapped_column(ForeignKey("entities.entity_id"))
+    parent_entity_id: Mapped[str | None] = mapped_column(ForeignKey("entities.entity_id"), index=True)
     # Which linked Study is the authoritative ("root") source for this
     # entity's broadcast-style (study-wide LLM/text) facts --
     # identity/root_determination.py. Deliberately distinct from study_id
@@ -344,7 +344,7 @@ class Entity(Base, TimestampMixin):
     # (study_id, DETERMINED) at creation for the common (non-shared) case --
     # identity/entity_linking.py::create_entity -- and reset to PENDING the
     # moment a second study links to this entity, pending settle.
-    root_study_id: Mapped[str | None] = mapped_column(ForeignKey("studies.study_id"))
+    root_study_id: Mapped[str | None] = mapped_column(ForeignKey("studies.study_id"), index=True)
     root_status: Mapped[str] = mapped_column(String, default=EntityRootStatus.NOT_SHARED.value)
     root_determined_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -507,7 +507,7 @@ class StandardizedValueEvidence(Base):
         ForeignKey("standardized_values.standardized_value_id"), primary_key=True
     )
     fact_id: Mapped[str] = mapped_column(
-        ForeignKey("raw_facts.fact_id"), primary_key=True
+        ForeignKey("raw_facts.fact_id"), primary_key=True, index=True
     )
 
 
@@ -566,7 +566,7 @@ class DataAsset(Base, TimestampMixin):
     environmental_metadata_available: Mapped[bool | None] = mapped_column(Boolean)
     sample_metadata_available: Mapped[bool | None] = mapped_column(Boolean)
     inspection_level: Mapped[str] = mapped_column(String, default=InspectionLevel.NONE.value)
-    source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"))
+    source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"), index=True)
 
 
 class PreparedSourceText(Base, TimestampMixin):
@@ -611,10 +611,10 @@ class ValidationResult(Base):
         String, primary_key=True, default=lambda: new_id("VALID")
     )
     study_id: Mapped[str | None] = mapped_column(ForeignKey("studies.study_id"), index=True)
-    entity_id: Mapped[str | None] = mapped_column(ForeignKey("entities.entity_id"))
-    fact_id: Mapped[str | None] = mapped_column(ForeignKey("raw_facts.fact_id"))
+    entity_id: Mapped[str | None] = mapped_column(ForeignKey("entities.entity_id"), index=True)
+    fact_id: Mapped[str | None] = mapped_column(ForeignKey("raw_facts.fact_id"), index=True)
     standardized_value_id: Mapped[str | None] = mapped_column(
-        ForeignKey("standardized_values.standardized_value_id")
+        ForeignKey("standardized_values.standardized_value_id"), index=True
     )
     validator_name: Mapped[str] = mapped_column(String)
     validator_version: Mapped[str | None] = mapped_column(String)
@@ -678,7 +678,7 @@ class Task(Base, TimestampMixin):
     )
     task_type: Mapped[str] = mapped_column(String, index=True)
     study_id: Mapped[str | None] = mapped_column(ForeignKey("studies.study_id"), index=True)
-    source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"))
+    source_id: Mapped[str | None] = mapped_column(ForeignKey("sources.source_id"), index=True)
     payload: Mapped[dict | None] = mapped_column(JsonDocument)
     priority: Mapped[int] = mapped_column(Integer, default=100)
     status: Mapped[str] = mapped_column(String, default=TaskStatus.PENDING.value, index=True)
@@ -731,6 +731,6 @@ class SourceWatermark(Base, TimestampMixin):
     query_identifier: Mapped[str] = mapped_column(String)
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_cursor: Mapped[str | None] = mapped_column(String)
-    last_run_id: Mapped[str | None] = mapped_column(ForeignKey("workflow_runs.run_id"))
+    last_run_id: Mapped[str | None] = mapped_column(ForeignKey("workflow_runs.run_id"), index=True)
     overlap_window_days: Mapped[int] = mapped_column(Integer, default=14)
     last_status: Mapped[str | None] = mapped_column(String)

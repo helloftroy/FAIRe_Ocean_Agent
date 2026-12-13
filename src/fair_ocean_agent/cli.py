@@ -132,9 +132,14 @@ def reset_database_command(
 @app.command("ingest-seeds")
 def ingest_seeds_command(
     path: Path = typer.Argument(..., help="Path to a seed CSV or JSONL file"),
+    primary_only: bool = typer.Option(
+        False, "--primary-only",
+        help="Join an existing study only when it holds a seed identifier as its primary identifier; "
+        "otherwise create a new study (rehome seeds, explore.md A2k).",
+    ),
 ) -> None:
     with session_scope() as session:
-        results = ingest_seed_file(session, path)
+        results = ingest_seed_file(session, path, primary_only=primary_only)
 
     created = sum(1 for r in results if r.created)
     skipped = sum(1 for r in results if r.skipped)

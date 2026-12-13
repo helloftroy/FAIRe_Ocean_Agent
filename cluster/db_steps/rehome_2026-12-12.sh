@@ -18,15 +18,24 @@
 #    studies with a non-marine title not_relevant
 # 5. queue MAP_FAIRE for every affected study, at the front of the queue
 #    (the discovery worker runs them)
+# Run 2 (2026-12-12 evening): run 1 (job 96945) was cancelled during pass 2
+# after ~35k moves. Changes since: an index on entities.parent_entity_id
+# (alembic f3a8d2c91e07, applied by the job before this step); a cleanup
+# before pass 1 (stray bug-chain project identifiers; rehome/recover seed
+# records that run 1's ingest joined to a study not owning the project);
+# seeds ingested with --primary-only. Safe after run 1: moved samples are
+# skipped, the run-1 backup (taken before any change) is kept.
 set -euo pipefail
 LABEL=rehome-2026-12-12
 AUDIT=cluster/rehome/sample_audit_foreign_2026-12-12.csv
 TITLES=cluster/rehome/project_titles_2026-12-12.csv
 DROP=cluster/rehome/drop_projects_2026-12-12.csv
 RECOVER=cluster/seeds_recover_dropped_2026-12-12.csv
-OUT=data/audits/${LABEL}
+OUT=data/audits/${LABEL}/run2
+SUPPORTED=cluster/rehome/supported_projects_2026-12-12.csv
 DB_FILE="${FAIR_OCEAN_DATABASE_URL#sqlite:///}"
 mkdir -p "${OUT}"
+python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); h={r[1] for r in c.execute('pragma index_list(entities)')}; print('index on entities.parent_entity_id:', 'yes' if 'ix_entities_parent_entity_id' in h else 'no, rehome_samples.py creates it')" "${DB_FILE}"
 [ -f "${AUDIT}" ] || { echo "missing ${AUDIT}" >&2; exit 2; }
 
 if [ "${SKIP_BACKUP:-0}" != "1" ]; then
@@ -66,11 +75,11 @@ EOF
 
 echo "=== pass 1 ($(date)) ==="
 python scripts/rehome_samples.py --db "${DB_FILE}" --audit "${AUDIT}" --titles "${TITLES}" --drop-projects "${DROP}" \
-  --out "${OUT}/pass1" --run-label "${LABEL}" --apply --flag-emptied
+  --out "${OUT}/pass1" --run-label "${LABEL}" --apply --flag-emptied --cleanup "${SUPPORTED}"
 
 echo "=== ingest seeds ($(date)) ==="
-python -m fair_ocean_agent.cli ingest-seeds "${OUT}/pass1/seeds_missing_projects.csv"
-python -m fair_ocean_agent.cli ingest-seeds "${RECOVER}"
+python -m fair_ocean_agent.cli ingest-seeds --primary-only "${OUT}/pass1/seeds_missing_projects.csv"
+python -m fair_ocean_agent.cli ingest-seeds --primary-only "${RECOVER}"
 python -m fair_ocean_agent.cli enqueue-seed-backfill
 python - "${DB_FILE}" "${START}" <<'EOF'
 import sqlite3, sys

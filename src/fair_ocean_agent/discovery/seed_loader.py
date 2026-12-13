@@ -167,7 +167,28 @@ def load_seed_rows(path: str | Path) -> list[SeedRow]:
     raise ValueError(f"Unsupported seed file type: {path.suffix} (expected .csv or .jsonl)")
 
 
-def ingest_seed_row(session: Session, row: SeedRow) -> SeedIngestResult:
+def _find_study_holding_as_primary(session: Session, identifiers: list[tuple[IdentifierType, str]]) -> Study | None:
+    """First non-merged study holding one of these identifiers as its
+    primary identifier (2026-12-12, explore.md A2k: a rehome seed must not
+    join a study that only got the project through the bug chain or a
+    paper citation)."""
+    for identifier_type, value in identifiers:
+        if not value:
+            continue
+        for study_id in session.scalars(
+            select(ExternalIdentifier.study_id).where(
+                ExternalIdentifier.identifier_type == identifier_type.value,
+                ExternalIdentifier.identifier_value == value,
+                ExternalIdentifier.is_primary.is_(True),
+            )
+        ):
+            study = session.get(Study, study_id)
+            if study is not None and study.canonical_status != CanonicalStatus.MERGED.value:
+                return study
+    return None
+
+
+def ingest_seed_row(session: Session, row: SeedRow, primary_only: bool = False) -> SeedIngestResult:
     if row.doi:
         try:
             normalized_doi = normalize_identifier(IdentifierType.DOI, row.doi)
@@ -187,7 +208,10 @@ def ingest_seed_row(session: Session, row: SeedRow) -> SeedIngestResult:
         except IdentifierError as exc:
             identifier_errors.append(str(exc))
 
-    existing_study = find_existing_study_by_any_identifier(session, normalized)
+    if primary_only:
+        existing_study = _find_study_holding_as_primary(session, normalized)
+    else:
+        existing_study = find_existing_study_by_any_identifier(session, normalized)
     created = existing_study is None
 
     if existing_study is not None:
@@ -257,9 +281,9 @@ def ingest_seed_row(session: Session, row: SeedRow) -> SeedIngestResult:
     )
 
 
-def ingest_seed_file(session: Session, path: str | Path) -> list[SeedIngestResult]:
+def ingest_seed_file(session: Session, path: str | Path, primary_only: bool = False) -> list[SeedIngestResult]:
     rows = load_seed_rows(path)
-    return [ingest_seed_row(session, row) for row in rows]
+    return [ingest_seed_row(session, row, primary_only=primary_only) for row in rows]
 
 
 def enqueue_seed_backfill(session: Session) -> int:
