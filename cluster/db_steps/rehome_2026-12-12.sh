@@ -32,13 +32,19 @@ mkdir -p "${OUT}"
 if [ "${SKIP_BACKUP:-0}" != "1" ]; then
   need=$(stat -c %s "${DB_FILE}")
   free=$(df --output=avail -B1 "$(dirname "${DB_FILE}")" | tail -1)
-  if [ "${free}" -lt $((need + need / 10)) ]; then
+  if [ ! -f "${DB_FILE}.bak-pre-${LABEL}" ] && [ "${free}" -lt $((need + need / 10)) ]; then
     echo "Not enough space for a backup copy (${need} bytes needed, ${free} free)." >&2
     exit 4
   fi
   BAK="${DB_FILE}.bak-pre-${LABEL}"
-  echo "=== backup to ${BAK} ($(date)) ==="
-  cp "${DB_FILE}" "${BAK}"
+  if [ -f "${BAK}" ]; then
+    # a rerun after an interrupted step: keep the copy from before any change
+    echo "=== backup ${BAK} exists from an earlier run; kept ($(date)) ==="
+  else
+    echo "=== backup to ${BAK} ($(date)) ==="
+    cp "${DB_FILE}" "${BAK}.tmp"
+    mv "${BAK}.tmp" "${BAK}"
+  fi
 fi
 START=$(date -u +"%Y-%m-%d %H:%M:%S")
 

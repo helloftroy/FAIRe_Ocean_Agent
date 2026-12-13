@@ -112,7 +112,7 @@ def make_plan(conn, audit_rows, drop_projects=frozenset()):
             continue
         eid, w = ent[acc]
         # already where it belongs (a second run, after the seeds were ingested)
-        if any(sid == w and prim for p in projects for sid, _s, _c, _r, prim in holders.get(p, [])):
+        if w in audit_owners[acc] or any(sid == w and prim for p in projects for sid, _s, _c, _r, prim in holders.get(p, [])):
             continue
         owners = []
         for p in projects:
@@ -206,7 +206,7 @@ def apply_moves(conn, moves, acc_projects, holders, missing, run_label):
               "rehome_foreign_sample", f"to {t} ({m['project']}){'; reanalysis link kept' if keep else ''}", run_label, ts)
              for m in ms])
         done += len(ms)
-        if done % 5000 < len(ms):
+        if done % 1000 < len(ms):
             conn.commit()
             print(f"  moved {done:,} samples ({time.time() - t0:.0f}s)", flush=True)
     # projects with no owning study: W gives up the project identifier, whatever
@@ -286,6 +286,13 @@ def main() -> None:
     conn = sqlite3.connect(f"file:{a.db}" + ("" if a.apply else "?mode=ro"), uri=True, timeout=600)
     if a.apply and not conn.execute("select 1 from sqlite_master where name='curation_exclusions'").fetchone():
         sys.exit("curation_exclusions table missing: run `alembic upgrade head` first")
+    if a.apply:
+        # children() looks runs up by parent; without this index every lookup
+        # scans the whole entities table (2026-12-12: pass 1 ran for hours)
+        t = time.time()
+        conn.execute("create index if not exists ix_entities_parent_entity_id on entities (parent_entity_id)")
+        conn.commit()
+        print(f"index on entities.parent_entity_id ready ({time.time() - t:.0f}s)", flush=True)
 
     rows = list(csv.DictReader(open(a.audit, newline="")))
     t0 = time.time()
