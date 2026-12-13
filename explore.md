@@ -1551,6 +1551,48 @@ linked data in a day or two; export again when discovery is done.
 - In the interim export, the new seed studies carry their ENA title and
   sample-level metadata only; discovery adds papers later.
 
+Run 1 (job 96945, 2026-12-12 19:01, cancelled during pass 2):
+- Backup done. Recovery projects already held: 79 of 224.
+- Pass 1: 82,508 of 111,690 foreign samples found as sample entities;
+  4,961 moved to 55 existing studies (3,643 keep a reanalysis link);
+  2,431 projects (77,547 samples) to seed; drop list 15,667 samples in
+  365 projects: 14,930 deleted, 737 unlinked. 8 studies emptied, 4
+  flagged not_relevant. 57 min, mostly the drops.
+- Seeds: 2,431 rows gave 1,912 new studies and 519 merged; recovery 224
+  gave 81 new and 143 merged. 2,093 new discovery tasks moved forward.
+- Pass 2: 61,126 to move to 1,890 studies (10,857 keep a link); 18,213
+  samples in 548 projects still without an owner; about 35,000 moved
+  (about 12 samples/s) when cancelled.
+Problems found:
+1. entities.parent_entity_id had no index. SQLite does not index foreign
+   keys, and 10 foreign keys had none, including
+   standardized_value_evidence.fact_id (used by rediscovery deletes) and
+   validation_results. Migration f3a8d2c91e07 adds all 10; every foreign
+   key in a migrated database is now indexed (checked by comparing
+   pragma index_list with pragma foreign_key_list).
+2. ingest-seeds joins a seed to any study holding the identifier, so 519
+   rehome seeds joined hubs or citing studies that hold the project
+   through the bug chain or a paper. Not owners, so pass 2 left those
+   samples in place (the 548 projects). Fix: ingest-seeds --primary-only.
+3. Discovery fetches every BioProject a study holds, whatever the
+   identifier's source (handlers.py, the _resolve_repository_sources
+   loop). The snowball guard only stops new resolution, so bug-chain
+   project identifiers left on hubs would pull the samples back on any
+   rediscovery, and they also feed the export's project_id. Fix:
+   rehome_samples.py --cleanup removes chain-sourced, non-primary project
+   identifiers unless the study's own samples belong to the project
+   (cluster/rehome/supported_projects_2026-12-12.csv: 7,605 exported
+   studies, 7,102 supported pairs), plus seed records joined to a
+   non-owner.
+4. 29,182 foreign samples were not found as sample entities, although
+   the export names samples by entity.external_identifier. Run 2 writes
+   not_found.csv with what the database holds under each accession.
+Run 2 (same step file, outputs in data/audits/rehome-2026-12-12/run2/)
+continues safely: moved samples are skipped, and the run-1 backup is kept.
+Tests: 8 in tests/unit/test_rehome_samples.py. Full suite: 3 failures in
+test_extraction_faire_fields and test_llm_benchmark (taxonomy concepts,
+files not modified here), not looked into yet.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
