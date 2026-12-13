@@ -1589,6 +1589,35 @@ Problems found:
    not_found.csv with what the database holds under each accession.
 Run 2 (same step file, outputs in data/audits/rehome-2026-12-12/run2/)
 continues safely: moved samples are skipped, and the run-1 backup is kept.
+Run 1b (job 96946, chain successor that started on its own after the
+cancel, with the old step script and the new rehome_samples.py): pass 1
+moved 25,867 samples to 860 studies; the run-1 backup was kept or
+overwritten (not checked).
+
+Run 2 (job 96949, 2026-12-12 22:07):
+- Migration f3a8d2c91e07 applied; index present.
+- Cleanup: 4,509 of 4,917 chain-sourced project identifiers removed
+  (3,051 in exported studies); 589 of 2,655 rehome/recover seed records
+  removed as joined to a non-owner.
+- Not found: 15,628, all deleted (14,277) or unlinked (1,351) by the
+  non-marine drop list.
+- Pass 1: 0 moves left; 543 projects (16,454 samples) seeded; 37 samples
+  in 8 non-marine projects removed; 48 studies emptied, 16 flagged
+  not_relevant.
+- Seeds (--primary-only): 543 new, 0 merged. Recovery: 22 new, 202
+  joined their owner. 565 new discovery tasks moved forward.
+- Pass 2: 16,415 samples to 517 studies (9,375 keep a reanalysis link);
+  39 samples in 26 projects still without a study; 3 removed.
+- Recovery seeds by study status afterwards: unknown 206, relevant 14,
+  not_relevant 4. The 4 (PRJEB1788 Tara prokaryote fraction, PRJDB5614,
+  PRJEB26919, PRJNA33179) joined STUDY-dde12dccd54e, a not_relevant GOLD
+  hub holding them as primary through its own seeds.
+- Fix: cluster/db_steps/rehome_fixup_2026-12-13.sh: the hub gives up the
+  four (identifiers, recovery seed records; curation_exclusions rule
+  rehome_recover_from_hub), they are ingested as their own studies, the
+  26 leftover projects are ingested, pass 3 moves their samples,
+  MAP_FAIRE goes to the front (priority -6000, ahead of discovery).
+
 Tests: 8 in tests/unit/test_rehome_samples.py. Full suite: 3 failures in
 test_extraction_faire_fields and test_llm_benchmark (taxonomy concepts,
 files not modified here), not looked into yet.
