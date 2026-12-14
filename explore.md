@@ -1678,6 +1678,36 @@ source, created). The fix waits for that output.
 **Website.** Not updated from this export yet: it mixes in uncurated ENA
 seed studies and still has the foreign samples above.
 
+**Diagnostic 1 result (data/audits/foreign_diagnosis_2026-12-14, snapshot).**
+All 50,798 found as sample entities (one each). Links: 45,127 have 1,
+5,671 have 2-19 (9,560 shares_accession_with links in all).
+STUDY-ccd3aed0dec8 (coral parasites) is canonical_status merged; its DOI
+is exported under STUDY-952adf747698. Fine.
+| Who holds the sample's real project | Samples |
+|---|---|
+| no study at all | 21,550 (54 home studies, 807 projects; only 3,437 were in the 12-12 rehome input) |
+| home study, as primary (gold 12,428, ena 8,096, mgnify 197) | 20,710 (260 studies) |
+| home study, non-primary (citation or chain) | 6,349 |
+| another study as primary, sample not linked there | 2,058 (16 linked) |
+| only non-primary holders | 115 |
+Home-primary group: mostly real ownership the audit misread, because
+export project_id shows one project per study: JGI GOLD studies with one
+BioProject per sample (Saline lakes 995 projects / 995 samples, Lake
+Mendota 471/471, deep groundwater 353/353, mats 185/185), ENA umbrellas
+with child projects. Wrong: mOTUs methods paper (STUDY-4302ccc56ad6, 456
+projects from gold+ena+mgnify). Non-marine GOLD studies still exported
+(A2j): human fecal (STUDY-6c6eb104fef8), B10K birds (STUDY-4b415580cdd5),
+mycorrhizal fungi (STUDY-f2cb5f148bb7).
+No-holder group: 18,113 of 21,550 were fetched after 12-04 into 54 hubs:
+human lung (STUDY-f52316b7c62e, 5,834), Catenovulum genome (2,187),
+sediment/water methods (1,256), Takifugu genome (1,222), ectomycorrhizal
+(1,066), sponge pyrosequencing (1,013), Guillardia theta (884)...
+Question: are hubs still being filled (sample-level stray identifiers
+that the project-level cleanup left)? Diagnostic 2 adds entity/link
+created_at and home_identifiers.csv. The snapshot predates any discovery
+after the cleanup, so "still happening" needs the live DB or a later
+snapshot.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
