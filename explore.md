@@ -1622,6 +1622,62 @@ Tests: 8 in tests/unit/test_rehome_samples.py. Full suite: 3 failures in
 test_extraction_faire_fields and test_llm_benchmark (taxonomy concepts,
 files not modified here), not looked into yet.
 
+### A2l. Interim export after the rehome: audit (2026-12-14)
+
+**Jobs.** 96949 (rehome run 2 + snapshot step): 1,072 MAP_FAIRE completed, 0
+failed; 0 pending and 0 set aside at the copy (Dec 13 08:15). Export 96987
+on data/snapshots/fair_ocean_rehome-2026-12-12.db -> faire_2026-12-rehome
+(strict): projectMetadata 20,405 rows, sampleMetadata 623,739,
+experimentRunMetadata 568,307; access no_publication 14,150, no_fulltext
+2,074, fulltext 5,165. Fixup step queued in pending/. Logs have no key (the
+grep check on the login node matched every line because NCBI_API_KEY was
+unset there).
+
+**Export vs 12-04.** Studies 7,605 -> 18,779 (7,583 in both, 22 gone,
+11,196 new). New studies are the ENA seeds of the one-pass plan (A2f),
+not yet curated: 5,747 with samples (non-marine samples not removed yet),
+4,553 with no samples (waiting for discovery), the rest DOI-only. Exported
+studies with no samples: 7,784 (12-04: 2,769).
+Gone (22): 19 emptied by the rehome with non-marine titles (human feces,
+soil, wastewater, permafrost); GOS (391 samples now under PRJDB2078 and
+PRJEB8968 studies, paper link kept); "Changes in Marine Prokaryote
+Composition" (71 samples now under PRJEB17856, same DOI); "Coral-infecting
+parasites in cold marine ecosystems" (STUDY-ccd3aed0dec8, DOI only, not in
+the rehome; unexplained, check in the DB).
+
+**Per-sample audit (data/audits/sample_audit_rehome/, cache reused).**
+own 435,192; foreign 50,798; unchecked 133,978; 357 studies with a
+foreign sample (12-04: 111,690 foreign, 603 studies).
+| Foreign samples | n |
+|---|---|
+| not in the 12-04 export (fetched since, never audited) | 30,072 |
+| same study, foreign before too (not fixed) | 19,852 |
+| same study, own before (lost a stray identifier) | 404 |
+| other study before | 470 |
+Of the 19,852 not fixed: 15,555 never planned (skipped), 3,704 listed as
+deleted/unlinked in not_found.csv, 593 in drops.csv.
+
+**Two gaps in scripts/rehome_samples.py.**
+1. It treats entities.study_id as the sample's only study. A sample entity
+   is unique per accession, but entity_studies can link it to several
+   studies. Moves and drops remove only the home link; the other wrong
+   links stay, and the sample shows up under one of them next time
+   (SAMD00013511: dropped from STUDY-1a54865d2803, then -9ecb5abe71e3,
+   then -ca41a115771e; exported under -0429e5b93e32).
+2. Line 115 skips a sample when its home holds the real project as
+   is_primary. All 15,555 skipped samples sit in 199 studies that hold the
+   project as primary but export a different project_id. Some may be real
+   (JGI GOLD studies span one BioProject per sample); some look wrong (the
+   mOTUs methods paper holds PRJDB5777; a sponge reanalysis holds
+   PRJEB36282 and PRJEB6608).
+Diagnostic (read-only, snapshot): scripts/explore/diagnose_foreign_samples.py
+with cluster/rehome/foreign_after_rehome_2026-12-14.csv -> entities.csv
+(home + every link) and holders.csv (who holds each project, primary,
+source, created). The fix waits for that output.
+
+**Website.** Not updated from this export yet: it mixes in uncurated ENA
+seed studies and still has the foreign samples above.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
