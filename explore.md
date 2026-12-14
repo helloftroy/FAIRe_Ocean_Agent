@@ -1708,6 +1708,33 @@ created_at and home_identifiers.csv. The snapshot predates any discovery
 after the cleanup, so "still happening" needs the live DB or a later
 snapshot.
 
+**Diagnostic 2 result (foreign_diagnosis_2026-12-14b): two leaks.**
+Foreign samples by entity created_at: Sep-Nov 12,749 (all have a holder);
+Dec 4-7 19,669 (no holder 17,769); Dec 8-12 10,381 (no holder 344);
+Dec 13 4,412 (no holder 3,437).
+1. Deleted samples come back. All 4,390 sample entities created on Dec 13
+   05-14 UTC (the snapshot step's MAP_FAIRE, no discovery running) are
+   samples the rehome deleted (4,387 in not_found as deleted, 3 in
+   drops); some were also deleted by the November curation
+   (bp_foreign_hub / bp_non_marine, curation-2026-11-11) and came back
+   before. Cause: deletes remove children by parent_entity_id only;
+   legacy SEQUENCING_RUN entities often have no parent, survive, and
+   MAP_FAIRE's materialize_legacy_experiment_runs
+   (extraction/experiment_runs.py) rebuilds experiment + sample from the
+   run's sample_accession fact. Moves are not affected: no
+   shares_accession_with link points back to a moved-from study, none was
+   created in the remap window.
+2. Hubs keep sample/run-level chain identifiers. The run-2 cleanup only
+   removed project identifiers. Human lung STUDY-f52316b7c62e holds
+   14,573 sra_run, 14,287 sra_sample, 14,094 sra_experiment, 13,601
+   biosample (sequence_accession_resolution), 4,074 biosample (ena), 3,290
+   (ncbi_biosample); last added 2026-12-05. Catenovulum, Takifugu,
+   Guillardia, sponge pyrosequencing hubs the same, last added Dec 5-6
+   (one-pass discovery). A new DISCOVER_IDENTIFIERS on them refetches all.
+Scale over the whole DB: scripts/explore/count_leaks.py (read-only):
+resurrected samples/links per exclusion run, sample/run identifiers by
+type and source.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
