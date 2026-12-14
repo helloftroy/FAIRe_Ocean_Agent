@@ -1735,6 +1735,28 @@ Scale over the whole DB: scripts/explore/count_leaks.py (read-only):
 resurrected samples/links per exclusion run, sample/run identifiers by
 type and source.
 
+**count_leaks.py result (snapshot, 2026-12-14).** Sample exclusions:
+707,086 rows for 683,143 accessions. Resurrected: 24,021 samples.
+| Exclusion | Run | Back |
+|---|---|---|
+| deleted | curation-2026-11-11 | 18,582 |
+| deleted | rehome-2026-12-12 | 5,104 |
+| unlinked | rehome-2026-12-12 | 636 |
+| unlinked | curation-2026-11-11 | 429 |
+So the 12-04 export (and the website) already carried ~18.6k samples the
+November curation had removed.
+Sample/run-level identifiers (type, source: rows, studies):
+sra_run seq_resolution 937,799 / 3,302; sra_sample seq_resolution
+842,258 / 3,773; sra_experiment seq_resolution 810,231 / 3,297;
+biosample ena 375,413 / 6,770; biosample seq_resolution 151,678 / 433;
+biosample ncbi_biosample 151,391 / 2,130; sra_submission seq_resolution
+102,137 / 3,593; paper scans (europe_pmc_fulltext, local_pdf) 42,889 in
+<=532 studies. Many of the chain-source rows are a study's own runs
+(legitimate); the stray ones are those whose sample is not linked to the
+study. Rule for the fix: keep a chain-source sample/run identifier on a
+study only if an entity with that accession is linked to the study after
+the relink; keep paper-scan identifiers (citations, reanalysis).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
