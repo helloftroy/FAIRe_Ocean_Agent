@@ -1,0 +1,463 @@
+project,samples,title_class,title
+PRJNA720702,880,medical,SARS-CoV-2 WGS: UNC Charlotte Environmental Monitoring Laboratory
+PRJNA222877,791,medical,Building on GWAS for NHLBI-diseases: the U.S. CHARGE consortium (CHARGE-S): ARIC
+PRJEB81360,768,medical,Transcriptomic mapping of the human solute carrier superfamily
+PRJNA281060,644,medical,Human oral or faecal metagenome Raw sequence reads
+PRJNA263853,579,medical,Human gut microbiota from the ALADDIN study
+PRJNA353728,496,medical,The Genome sequencing and assembly of Klebsiella spp.
+PRJNA437504,407,medical,infant microbiome program
+PRJEB7318,222,terrestrial,John Innes Centre grassland soil metagenome amplicon study (V1-V2 16S and ITS1)
+PRJNA312475,203,medical,GenomeTrakr Project: FDA-CFSAN MDP Escherichia coli survey from foods
+PRJNA211074,166,medical,Homo sapiens Targeted Locus (Loci)
+PRJNA1024085,128,terrestrial,Gut microbiota facilitate adaptation of invasive moths to new host plants
+PRJEB67773,123,terrestrial,Permafrost samples from Svalbard - ICEMelt project
+PRJNA1356686,79,medical,Shifts in soil microbial and nematode communities over progression of pine wilt disease occurring in Pinus koraiensis stands
+PRJEB50289,64,medical,Alimentary microbes of winter-form Drosophila suzukii
+PRJNA1265869,63,medical,Genomic surveillance of dominant carbapenem-resistant Klebsiella pneumoniae strains in clinical settings
+PRJEB101027,60,medical,"BACH2 dosing preserves T cell stemness without compromising effector functions, enhancing persistence and anti-tumour immunity"
+PRJEB12833,51,medical,Brain injury induces specific changes in the caecal microbiota of mice via altered autonomic activity and mucoprotein production
+PRJEB96027,44,medical,Non-invasive Transcriptomic Cell Profiling of the Human Endometrium with Generative Deep Learning
+PRJNA322401,41,medical,Mouse ENU-induced genomes
+PRJNA1083291,40,terrestrial,Metagenomic samples from composting
+PRJNA1355464,35,terrestrial,35 soil fungal samples
+PRJEB7500,28,medical,Evolutionary Events Associated with an Outbreak of Meningococcal Disease in Men Who Have Sex with Men.
+PRJNA1357613,25,medical,A novel rhamnogalacturonan from Polygonum aviculare ameliorates kidney disease
+PRJNA680155,22,terrestrial,Plant-associated microbial communities
+PRJNA251438,21,medical,Human blood bacteria flora Metagenome
+PRJNA283324,21,medical,Epigenetic regulation of Plasmodium falciparum adaptive plasticity in the mosquito
+PRJNA525241,20,terrestrial,Study on the antifreeze of chicken semen
+PRJNA1356298,18,other_host,gut metagenome
+PRJEB20065,15,medical,French clinical and environmental Bacillus cereus isolates genome sequencing
+PRJEB15194,13,terrestrial,Microbial community of the bulk soil and rhizosphere of rice plants over its lifecycle
+PRJEB33440,11,medical,"There are 18 ready-to-eat food samples (8 ready-to-eat meat, 7 ready-to-eat vegetables and 3 ready-to-eat fruit) and 6 human faecal samples. The samples were sequenced on the Illumina, NovaSeq PE150."
+PRJNA1234602,10,medical,GenomeTrakr Project: Long read sequencing of Listeria monocytogenes from New York State
+PRJNA325679,9,medical,Emergence of a Homo sapiens-specific gene family and chromosome 16p11.2 CNV susceptibility
+PRJEB10338,8,terrestrial,The rumen microbial metagenome associated with high methane production in cattle
+PRJNA196132,8,medical,CompleteGenomics sequencing of (YRI) Yoruba HapMap population. DNA for sequencing was extracted from whole blood
+PRJNA271601,8,medical,Klebsiella pneumoniae WGLW5 variant sequencing
+PRJNA39969,8,medical,Comparative Genomics of Mycobacterium tuberculosis and Mycobacterium canetti
+PRJNA208064,5,medical,Homo sapiens Genome sequencing
+PRJNA329546,4,medical,Whole genome bisulfite and TAB-Sequencing from sorted neurons in the adult mouse brain
+PRJNA29893,3,medical,Human Genome Structural Variation Project.
+PRJNA208062,2,medical,Homo sapiens Genome sequencing
+PRJNA295907,2,terrestrial,Biofilm metagenome from the deep terrestrial subsurface Raw sequence reads
+PRJNA327905,2,terrestrial,Bos taurus breed:Holstein Transcriptome or Gene expression
+PRJEB123221,1,medical,Tracing the evolution and diversity of human Parvovirus B19 across human history
+PRJEB27807,1,medical,Development and acquisition of the microbiota across multiple body sites in preterm infants at risk of NEC and sepsis
+PRJEB2889,1,medical,Whole genome sequencing of human HapMap individual NA12877 using the Illumina HiSeq 2000 and paired 100 base reads
+PRJEB36100,1,medical,Human Genome Structural Variation Sequence and Assembly
+PRJEB84127,1,medical,Genomic Epidemiology and Phenotypic Characterization of Pseudomonas aeruginosa in the country
+PRJNA176729,1,medical,Homo sapiens CHM1htert cell line genome sequencing
+PRJNA185539,1,medical,Alcaligenes faecalis phenolicus DSM 16503
+PRJNA194111,1,medical,CompleteGenomics sequencing of (PJL) Puerto Rican in Puerto Rico HapMap population DNA for sequencing was extracted from whole blood
+PRJNA194560,1,medical,CompleteGenomics sequencing of (LWK) Luhya HapMap population DNA for sequencing was extracted from whole blood
+PRJNA196144,1,medical,Gap closure by pyrosequencing for human chromosome 15
+PRJNA323425,1,medical,Mus musculus strain:NIH/Swiss Targeted Locus (Loci)
+PRJNA329548,1,medical,Mycobacterium tuberculosis H37Ra genome sequencing and assembly
+PRJNA404086,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPA2-redo metatranscriptome"
+PRJNA404087,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPB3- redo metatranscriptome"
+PRJNA404114,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycB3 metatranscriptome"
+PRJNA404116,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycA3 metatranscriptome"
+PRJNA404117,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPB1 metatranscriptome"
+PRJNA404118,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycB1 metatranscriptome"
+PRJNA404121,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycA1 metatranscriptome"
+PRJNA404122,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPA3 metatranscriptome"
+PRJNA404123,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycA2 metatranscriptome"
+PRJNA404124,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots inoculated with Oidiodendron maius strain Zn, 45 days culture from Turin, Italy - OmVmMycB2 metatranscriptome"
+PRJNA404125,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPB2 metatranscriptome"
+PRJNA404128,1,terrestrial,"Metatranscriptome of Vaccinium myrtillus roots 45 days culture from Turin, Italy - OmVmPA3 metatranscriptome"
+PRJNA404351,1,terrestrial,Metatranscriptome of Poplar control root after 5 days - ControlPop5-1R metatranscriptome
+PRJNA404352,1,terrestrial,Metatranscriptome of Poplar control root after 5 days - ControlPop5-2R metatranscriptome
+PRJNA404353,1,terrestrial,Metatranscriptome of Poplar control root after 5 days - ControlPop5-3R metatranscriptome
+PRJNA404354,1,terrestrial,Metatranscriptome of Poplar control root after 30 days - ControlPop30-1R metatranscriptome
+PRJNA404355,1,terrestrial,Metatranscriptome of Poplar control root after 30 days - ControlPop30-2R metatranscriptome
+PRJNA404356,1,terrestrial,Metatranscriptome of Poplar control root after 30 days - ControlPop30-3R metatranscriptome
+PRJNA404375,1,terrestrial,Metatranscriptome of Eucalyptus control root after 5 days - ControlE5-1R metatranscriptome
+PRJNA404376,1,terrestrial,Metatranscriptome of Eucalyptus control root after 5 days - ControlE5-2R metatranscriptome
+PRJNA404377,1,terrestrial,Metatranscriptome of Eucalyptus control root after 5 days - ControlE5-3R metatranscriptome
+PRJNA404378,1,terrestrial,Metatranscriptome of Eucalyptus control root after 30 days - ControlE30-1R metatranscriptome
+PRJNA404379,1,terrestrial,Metatranscriptome of Eucalyptus control root after 30 days - ControlE30-2R metatranscriptome
+PRJNA404380,1,terrestrial,Metatranscriptome of Eucalyptus control root after 30 days - ControlE30-3R metatranscriptome
+PRJNA404381,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 15 days - Controlpin15-1R metatranscriptome
+PRJNA404382,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 15 days - Controlpin15-2R metatranscriptome
+PRJNA404383,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 15 days - Controlpin15-3R metatranscriptome
+PRJNA404384,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 60 days - Controlpin60-1R metatranscriptome
+PRJNA404385,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 60 days - Controlpin60-2R metatranscriptome
+PRJNA404386,1,terrestrial,Metatranscriptome of Pinus sylvestris control root after 60 days - Controlpin60-3R metatranscriptome
+PRJNA404393,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_latecontact_1R metatranscriptome
+PRJNA404394,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_latecontact_2R metatranscriptome
+PRJNA404395,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_latecontact_3R metatranscriptome
+PRJNA404402,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_earlycontact_1R metatranscriptome
+PRJNA404403,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_earlycontact_2R metatranscriptome
+PRJNA404404,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_earlycontact_3R metatranscriptome
+PRJNA406746,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_1R metatranscriptome
+PRJNA406747,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_2R metatranscriptome
+PRJNA406748,1,terrestrial,Metatranscriptome of Pinus sylvestris roots - Pinus_Control plant_3R metatranscriptome
+PRJNA416347,1,terrestrial,Metatranscriptome of Poplar roots - Poplar_Control plant_earlycontact_1R metatranscriptome
+PRJNA416348,1,terrestrial,Metatranscriptome of Poplar roots - Poplar_Control plant_earlycontact_2R metatranscriptome
+PRJNA416349,1,terrestrial,Metatranscriptome of Poplar roots - Poplar_Control plant_earlycontact_3R metatranscriptome
+PRJNA416353,1,terrestrial,"Metatranscriptome of Poplar roots fungal communities from Champenoux, France - Poplar_Control plant_latecontact_1Rb metatranscriptome"
+PRJNA416361,1,terrestrial,Metatranscriptome of Poplar roots - Poplar_Control plant_latecontact_2R metatranscriptome
+PRJNA416362,1,terrestrial,Metatranscriptome of Poplar roots - Poplar_Control plant_latecontact_3R metatranscriptome
+PRJNA441060,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen5, Rep 3 metagenome"
+PRJNA441061,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen5, Rep 2 metagenome"
+PRJNA441062,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen5, Rep 3 metagenome"
+PRJNA441063,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen5, Rep 1, Penicillin and Streptomycin metagenome"
+PRJNA441064,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen5, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA441065,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen5, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA441066,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen4, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA441067,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen10, Rep 3 metagenome"
+PRJNA441068,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen10, Rep 2 metagenome"
+PRJNA441069,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen10, Rep 3 metagenome"
+PRJNA441070,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen10, Rep 1, Penicillin and Streptomycin metagenome"
+PRJNA441071,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen10, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA441072,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen10, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA441073,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen10, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA443942,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - J1-1w"
+PRJNA443943,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - J2-1w"
+PRJNA443944,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - J3-1w"
+PRJNA443945,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - SJ1-1w"
+PRJNA443946,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - SJ2-1w"
+PRJNA443947,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - SJ3-1w"
+PRJNA443948,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - G1-1w"
+PRJNA443949,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - G2-1w"
+PRJNA443950,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - G3-1w"
+PRJNA443951,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - GJ1-1w"
+PRJNA443952,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - GJ2-1w"
+PRJNA443953,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - GJ3-1w"
+PRJNA443954,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - A1-1w"
+PRJNA443955,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - A2-1w"
+PRJNA443956,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - A3-1w"
+PRJNA443957,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - AJ1-1w"
+PRJNA443958,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - AJ2-1w"
+PRJNA443959,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - AJ3-1w"
+PRJNA443960,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - C1-1w"
+PRJNA443961,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - C2-1w"
+PRJNA443962,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - C3-1w"
+PRJNA444210,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - S1-2w"
+PRJNA444211,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - S2-2w"
+PRJNA444212,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - S3-2w"
+PRJNA444213,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - J1-2w"
+PRJNA444214,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - J2-2w"
+PRJNA444215,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - J3-2w"
+PRJNA444216,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - SJ1-2w"
+PRJNA444217,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - SJ2-2w"
+PRJNA444218,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - SJ3-2w"
+PRJNA444219,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - G1-2w"
+PRJNA444220,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - G2-2w"
+PRJNA444221,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - G3-2w"
+PRJNA444222,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - GJ1-2w"
+PRJNA444223,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - GJ2-2w"
+PRJNA444224,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - GJ3-2w"
+PRJNA444225,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - A1-2w"
+PRJNA444226,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - A2-2w"
+PRJNA444227,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - A3-2w"
+PRJNA444228,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - AJ1-2w"
+PRJNA444229,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - AJ2-2w"
+PRJNA444230,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - AJ3-2w"
+PRJNA444231,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - C1-2w"
+PRJNA444232,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - C2-2w"
+PRJNA444233,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 14 days culture from Champenoux, France - C3-2w"
+PRJNA444234,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - S1-1w"
+PRJNA444235,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - S2-1w"
+PRJNA444236,1,terrestrial,"Metatranscriptome of Populus tremula x Populus alba 717-1B4 root, 7 days culture from Champenoux, France - S3-1w"
+PRJNA444891,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Alfalfa, Gen0, Rep 3 metagenome"
+PRJNA444892,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Bagasse, Gen0, Rep 2 metagenome"
+PRJNA444893,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Reed Canary Grass, Gen0, Rep 3 metagenome"
+PRJNA444894,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Alfalfa, Gen0, Rep 1, Penicillin and Streptomycin metagenome"
+PRJNA444895,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Bagasse, Gen0, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA444896,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Reed Canary Grass, Gen0, Rep 3, Penicillin and Streptomycin metagenome"
+PRJNA444897,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Alfalfa, Gen0, Rep 2, Chloramphenicol metagenome"
+PRJNA444898,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Bagasse, Gen0, Rep 2, Chloramphenicol metagenome"
+PRJNA444899,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Reed Canary Grass, Gen0, Rep 2, Chloramphenicol metagenome"
+PRJNA444900,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Xylan, Gen0, Rep 1 metagenome"
+PRJNA444901,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Xylan, Gen0, Rep 2 metagenome"
+PRJNA444902,1,medical,"Goat fecal pellet enrichment culture fungal communities from Isla Vista, California, USA - Xylan, Gen0, Rep 3 metagenome"
+PRJNA444903,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – pellet 1 metagenome"
+PRJNA444904,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – pellet 2 metagenome"
+PRJNA444905,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – pellet 3 metagenome"
+PRJNA444906,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – diluted pellet 1 metagenome"
+PRJNA444907,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – diluted pellet 2 metagenome"
+PRJNA444908,1,medical,"Goat fecal pellet fungal communities from Santa Barbara, California, USA – diluted pellet 3 metagenome"
+PRJNA466981,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen5, Rep 1 metagenome"
+PRJNA466982,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen5, Rep 2 metagenome"
+PRJNA466986,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen10, Rep 1 metagenome"
+PRJNA466987,1,medical,"Enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen10, Rep 2 metagenome"
+PRJNA501626,1,terrestrial,Caecomyces churrovis A Transcriptome - MAO_Caeco_RNA
+PRJNA502238,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - post bud break R4"
+PRJNA502240,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - post bud break R6"
+PRJNA502738,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen0, Rep 1, Penicillin and Streptomycin"
+PRJNA502739,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen0, Rep 3, Penicillin and Streptomycin"
+PRJNA502740,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen10, Rep 2, Chloramphenicol"
+PRJNA502903,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R1"
+PRJNA502904,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R2"
+PRJNA502905,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R3"
+PRJNA502906,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R4"
+PRJNA502907,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R5"
+PRJNA502908,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - pre bud break R6"
+PRJNA502909,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - post bud break R1"
+PRJNA502910,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - post bud break R2"
+PRJNA502911,1,terrestrial,"Metatranscriptome of Fagus sylvatica and Lactarius subdulcis mycorrhiza eukaryotic community from Champenoux Beech tree forest in Martinvelle, Grand Est, France - post bud break R3"
+PRJNA519367,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen2, Rep 3"
+PRJNA519368,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 2"
+PRJNA519369,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen2, Rep 3"
+PRJNA519370,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 3, Penicillin and Streptomycin"
+PRJNA519371,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 2, Chloramphenicol"
+PRJNA519372,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen2, Rep 3, Penicillin and Streptomycin"
+PRJNA519373,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen6, Rep 3"
+PRJNA519374,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 2"
+PRJNA519375,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen6, Rep 3"
+PRJNA519376,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 3, Penicillin and Streptomycin"
+PRJNA519377,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen6, Rep 1"
+PRJNA519379,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 3, Penicillin and Streptomycin"
+PRJNA519380,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 2, Chloramphenicol"
+PRJNA519381,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen9, Rep 1"
+PRJNA535882,1,terrestrial,"Metatranscriptome of Populus tremula lateral roots from greenhouse in Uitikon, Zurich, Switzerland - Potre_control_R1"
+PRJNA535883,1,terrestrial,"Metatranscriptome of Populus tremula lateral roots from greenhouse in Uitikon, Zurich, Switzerland - Potre_control_R2"
+PRJNA535884,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Lepidopterella palustris from greenhouse in Uitikon, Zurich, Switzerland - Myc Leppa_Pine_R1"
+PRJNA535885,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Lepidopterella palustris from greenhouse in Uitikon, Zurich, Switzerland - Myc Leppa_Pine_R2"
+PRJNA535890,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Glonium stellatum from greenhouse in Uitikon, Zurich, Switzerland - Myc_Glost_Pine_R1"
+PRJNA535891,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Glonium stellatum from greenhouse in Uitikon, Zurich, Switzerland - Myc_Glost_Pine_R2"
+PRJNA535892,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Glonium stellatum from greenhouse in Uitikon, Zurich, Switzerland - Myc_Glost_Pine_R3"
+PRJNA535893,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots from greenhouse in Uitikon, Zurich, Switzerland - Pinus_Control_R1"
+PRJNA535894,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots from greenhouse in Uitikon, Zurich, Switzerland - Pinus_Control_R2"
+PRJNA535895,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots from greenhouse in Uitikon, Zurich, Switzerland - Pinus_Control_R3"
+PRJNA535904,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Metatranscriptome of Cenococcum geophilum strain 1.22 from greenhouse in Uitikon, Zurich, Switzerland - Myc Cg1.22_Pine_R1"
+PRJNA535905,1,terrestrial,"Metatranscriptome of Pinus sylvestris lateral roots inoculated with Metatranscriptome of Cenococcum geophilum strain 1.22 from greenhouse in Uitikon, Zurich, Switzerland - Myc Cg1.22_Pine_R3"
+PRJNA537739,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 2, Chloramphenicol"
+PRJNA537740,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen9, Rep 3"
+PRJNA537741,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 2"
+PRJNA567432,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Dtime2_R1
+PRJNA567433,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Dtime2_R2
+PRJNA567434,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Dtime2_R3
+PRJNA567435,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Ctime2_R1
+PRJNA567436,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Ctime2_R2
+PRJNA567437,1,terrestrial,Metatranscriptome of Picea abies inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePicea_Ctime2_R3
+PRJNA567444,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Meliniomyces bicolor UAMH11274/ICMP18549 root tips from Switzerland - Melbi_Pine_R1
+PRJNA567445,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Meliniomyces bicolor UAMH11274/ICMP18549 root tips from Switzerland - Melbi_Pine_R2
+PRJNA567446,1,terrestrial,Metatranscriptome of Pinus sylvestris uninoculated root tips from Switzerland - PineCnl_PotExp_R1
+PRJNA567447,1,terrestrial,Metatranscriptome of Pinus sylvestris uninoculated root tips from Switzerland - PineCnl_PotExp_R2
+PRJNA567448,1,terrestrial,Metatranscriptome of Pinus sylvestris uninoculated root tips from Switzerland - PineCnl_PotExp_R3
+PRJNA567574,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Ctime2_R1
+PRJNA567575,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Ctime2_R2
+PRJNA567576,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Ctime2_R3
+PRJNA567577,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Dtime2_R1
+PRJNA567578,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Dtime2_R2
+PRJNA567579,1,terrestrial,Metatranscriptome of Pinus sylvestris inoculated with Cenococcum geophilum 1.58 root tips from Switzerland - CengePine_Dtime2_R3
+PRJNA567874,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-4-T2"
+PRJNA567875,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-5-T2"
+PRJNA567876,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-6-T2"
+PRJNA567877,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-4-T2"
+PRJNA567878,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-5-T2"
+PRJNA567879,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-11-T2"
+PRJNA567880,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-8-T2"
+PRJNA567881,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-1-T2"
+PRJNA567882,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-2-T2"
+PRJNA567883,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-3-T2"
+PRJNA567884,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-4-T2"
+PRJNA567921,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-22-T2"
+PRJNA567922,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-1-T2"
+PRJNA567923,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-2-T2"
+PRJNA567924,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-19-T2"
+PRJNA567925,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT8-T1"
+PRJNA567926,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT15-T1"
+PRJNA567927,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT20-T1"
+PRJNA567928,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT23-T1"
+PRJNA567929,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT33-T1"
+PRJNA567930,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-3-T1"
+PRJNA567931,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-4-T1"
+PRJNA567932,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-5-T1"
+PRJNA567933,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-6-T1"
+PRJNA567934,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-7-T1"
+PRJNA567935,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-9-T1"
+PRJNA567936,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-8-T1"
+PRJNA567937,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-10-T1"
+PRJNA567938,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-11-T1"
+PRJNA567939,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-12-T1"
+PRJNA567940,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-16-T1"
+PRJNA567941,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.2-18-T1"
+PRJNA567942,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-1-T1"
+PRJNA567943,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-2-T1"
+PRJNA567944,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-3-T1"
+PRJNA567945,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.3-12-T1"
+PRJNA567946,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-5-T1"
+PRJNA567947,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-6-T1"
+PRJNA567948,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.6-7-T1"
+PRJNA567949,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT2-T2"
+PRJNA567950,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT9-T2"
+PRJNA567951,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT10-T2"
+PRJNA567952,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT11-T2"
+PRJNA567953,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT13-T2"
+PRJNA567954,1,terrestrial,"Metatranscriptome of Poplar roots from greenhouse in Champenoux, France - WT17-T2"
+PRJNA567955,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-2-T2"
+PRJNA567956,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-8-T2"
+PRJNA567957,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-19-T2"
+PRJNA567958,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-20-T2"
+PRJNA567959,1,terrestrial,"Metatranscriptome of Poplar roots infected by Laccaria bicolor from greenhouse in Champenoux, France - MiSSP7.1-21-T2"
+PRJNA571046,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen2, Rep 1"
+PRJNA582318,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MR1 transcriptome
+PRJNA582319,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MR2 transcriptome
+PRJNA582320,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MR3 transcriptome
+PRJNA582321,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MR4 transcriptome
+PRJNA582322,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MG1 transcriptome
+PRJNA582323,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MG2 transcriptome
+PRJNA582324,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MG3 transcriptome
+PRJNA582325,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MG4 transcriptome
+PRJNA582326,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MF1 transcriptome
+PRJNA582327,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MF2 transcriptome
+PRJNA582328,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MF3 transcriptome
+PRJNA582329,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MF4 transcriptome
+PRJNA582330,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MA1 transcriptome
+PRJNA582331,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MA2 transcriptome
+PRJNA582332,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MA3 transcriptome
+PRJNA582333,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MA4 transcriptome
+PRJNA582334,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MX1 transcriptome
+PRJNA582335,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MX2 transcriptome
+PRJNA582336,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MX3 transcriptome
+PRJNA582338,1,terrestrial,Caecomyces churrovis A Gene Expression Profiling - MX4 transcriptome
+PRJNA601755,1,medical,RNA seq analysis of primary tumors and metastases from the NPK (Nkx3.1CreERT2/+ Ptenflox/flox KrasLSL-G12D/+ R26R-CAG-LSL-EYFP/+) prostate cancer mouse model
+PRJNA619953,1,terrestrial,"Metatranscriptome of Poplar roots inoculated with Lactarius deliciosus BPL912 from greenhouse in Champenoux, France - R-LdelTN1"
+PRJNA619954,1,terrestrial,"Metatranscriptome of Poplar roots inoculated with Lactarius deliciosus BPL912 from greenhouse in Champenoux, France - R-LdelTN2"
+PRJNA619955,1,terrestrial,"Metatranscriptome of Poplar roots inoculated with Lactarius deliciosus BPL912 from greenhouse in Champenoux, France - R-LdelTN3"
+PRJNA620097,1,terrestrial,"Metatranscriptome of Poplar roots inoculated with Lactarius populinus PMI044 from greenhouse in Champenoux, France - R-LpopOR1"
+PRJNA620099,1,terrestrial,"Metatranscriptome of Poplar roots inoculated with Lactarius populinus PMI044 from greenhouse in Champenoux, France - R-LpopOR3"
+PRJNA620318,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 1, Penicillin and Streptomycin"
+PRJNA620319,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 2, Penicillin and Streptomycin"
+PRJNA620320,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 1, Chloramphenicol"
+PRJNA620321,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 3, Chloramphenicol"
+PRJNA620322,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 1, Penicillin and Streptomycin"
+PRJNA620323,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 2, Penicillin and Streptomycin"
+PRJNA620324,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 1, Chloramphenicol"
+PRJNA620325,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 3, Chloramphenicol"
+PRJNA620326,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 1, Penicillin and Streptomycin"
+PRJNA620327,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 2, Penicillin and Streptomycin"
+PRJNA620328,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 1, Chloramphenicol"
+PRJNA620329,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 3, Chloramphenicol"
+PRJNA620330,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen2, Rep 1"
+PRJNA620331,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen2, Rep 2"
+PRJNA620332,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 1"
+PRJNA620333,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen2, Rep 3"
+PRJNA620334,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen2, Rep 1"
+PRJNA620335,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen2, Rep 2"
+PRJNA620336,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen2, Rep 3"
+PRJNA620337,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen6, Rep 2"
+PRJNA620338,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 1"
+PRJNA620339,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen6, Rep 3"
+PRJNA620340,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen6, Rep 1"
+PRJNA620341,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen6, Rep 2"
+PRJNA620342,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen9, Rep 1"
+PRJNA620343,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Alfalfa, Gen9, Rep 2"
+PRJNA620344,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 1"
+PRJNA620345,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Bagasse, Gen9, Rep 3"
+PRJNA620346,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Reed Canary Grass, Gen9, Rep 1"
+PRJNA620347,1,medical,"Metatranscriptome of enriched fungal communities from goat fecal pellet, Isla Vista, California, United States - Xylan, Gen9, Rep 3"
+PRJNA621302,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CR1"
+PRJNA621303,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CR2"
+PRJNA621304,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CR3"
+PRJNA621305,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CR4"
+PRJNA621306,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CG1"
+PRJNA621307,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CG2"
+PRJNA621308,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CG3"
+PRJNA621309,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CG4"
+PRJNA621310,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CF1"
+PRJNA621311,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CF2"
+PRJNA621312,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CF3"
+PRJNA621313,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CF4"
+PRJNA621314,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CA1"
+PRJNA621315,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CA2"
+PRJNA621316,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CA3"
+PRJNA621317,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CA4"
+PRJNA621318,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CX1"
+PRJNA621319,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CX2"
+PRJNA621320,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CX3"
+PRJNA621321,1,terrestrial,"Metatranscriptome of sheep gut fungus Caecomyces churrovis and Methanobacterium bryantii co-culture from California, United States - CX4"
+PRJNA709996,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 23.8 6"
+PRJNA709997,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 23.8"
+PRJNA709998,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 23.8 3"
+PRJNA709999,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 23.8 2"
+PRJNA710000,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 17.5"
+PRJNA710001,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 17.5 5"
+PRJNA710002,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 17.5 6"
+PRJNA710003,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 17.5 3"
+PRJNA710004,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 17.5 4"
+PRJNA710005,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX3 rt"
+PRJNA710006,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX3"
+PRJNA710007,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX3 6"
+PRJNA710008,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX3 2"
+PRJNA710009,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX3 3"
+PRJNA710084,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS6 I"
+PRJNA710085,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS6 II"
+PRJNA710086,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS6 III"
+PRJNA710087,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 2 I"
+PRJNA710088,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 2 II"
+PRJNA710089,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 2 III"
+PRJNA710090,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1.1 3a I"
+PRJNA710091,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1.1 3a II"
+PRJNA710092,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1.1 3a III"
+PRJNA710093,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS6 ECM I"
+PRJNA710094,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS6 ECM II"
+PRJNA710095,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS6 ECM III"
+PRJNA710096,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 2 ECM I"
+PRJNA710097,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 2 ECM II"
+PRJNA710098,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 2 ECM III"
+PRJNA710099,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1.1 3a ECM I"
+PRJNA710100,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1.1 3a ECM II"
+PRJNA710101,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1.1 3a ECM III"
+PRJNA710102,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS2 I"
+PRJNA710103,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS2 II"
+PRJNA710104,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - GUS2 III"
+PRJNA710105,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 3 I"
+PRJNA710106,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 3 II"
+PRJNA710107,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.1 3 III"
+PRJNA710108,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.2 2 I"
+PRJNA710109,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.2 2 II"
+PRJNA710110,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2.2 2 III"
+PRJNA710111,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS2 ECM I"
+PRJNA710112,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS2 ECM II"
+PRJNA710113,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - GUS2 ECM III"
+PRJNA710114,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 3 ECM I"
+PRJNA710115,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 3 ECM II"
+PRJNA710116,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.1 3 ECM III"
+PRJNA710117,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.2 2 ECM I"
+PRJNA710118,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.2 2 ECM II"
+PRJNA710119,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2.2 2 ECM III"
+PRJNA710120,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - pRR 2"
+PRJNA710121,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - pRR 5"
+PRJNA710122,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - pRR 6"
+PRJNA710123,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2 1"
+PRJNA710124,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2 2"
+PRJNA710125,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - MYC2 3"
+PRJNA710126,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1 3"
+PRJNA710127,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1 4"
+PRJNA710128,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 roots from Champenoux, France - JAM1 5"
+PRJNA710129,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - pRR 1 ECM"
+PRJNA710130,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - pRR 3 ECM"
+PRJNA710131,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - pRR 5 ECM"
+PRJNA710132,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2 2 ECM"
+PRJNA710133,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2 3 ECM"
+PRJNA710134,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - MYC2 5 ECM"
+PRJNA710135,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1 2 ECM"
+PRJNA710136,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1 3 ECM"
+PRJNA710137,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - JAM1 5 ECM"
+PRJNA710138,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - WT8"
+PRJNA710139,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - WT3"
+PRJNA710140,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - WT2"
+PRJNA710141,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - CTL3"
+PRJNA710142,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - CTL4"
+PRJNA710143,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - CTL2"
+PRJNA710144,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX1 5"
+PRJNA710145,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX1"
+PRJNA710146,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX1 3"
+PRJNA710147,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX1 2"
+PRJNA710148,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - OX1 6"
+PRJNA710149,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD5 5"
+PRJNA710150,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD5 6"
+PRJNA710151,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD5"
+PRJNA710152,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD5 3"
+PRJNA710153,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD5 4"
+PRJNA710205,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD2"
+PRJNA710206,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD2 8"
+PRJNA710207,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD2 3"
+PRJNA710208,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - KD2 2"
+PRJNA710209,1,terrestrial,"Metatranscriptome of Populus tremula X alba 717-1B4 inoculated with Laccaria bicolor S238N ECM root tips from Champenoux, France - 23.8 5"
+PRJNA734571,1,medical,B7 family molecule VSIG4 regulates intestinal anti-Enterohemorrhagic Escherichia coli immunity by altering gut flora diversity

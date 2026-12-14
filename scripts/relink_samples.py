@@ -58,6 +58,9 @@ from uuid import uuid4
 
 PROJECT_TYPES = ("bioproject_accession", "ena_study_accession", "sra_study_accession")
 PAPER_SOURCE = re.compile(r"identifier_scan|fulltext|pdf|supplement|text", re.I)
+# identifier sources of the bug chain (SAMEA digits read as NCBI UIDs): a
+# study holding a project only through these is not linked to its samples
+CHAIN_SOURCES = ("external_identifier_sequence_accession_resolution", "ncbi_biosample")
 PRJ = re.compile(r"^PRJ(?:NA|EB|DB)\d+$")
 KEPT_REANALYSIS = "reanalysis link kept"
 RUN_LEVELS = ("sequencing_run", "experiment_run")
@@ -183,12 +186,16 @@ def make_plan(conn, true_projects, foreign, drop_projects, not_owners):
             owner_ids = [o[2] for o in owners]
             citers = ({h[0] for h in hs if PAPER_SOURCE.search(h[1])} | sample_citers.get(acc, set())
                       | keep_link.get(acc, set())) - blk
+            # any other study holding the project, not through the chain (ENA,
+            # GOLD, a seed, without the primary flag): keeps its link, is
+            # never chosen as the new home
+            holders_ok = {h[0] for h in hs if h[1] not in CHAIN_SOURCES} - blk
             if owner_ids:
                 if (acc in foreign or home in blk) and home not in owner_ids:
                     new_home, kind = owner_ids[0], "rehome"
                 else:
                     new_home, kind = home, "prune"
-                keep = set(owner_ids) | citers | ({home} if kind == "prune" else set())
+                keep = set(owner_ids) | citers | holders_ok | ({home} if kind == "prune" else set())
                 keep -= blk
                 remove = {s for s in L if s not in keep and s != new_home}
                 if new_home != home or remove or new_home not in L:
@@ -202,8 +209,22 @@ def make_plan(conn, true_projects, foreign, drop_projects, not_owners):
                     counts["ok"] += 1
                 continue
             pj = next((p for p in P if PRJ.match(p)), P[0])
+            # Not foreign in the export and its home holds the project in some
+            # form (paper scan, GOLD/ENA without the primary flag): the home is
+            # its owner. Only links that are neither home nor citer go; no
+            # seed (106,549 such samples in the 2026-12-14 dry run).
+            if acc not in foreign and home not in blk and any(h[0] == home for h in hs):
+                remove = {s for s in L if s != home and s not in citers and s not in holders_ok}
+                if remove:
+                    plan.append(dict(accession=acc, entity_id=eid, kind="prune", from_home=home, to_home=home,
+                                     remove=" ".join(sorted(remove)),
+                                     keep=" ".join(sorted(set(L) - remove - {home})), project=pj))
+                    counts["prune_home_holds"] += 1
+                else:
+                    counts["ok_home_holds"] += 1
+                continue
             if pj in drop_projects:
-                remove = {s for s in L if s not in citers}
+                remove = {s for s in L if s not in citers and s not in holders_ok}
                 if remove and remove == set(L):
                     deletes.append(dict(accession=acc, entity_id=eid, studies=" ".join(sorted(L)),
                                         reason=f"non-marine project {pj}, no owner"))

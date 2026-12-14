@@ -1799,6 +1799,38 @@ sample and run it unlinks, and the tombstones stop refetching into those
 studies. Flaky test: test_taxonomic_assay fails about 2 in 5 runs with or
 without these changes.
 
+**Dry run 1 on the snapshot (2026-12-14, 30 s).** 1,144,956 accessions in
+scope, 491,137 sample entities (739,709 accessions with a tombstone).
+ok 341,512; rehome 4,121; prune 8,935; tombstone 255; delete_tombstoned
+1,601; delete_nonmarine 9,076; missing_owner 123,269 (2,356 projects).
+Deletes checked: all foreign or not in the export (resurrected); no own
+sample. Two rule errors found and fixed:
+1. missing_owner: 106,549 of 123,269 were own samples whose home holds the
+   project without the primary flag (paper scan, GOLD/ENA); the plan would
+   have seeded ~2,000 duplicate studies. Now: not foreign + home holds the
+   project in any form -> home is the owner, only wrong links go.
+2. Links of studies holding the sample's own project through a non-chain
+   source without the primary flag were cut (18S V9 Tara Pacific holds
+   PRJEB107967 via ena). Now kept; only CHAIN_SOURCES holders
+   (sequence_accession_resolution, ncbi_biosample) lose links. Same for the
+   non-marine branch (no delete when such a holder exists). Re-homing still
+   only to primary owners.
+Checked moves: Metabarcoding European coastal -> GenomeTrakr (582) is right
+(SAMN02389108's project PRJNA215355 is GenomeTrakr; FDA isolates; curation
+will drop the study). Prunes: Tara Pacific papers (Integrative omics
+framework 2,746, Porites host transcriptomics 1,153) lose chain links to
+other Tara Pacific projects' samples; SSU primer coverage paper (632) and
+the Rhizotypes GOLD hub (504) lose chain links.
+Drop list for no-owner projects: ENA titles for all 2,356
+(cluster/relink/project_titles_2026-12-14.csv, 2,328 with a title);
+non-marine title class and no watery word in title or description ->
+cluster/relink/drop_projects_2026-12-14.csv, 462 projects, 6,566 samples.
+Watery list widened after eelgrass (PRJNA731931) and Acropora
+(PRJNA639601) came out non-marine; all 462 read by hand: human/clinical,
+food pathogens, soil, plant roots, goat feces, permafrost, JGI tree-root
+and gut-fungus transcriptome series. 28 projects without an ENA title are
+seeded, not dropped.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

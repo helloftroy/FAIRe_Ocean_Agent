@@ -27,7 +27,7 @@ def _db(tmp_path: Path) -> Path:
     with Session(engine) as s:
         for sid, rel in (("STUDY-W", "relevant"), ("STUDY-X", "relevant"), ("STUDY-T", "relevant"),
                          ("STUDY-R", "relevant"), ("STUDY-G", "relevant"), ("STUDY-P", "relevant"),
-                         ("STUDY-O", "unknown"), ("STUDY-C", "relevant")):
+                         ("STUDY-O", "unknown"), ("STUDY-C", "relevant"), ("STUDY-V", "relevant")):
             s.add(Study(study_id=sid, title=sid, marine_relevance_status=rel))
         s.flush()
         ids = [
@@ -37,6 +37,8 @@ def _db(tmp_path: Path) -> Path:
             ("STUDY-G", "PRJNA7", "gold", True),                               # JGI study, one project per sample
             ("STUDY-P", "PRJEB5", "local_pdf_identifier_scan", False),         # paper: own data found in its text
             ("STUDY-O", "PRJEB5", "ena", True),                                # ENA seed study for the same project
+            ("STUDY-P", "PRJEB6", "europe_pmc_fulltext_identifier_scan", False),  # P's data, no primary holder
+            ("STUDY-V", "PRJNA2", "ena", False),                               # sibling study, ENA, not primary
         ]
         for sid, v, src, prim in ids:
             s.add(ExternalIdentifier(study_id=sid, identifier_type="bioproject_accession", identifier_value=v,
@@ -47,7 +49,7 @@ def _db(tmp_path: Path) -> Path:
                                      source=src))
         # entity, home, level, accession, parent, other links
         ents = [
-            ("E2", "STUDY-W", "sample", "SAMN2", None, ["STUDY-X", "STUDY-R"]),
+            ("E2", "STUDY-W", "sample", "SAMN2", None, ["STUDY-X", "STUDY-R", "STUDY-V"]),
             ("E2x", "STUDY-W", "experiment_run", "SRX2", "E2", []),
             ("E2r", "STUDY-W", "sequencing_run", "SRR2", None, []),       # legacy run: no parent
             ("E7", "STUDY-G", "sample", "SAMN7", None, []),
@@ -58,6 +60,7 @@ def _db(tmp_path: Path) -> Path:
             ("E9", "STUDY-W", "sample", "SAMN9", None, []),               # marine project, no owner yet
             ("E11", "STUDY-T", "sample", "SAMN11", None, ["STUDY-W"]),    # rehomed earlier, reanalysis kept
             ("E12", "STUDY-W", "sample", "SAMN12", None, ["STUDY-C"]),    # C's paper names the sample
+            ("E6", "STUDY-P", "sample", "SAMEA6", None, ["STUDY-X"]),     # own, home holds it by text scan only
         ]
         for eid, sid, lvl, acc, parent, others in ents:
             s.add(Entity(entity_id=eid, study_id=sid, entity_level=lvl, external_identifier=acc,
@@ -93,7 +96,8 @@ def _inputs(tmp_path: Path):
         w = csv.writer(fh)
         w.writerow(["accession", "projects"])
         for acc, p in (("SAMN2", "PRJNA2 SRP2"), ("SAMN7", "PRJNA7"), ("SAMEA5", "PRJEB5 ERP5"),
-                       ("SAMN8", "PRJNA8"), ("SAMN9", "PRJNA9"), ("SAMN11", "PRJNA2"), ("SAMN12", "PRJNA2")):
+                       ("SAMN8", "PRJNA8"), ("SAMN9", "PRJNA9"), ("SAMN11", "PRJNA2"), ("SAMN12", "PRJNA2"),
+                       ("SAMEA6", "PRJEB6")):
             w.writerow([acc, p])
     audit = tmp_path / "foreign.csv"
     with audit.open("w", newline="") as fh:
@@ -130,7 +134,7 @@ def test_plan_is_read_only_and_lists_each_case(tmp_path):
     plan = {r["accession"]: r for r in csv.DictReader(open(tmp_path / "plan" / "plan.csv"))}
     assert plan["SAMN2"]["kind"] == "rehome" and plan["SAMN2"]["to_home"] == "STUDY-T"
     assert set(plan["SAMN2"]["remove"].split()) == {"STUDY-W", "STUDY-X"}
-    assert plan["SAMN2"]["keep"] == "STUDY-R"                       # the citing paper
+    assert plan["SAMN2"]["keep"] == "STUDY-R STUDY-V"               # citing paper; non-chain holder
     assert "SAMN7" not in plan                                       # its home owns PRJNA7 as primary
     assert plan["SAMEA5"]["kind"] == "prune" and plan["SAMEA5"]["to_home"] == "STUDY-P"
     assert plan["SAMEA5"]["remove"] == "STUDY-X"
@@ -139,7 +143,9 @@ def test_plan_is_read_only_and_lists_each_case(tmp_path):
     deletes = {r["accession"]: r for r in csv.DictReader(open(tmp_path / "plan" / "deletes.csv"))}
     assert set(deletes) == {"SAMD1", "SAMN8"}
     missing = list(csv.DictReader(open(tmp_path / "plan" / "missing_projects.csv")))
-    assert [m["project"] for m in missing] == ["PRJNA9"]
+    assert [m["project"] for m in missing] == ["PRJNA9"]           # no seed for SAMEA6's PRJEB6
+    assert plan["SAMEA6"]["kind"] == "prune" and plan["SAMEA6"]["to_home"] == "STUDY-P"
+    assert plan["SAMEA6"]["remove"] == "STUDY-X"
     seeds = list(csv.DictReader(open(tmp_path / "plan" / "seeds_missing_projects.csv")))
     assert seeds[0]["seed_id"] == "relink-PRJNA9" and seeds[0]["bioproject_accession"] == "PRJNA9"
 
@@ -149,7 +155,8 @@ def test_apply_moves_sample_runs_facts_and_drops_wrong_links(tmp_path):
     _run(db, tmp_path, tmp_path / "a", "--apply")
     c = sqlite3.connect(db)
     assert _home(c, "E2") == "STUDY-T"
-    assert _links(c, "E2") == {"STUDY-T": "is_home_of", "STUDY-R": "shares_accession_with"}
+    assert _links(c, "E2") == {"STUDY-T": "is_home_of", "STUDY-R": "shares_accession_with",
+                               "STUDY-V": "shares_accession_with"}
     for run in ("E2x", "E2r"):                                       # child and legacy run both go along
         assert _home(c, run) == "STUDY-T"
         assert _links(c, run) == {"STUDY-T": "is_home_of"}
@@ -168,6 +175,7 @@ def test_apply_moves_sample_runs_facts_and_drops_wrong_links(tmp_path):
     # SAMN7 untouched; the paper keeps SAMEA5 as home, X's link goes
     assert _links(c, "E7") == {"STUDY-G": "is_home_of"}
     assert _home(c, "E5") == "STUDY-P" and _links(c, "E5") == {"STUDY-P": "is_home_of"}
+    assert _home(c, "E6") == "STUDY-P" and _links(c, "E6") == {"STUDY-P": "is_home_of"}
     # resurrected and non-marine samples deleted, with the legacy run
     for eid in ("ED", "EDr", "E8"):
         assert _home(c, eid) is None
