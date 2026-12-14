@@ -91,6 +91,7 @@ from fair_ocean_agent.extraction.text import (
     resolved_faire_fields_for_study,
 )
 from fair_ocean_agent.identity.deduplication import find_existing_study_by_identifier
+from fair_ocean_agent.identity.entity_linking import fact_touches_excluded_sample
 from fair_ocean_agent.identity.entity_linking import get_or_create_entity as _get_or_create_entity
 from fair_ocean_agent.identity.entity_linking import (
     get_or_create_entity_relationship as _get_or_create_entity_relationship,
@@ -372,8 +373,14 @@ def _persist_candidate_facts(
     entity via _materialize_candidate_entity first, so a fact tagged with
     a real entity_external_id (e.g. extraction/text.py's per-assay
     assay_tag) gets a real Entity + entity_id rather than landing as an
-    untethered study-wide fact."""
+    untethered study-wide fact.
+
+    A fact about a sample that curation took out of this study
+    (curation_exclusions) is skipped, entity and all (2026-12-14)."""
+    excluded_cache: dict = {}
     for fact in facts:
+        if fact_touches_excluded_sample(session, study_id, fact, excluded_cache):
+            continue
         entity = _materialize_candidate_entity(session, study_id, fact, internal_namespace=internal_namespace)
         entity_id = entity.entity_id if entity is not None else None
         kwargs = dict(
@@ -557,7 +564,12 @@ def _persist_source_and_facts(
     if already_recorded:
         return False, source
 
+    # a sample curation took out of this study is not fetched back into it
+    # (curation_exclusions; 2026-12-14, explore.md A2l)
+    excluded_cache: dict = {}
     for fact in adapter.extract_structured_facts(record):
+        if fact_touches_excluded_sample(session, study.study_id, fact, excluded_cache):
+            continue
         entity = _materialize_candidate_entity(session, study.study_id, fact)
         entity_id = entity.entity_id if entity is not None else None
         session.add(

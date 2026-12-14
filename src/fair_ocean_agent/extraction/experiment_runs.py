@@ -17,6 +17,7 @@ from fair_ocean_agent.database.enums import (
 )
 from fair_ocean_agent.database.models import Entity, EntityRelationship, RawFact
 from fair_ocean_agent.identity.entity_linking import get_or_create_entity as _get_or_create_entity
+from fair_ocean_agent.identity.entity_linking import sample_excluded_from_study
 
 DERIVATION_METHOD = "derived:legacy_sequencing_run_to_experiment_run"
 
@@ -136,6 +137,12 @@ def materialize_legacy_experiment_runs(session: Session, study_id: str) -> int:
         facts = list(session.scalars(select(RawFact).where(RawFact.entity_id == run.entity_id)))
         relevant = [fact for fact in facts if fact.fact_type_candidate in _EXPERIMENT_FACT_TYPES]
         if not relevant or not any(fact.fact_type_candidate in _ROW_ANCHOR_FACT_TYPES for fact in relevant):
+            continue
+
+        # A run of a sample that curation took out of this study: leave it.
+        # Rebuilding here brought 24,021 deleted samples back into the
+        # studies they were deleted from (2026-12-14, explore.md A2l).
+        if sample_excluded_from_study(session, study_id, _first_value(relevant, "sample_accession", "samp_name")):
             continue
 
         explicit_lib_id = _first_value(relevant, "lib_id", "library_name", "experiment_accession")

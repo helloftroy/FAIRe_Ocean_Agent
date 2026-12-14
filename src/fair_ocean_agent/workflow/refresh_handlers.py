@@ -55,6 +55,7 @@ from fair_ocean_agent.database.enums import (
     TaskType,
 )
 from fair_ocean_agent.database.models import ExternalIdentifier, RawFact, Source, Study, Task
+from fair_ocean_agent.identity.entity_linking import fact_touches_excluded_sample
 from fair_ocean_agent.identity.source_linking import create_source
 from fair_ocean_agent.logging_setup import get_logger
 from fair_ocean_agent.scheduling.watermarks import record_check
@@ -132,7 +133,12 @@ def _persist_refreshed_source_and_facts(
     if source_type == SourceType.PUBLICATION_API:
         _apply_publication_fields(source, adapter.parse_publication_fields(record))
 
+    excluded_cache: dict = {}
     for fact in adapter.extract_structured_facts(record):
+        # a sample curation took out of this study is not fetched back
+        # into it (curation_exclusions; 2026-12-14, explore.md A2l)
+        if fact_touches_excluded_sample(session, study.study_id, fact, excluded_cache):
+            continue
         entity_id = None
         if fact.entity_external_id:
             entity_id = _get_or_create_entity(

@@ -26,7 +26,63 @@ from fair_ocean_agent.database.enums import (
     SHAREABLE_ENTITY_LEVELS,
     SupportType,
 )
-from fair_ocean_agent.database.models import Entity, EntityRelationship, EntityStudy
+from fair_ocean_agent.database.models import CurationExclusion, Entity, EntityRelationship, EntityStudy
+
+# Curation decisions that take a sample out of one study (scripts/
+# apply_curation.py: deleted / unlinked; scripts/rehome_samples.py:
+# rehomed). The study named in the exclusion must not get the sample back.
+SAMPLE_EXCLUDING_ACTIONS = ("deleted", "unlinked", "rehomed")
+
+
+def sample_excluded_from_study(session: Session, study_id: str | None, accession: str | None) -> bool:
+    """True when curation took this sample accession out of this study
+    (curation_exclusions, level 'sample'). Checked before a sample is
+    created in, or linked to, a study again (2026-12-14, explore.md A2l:
+    MAP_FAIRE's legacy run materialization rebuilt 24,021 deleted samples
+    from leftover sequencing runs; discovery re-fetched samples into the
+    hub studies they were moved out of). Other studies are not affected:
+    the sample's own project study can still create or link it."""
+    if not study_id or not accession:
+        return False
+    return (
+        session.scalar(
+            select(CurationExclusion.curation_id)
+            .where(
+                CurationExclusion.level == "sample",
+                CurationExclusion.accession == accession,
+                CurationExclusion.study_id == study_id,
+                CurationExclusion.action.in_(SAMPLE_EXCLUDING_ACTIONS),
+            )
+            .limit(1)
+        )
+        is not None
+    )
+
+
+def fact_touches_excluded_sample(session: Session, study_id: str, fact, cache: dict | None = None) -> bool:
+    """For a candidate fact (sources/base.py RawFactCandidate or anything
+    with entity_level / entity_external_id / entity_links): True when the
+    fact's own entity, or a sample it links to, is a sample excluded from
+    `study_id`. The caller then skips the fact entirely -- storing it with
+    no entity would turn a sample's value into a study-wide one."""
+    accessions = []
+    if fact.entity_level == EntityLevel.SAMPLE and fact.entity_external_id:
+        accessions.append(fact.entity_external_id)
+    for link in getattr(fact, "entity_links", None) or ():
+        if link.entity_level == EntityLevel.SAMPLE and link.external_identifier:
+            accessions.append(link.external_identifier)
+    for accession in accessions:
+        key = (study_id, accession)
+        if cache is None or key not in cache:
+            excluded = sample_excluded_from_study(session, study_id, accession)
+            if cache is None:
+                if excluded:
+                    return True
+                continue
+            cache[key] = excluded
+        if cache[key]:
+            return True
+    return False
 
 
 def create_entity(

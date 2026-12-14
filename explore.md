@@ -1757,6 +1757,48 @@ study. Rule for the fix: keep a chain-source sample/run identifier on a
 study only if an entity with that accession is linked to the study after
 the relink; keep paper-scan identifiers (citations, reanalysis).
 
+**Fix (2026-12-14, written; dry run on the snapshot before queuing).**
+Code guard (identity/entity_linking.py): sample_excluded_from_study(study,
+accession) = a curation_exclusions row (level sample; deleted, unlinked or
+rehomed) for that pair; fact_touches_excluded_sample checks a candidate
+fact's own sample and linked samples. Applied in: workflow/handlers.py
+_persist_candidate_facts and the structured-adapter fact loop,
+workflow/refresh_handlers.py fact loop (the fact is skipped entirely:
+storing it without an entity would make a sample value study-wide), and
+extraction/experiment_runs.py materialize_legacy_experiment_runs (a run
+whose sample_accession is excluded is left alone). Other studies are not
+affected. Tests: tests/unit/test_excluded_sample_guard.py (7; the 3
+behaviour tests fail without the guard).
+scripts/relink_samples.py (replaces rehome_samples.py for this): per sample
+entity over all links. Owners = primary, non-paper holders not blocked
+and not in cluster/relink/not_owners (mOTUs); citers = paper-scan holders
+of the project or of the sample accession, plus kept reanalysis links.
+Re-home only audit-foreign samples or samples whose home is blocked; all
+others only lose links that are neither home, owner nor citer. Runs: by
+parent (two levels) and legacy runs by their sample_accession/samp_name
+fact. Facts move from the old home (else the first removed study holding
+some) when the new home has none; relationships of the old home move.
+Homes are set explicitly (apply_curation's unlink re-homed to
+min(study_id), which is how SAMD00013511 drifted). Every statement uses
+the entity index (`+study_id`; checked with EXPLAIN on all 50 statement
+shapes). Plan mode is read-only (immutable). Tests:
+tests/unit/test_relink_samples.py (5), plus an end-to-end run of
+cluster/db_steps/relink_2026-12-15.sh and the MAP_FAIRE worker on the
+test database: deleted samples stay deleted, moved runs get their
+experiment rebuilt in the owner study.
+Inputs: cluster/relink/true_projects_2026-12-14.csv (497,474 samples with
+ENA projects, both audit caches), not_owners_2026-12-14.csv; after the dry
+run: drop_projects_2026-12-14.csv and project_titles_2026-12-14.csv for
+the projects with no owner.
+Steps: relink_2026-12-15.sh (backup, pass 1, seeds, pass 2, emptied list,
+remap at the front), snapshot_after_relink_2026-12-15.sh (MAP_FAIRE until
+empty, copy to data/snapshots/fair_ocean_relink-2026-12-14.db).
+Not done on purpose: the ~3M chain-source run/sample identifiers are not
+bulk-deleted (most are a study's own); the relink removes the ones of each
+sample and run it unlinks, and the tombstones stop refetching into those
+studies. Flaky test: test_taxonomic_assay fails about 2 in 5 runs with or
+without these changes.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
