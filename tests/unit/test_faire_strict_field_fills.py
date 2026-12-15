@@ -128,3 +128,27 @@ def test_primer_sequence_from_name(monkeypatch):
 def test_placeholders_are_missing():
     term = ctf.load_checklist()["targetTaxonomicAssay"]
     assert ctf._correct_item(term, "not found")[0] == "missing: not provided"
+
+
+def test_515f_override_is_caporaso():
+    assert ctf._load_primer_table()[("515f", "forward")] == "GTGCCAGCMGCCGCGGTAA"
+    assert ctf._load_primer_table()[("515fy", "forward")] == "GTGYCAGCMGCCGCGGTAA"
+
+
+@pytest.mark.parametrize("row,want,flag", [
+    ({"targetTaxonomicAssay": "seawater metagenome", "assay_type": "metabarcoding",
+      "target_gene": "16S rRNA (SSU prokaryote)"}, "Bacteria | Archaea", "16S rRNA (SSU prokaryote)"),
+    ({"targetTaxonomicAssay": "teleost fishes", "assay_type": "metabarcoding",
+      "target_gene": "12S rRNA (SSU mitochondria)"}, "teleost fishes", None),
+    ({"targetTaxonomicAssay": "Porites lutea", "assay_type": "other: whole genome sequencing",
+      "target_gene": ""}, "", None),
+    ({"targetTaxonomicAssay": "", "assay_type": "metabarcoding",
+      "target_gene": "other: 16S rRNA"}, "", None),
+    ({"targetTaxonomicAssay": "", "assay_type": "metabarcoding",
+      "target_gene": "18S rRNA (SSU eukaryote) | COI"}, "Eukaryota | Metazoa", "18S rRNA (SSU eukaryote) | COI"),
+])
+def test_target_taxa(row, want, flag):
+    extras = {}
+    ctf.fix_target_taxa(row, extras, ctf.Log())
+    assert row["targetTaxonomicAssay"] == want
+    assert extras.get(ctf.TAXA_DEFAULT_FLAG) == flag

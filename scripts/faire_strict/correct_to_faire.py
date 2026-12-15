@@ -720,6 +720,7 @@ def sample_kind(new_row: dict[str, str], attrs: dict[str, str]) -> str:
 # runner-up; otherwise the name is ambiguous (515F: Caporaso vs Parada)
 # and the sequence stays missing. The filled value is marked in extras.
 _PRIMER_TABLE_FILE = Path(__file__).resolve().parent / "maps/primer_sequences.csv"
+_PRIMER_OVERRIDES_FILE = Path(__file__).resolve().parent / "maps/primer_overrides.csv"
 
 
 def _primer_name_key(name: str) -> str:
@@ -738,6 +739,12 @@ def _load_primer_table() -> dict[tuple[str, str], str]:
             if r.get("use", "").strip().lower() == "no":
                 continue
             if studies >= 2 and (studies / total >= 0.6 or studies >= 1.5 * runner_up):
+                table[(r["name_key"], r["direction"])] = r["sequence"]
+    # Decided by hand (maps/primer_overrides.csv, one row per decision with
+    # its reason): wins over the corpus vote.
+    if _PRIMER_OVERRIDES_FILE.exists():
+        with _PRIMER_OVERRIDES_FILE.open(newline="") as handle:
+            for r in csv.DictReader(handle):
                 table[(r["name_key"], r["direction"])] = r["sequence"]
     return table
 
@@ -802,6 +809,61 @@ def fill_assay_type(raw_row: dict[str, str], new_row: dict[str, str], log: Log) 
     if kinds:
         new_row["assay_type"] = LIST_SEPARATOR.join(kinds)
         log.change("projectMetadata", "assay_type", "R28b_assay_type_from_library_strategy", "(empty)", new_row["assay_type"])
+
+
+# --- R29 targetTaxonomicAssay (user decision 2026-12-15, A2n) -----------------
+# a) Drop BioSample organism names that are not a target taxon: NCBI's
+#    "... metagenome" labels (extraction/taxonomic_assay.py copies every
+#    sample's organism into this field).
+# b) A study with an assay_type and no PCR assay (shotgun, isolate,
+#    transcriptome) has no target taxon: the field is cleared.
+# c) Still empty in a PCR study: a default from the marker, marked in
+#    extras (targetTaxonomicAssay__default_from_marker = the marker used)
+#    and in changes_projectMetadata.csv, so it is never mistaken for what
+#    the paper says. Only markers with one clear group; the unresolved
+#    "other: 16S rRNA" and functional genes get no default.
+_MARKER_DEFAULT_TAXA = {
+    "16S rRNA (SSU prokaryote)": ("Bacteria", "Archaea"),
+    "23S rRNA (LSU prokaryote)": ("Bacteria", "Archaea"),
+    "18S rRNA (SSU eukaryote)": ("Eukaryota",),
+    "28S rRNA (LSU eukaryote)": ("Eukaryota",),
+    "ITS": ("Fungi",),
+    "COI": ("Metazoa",),
+    "12S rRNA (SSU mitochondria)": ("Vertebrata",),
+    "16S rRNA (LSU mitochondria)": ("Metazoa",),
+    "CytB": ("Vertebrata",),
+}
+_METAGENOME_ORGANISM = re.compile(r"metagenome$", re.I)
+TAXA_DEFAULT_FLAG = "targetTaxonomicAssay__default_from_marker"
+
+
+def fix_target_taxa(new_row: dict[str, str], extras: dict[str, str], log: Log) -> None:
+    col = "targetTaxonomicAssay"
+    if col not in new_row:
+        return
+    items = _split_items(new_row[col])
+    kept = [i for i in items if not _METAGENOME_ORGANISM.search(i)]
+    if len(kept) < len(items):
+        for i in items:
+            if i not in kept:
+                log.change("projectMetadata", col, "R29a_drop_metagenome_organism", i, "(removed)")
+        new_row[col] = LIST_SEPARATOR.join(kept)
+    assay = _split_items(new_row.get("assay_type", ""))
+    pcr_assay = any(a in ("metabarcoding", "targeted") for a in assay) or new_row.get("pcr_0_1") == "1"
+    if assay and not any(_empty(a) for a in assay) and not pcr_assay:
+        if new_row[col]:
+            log.change("projectMetadata", col, "R29b_no_pcr_assay_cleared", new_row[col], "(empty)")
+        new_row[col] = ""
+        return
+    if not pcr_assay or not _empty(new_row[col]):
+        return
+    genes = [g for g in _split_items(new_row.get("target_gene", "")) if not _empty(g)]
+    if not genes or not all(g in _MARKER_DEFAULT_TAXA for g in genes):
+        return
+    taxa = list(dict.fromkeys(t for g in genes for t in _MARKER_DEFAULT_TAXA[g]))
+    new_row[col] = LIST_SEPARATOR.join(taxa)
+    extras[TAXA_DEFAULT_FLAG] = LIST_SEPARATOR.join(genes)
+    log.change("projectMetadata", col, "R29c_default_from_marker", LIST_SEPARATOR.join(genes), new_row[col])
 
 
 # --- R18 durations -> ISO 8601 (fixed format PnYnMnWnDTnHnMnS) ----------------
@@ -1204,6 +1266,7 @@ def process_table(
                 if table == "projectMetadata":
                     fill_primer_sequences(new_row, extras, log)
                     fill_assay_type(row, new_row, log)
+                    fix_target_taxa(new_row, extras, log)
                 _fill_mandatory(table, new_row, terms, studies, extras.get("samp_category__sample_label", ""), log)
                 if table == "projectMetadata":
                     studies[new_row.get("internal_study_id", "")] = _assay_flags(new_row)

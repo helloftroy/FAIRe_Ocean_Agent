@@ -542,8 +542,13 @@ class CncbClient:
             follow_redirects=True,
             transport=transport,
             headers={
-                "User-Agent": "fair-ocean-agent-cncb-gsa-seed-discovery/0.1 (mailto:parkmhelen@gmail.com)",
+                # Generic client name (user decision 2026-12-15): CNCB does
+                # not require a contact address.
+                "User-Agent": "fair-ocean-agent-cncb-gsa-seed-discovery/0.1",
                 "Accept": "application/json,text/html,*/*",
+                # Without it NGDC serves Chinese pages and the English
+                # SAMPLE_FIELD_ALIASES match nothing (2026-12-15, explore.md A2m).
+                "Accept-Language": "en-US,en",
             },
         )
 
@@ -779,8 +784,10 @@ def parse_biosample_html(samc_accession: str, raw_html: str) -> dict:
     # pass preserves them without requiring a fragile page-specific DOM parser.
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", raw_html, re.IGNORECASE | re.DOTALL):
         cells = [strip_tags(cell) for cell in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.IGNORECASE | re.DOTALL)]
-        if len(cells) >= 2 and cells[0] and cells[1]:
-            attrs.setdefault(cells[0].rstrip(":"), cells[1])
+        # The first attribute shares its row with the "Attributes" header
+        # cell: key and value are always the last two cells.
+        if len(cells) >= 2 and cells[-2] and cells[-1]:
+            attrs.setdefault(cells[-2].rstrip(":"), cells[-1])
     source = {"labels": labels, "attributes": attrs, "html_text": text[:30000], "html_length": len(raw_html)}
     out = {"samc_accession": samc_accession, "source": source}
     for field, aliases in SAMPLE_FIELD_ALIASES.items():
