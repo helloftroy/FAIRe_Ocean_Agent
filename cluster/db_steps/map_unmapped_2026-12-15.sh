@@ -27,7 +27,8 @@ mapped = {s for (s,) in c.execute(
 in_flight = {s for (s,) in c.execute(
     "select distinct study_id from tasks where task_type = 'DISCOVER_IDENTIFIERS' "
     "and status in ('pending','retry_pending','claimed','running')")}
-studies = [s for (s,) in c.execute("select study_id from studies where canonical_status != 'merged'")
+studies = [s for (s,) in c.execute("select study_id from studies where canonical_status != 'merged' "
+                                                     "and marine_relevance_status != 'not_relevant'")
            if s not in mapped and s not in in_flight]
 with_facts = [s for s in studies
               if c.execute("select 1 from raw_facts where study_id = ? limit 1", (s,)).fetchone()]

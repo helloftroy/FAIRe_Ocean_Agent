@@ -11,8 +11,8 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from fair_ocean_agent.database.enums import SHAREABLE_ENTITY_LEVELS, TaskType
-from fair_ocean_agent.database.models import Entity, RawFact, Task
+from fair_ocean_agent.database.enums import RelevanceStatus, SHAREABLE_ENTITY_LEVELS, TaskType
+from fair_ocean_agent.database.models import Entity, RawFact, Study, Task
 from fair_ocean_agent.logging_setup import get_logger
 from fair_ocean_agent.mapping.faire import map_study_to_faire
 from fair_ocean_agent.workflow.settle_handlers import maybe_enqueue_settle_check
@@ -25,6 +25,13 @@ MAPPING_VERSION = "faire-mapping-v2-experiment-runs"
 
 
 def handle_map_faire(session: Session, task: Task) -> None:
+    # A study curated out (not_relevant: medical, terrestrial, engineered
+    # ...) is never exported, so it is never mapped either: large ones took
+    # hours (user decision 2026-12-15, explore.md A2q).
+    study = session.get(Study, task.study_id)
+    if study is not None and study.marine_relevance_status == RelevanceStatus.NOT_RELEVANT.value:
+        logger.info("study %s is not_relevant: MAP_FAIRE skipped", task.study_id)
+        return
     created = map_study_to_faire(session, task.study_id)
     logger.info("mapped %d FAIRe standardized value(s) for study %s", created, task.study_id)
 

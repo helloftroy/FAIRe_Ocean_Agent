@@ -1,0 +1,98 @@
+study_id,title,reason
+STUDY-53332806eecb4d47a9e8,Phaseolus vulgaris Raw sequence reads,crop plant genomics (Phaseolus)
+STUDY-42747c27214440a196d8,SNP discovery and genetic diversity assessment in a Brassica napus diversity panel using sequenced-based genotyping,crop plant genomics (Brassica)
+STUDY-18cc975449434292a179,Quercus lobata landscape genomics,tree genomics (Quercus)
+STUDY-d0aa235c59b64512a0c9,RAD-seq of 1000 Carya genomes,tree genomics (Carya)
+STUDY-9e25def7d35b4d1fa060,Variant discovery in a southern diversity panel of Panicum virgatum.,crop plant genomics (Panicum)
+STUDY-dbbb4b0bc8ca41f19b2c,Cornus florida cultivar:‘Appalachian Spring’ Genome sequencing and assembly,tree genome (Cornus)
+STUDY-f39360da57d14b2f8bc3,Genotype profiling of the global banana collection (ITC),crop plant genotyping (banana)
+STUDY-5b57b6d3f1934d5eb150,Alopecurus pratensis Raw sequence reads,grass reads (Alopecurus)
+STUDY-7ab0212a04e64a599ebe,Crested wheatgrass genotyping by sequencing,crop plant genotyping (wheatgrass)
+STUDY-676e34de4ce14af0adc4,Picea glauca Association Populations,tree genomics (Picea)
+STUDY-9c207c07ea934db08115,Citrus sinensis Transcriptome or Gene expression,crop plant transcriptome (Citrus)
+STUDY-c9ddfca4af7f,Microbial community of the bulk soil and rhizosphere of rice plants over its lifecycle,rice rhizosphere soil
+STUDY-4a7655b799574a309374,Genetic diversity of Isolates of the rice pathogenic fungus Fusarium fujikuroi from different geographic origin,rice pathogenic fungus isolates
+STUDY-f101604ecad9468c92b1,Changes in seed investment across time and space in high-Andean Compositae,high-Andean Compositae seeds
+STUDY-4767bbc5b065,Data subset for PAFTOL - Angiosperms,angiosperm phylogenomics (PAFTOL)
+STUDY-64a939fbf47b,"Plant leaf microbial community from Norwich, United Kingdom",plant leaf microbiome
+STUDY-dbdeb7de5c2641f2aeba,Effects of belowground microbial communities on plant performance differ between a colonising and mid-successional seagr,belowground communities and plant performance
+STUDY-19a8d00359094c70b5f5,MalariaGEN,MalariaGEN (human malaria parasites)
+STUDY-7c8b22e97a1449058c11,Whole_genome_sequencing_of_pathogenic_strains_of_Mycobacterium_abscessus,clinical Mycobacterium abscessus genomes
+STUDY-448725bac1694c159434,PulseNet Vibrio spp. Genome sequencing,PulseNet Vibrio (clinical/food surveillance)
+STUDY-be58fde779414054a825,GenomeTrakr Project: USDA - Food Safety and Inspection Service,GenomeTrakr USDA FSIS (food safety)
+STUDY-d8bbef96d7194a27997a,Relationship_of_MLST_structure_of_Escherichia_coli_species_to_genomic_organisation_complexity,Escherichia coli MLST
+STUDY-2ce621e4fcc44d2aa395,KPC Enterobacter sp.,KPC Enterobacter (clinical)
+STUDY-9aea850988e449ccb6fc,Exploring strain diversity of dominant human skin bacterial species using single-cell genome sequencing,human skin bacteria
+STUDY-fb01951892c2441896b4,Cervico-Vaginal Microbiome Dynamics Across HPV-Driven Lesion Stages in Moroccan Women,human cervico-vaginal microbiome
+STUDY-dd22feae36ae410e83d4,Dissecting effects of community context on a gut pathobiont in a model of childhood undernutrition,childhood undernutrition gut model
+STUDY-db61d2dd050e4b9783a1,Whole genome sequencing identifies determinants of C. difficile transmission and outcome,Clostridioides difficile transmission (clinical)
+STUDY-2f18578d0108,Human fecal microbial communities from the International Human Microbi,human fecal microbiome
+STUDY-a1f945956661,A simple 16S amplicon project for the effect of rifaximin on rectal mu,rectal microbiome (rifaximin)
+STUDY-17436b34f228,"Fecal viral communities from healthy individuals in Cork, Ireland",human fecal viral communities
+STUDY-2c1ff4b49b5b45a7a0ec,Sequencing_ancient_DNA_calculus_samples,ancient dental calculus
+STUDY-74fa7ac4449549d0bec4,Synthetic metagenome constructed from 51 human gut microbes,synthetic human gut community
+STUDY-dc697fc2d8174d5c87ac,Protozoan that is an intestinal parasite of humans and other mammals,human intestinal parasite
+STUDY-ede502e202cd4d5ba1af,The Variety of Transposition Behaviors Revealed by the High-Resolution Description of the Pseudomonas aeruginosa Saltovi,Pseudomonas aeruginosa genome (clinical lab)
+STUDY-3f85ea52bce24c6f81e9,Phage LeviOr01 ssRNA levivirus genome and sequence of Pseudomonas aeruginosa PcyII-10 carrier variants,Pseudomonas aeruginosa phage (lab)
+STUDY-61c5c3e1870a4664b0ba,"Therapeutic products for blood clot busting from an enzyme of Pseudomonas aeruginosa KU1 with better, safe properties",Pseudomonas aeruginosa enzyme (therapeutic)
+STUDY-e369fd5dcedb40e189a1,GRDI-AMR2 WP 1.4 Raw sequence reads,GRDI-AMR2 (agri-food AMR surveillance)
+STUDY-0ea3619758fa,"Kefir microbial communities from Teagasc Food Research Centre, Moorepark, Fermoy, Co. Cork, Ireland",kefir (food)
+STUDY-609ece46c89847248a88,Lactobacillus Multispecies,Lactobacillus multispecies (probiotic)
+STUDY-5ae99ff95e764c11b2ca,Cultured gut bacterial consortia from twins discordant for obesity modulate adiposity in gnotobiotic mice,human gut bacteria in gnotobiotic mice
+STUDY-4d8c9337f45e4b6b98ff,The mouse intestinal bacterial collection (miBC) represents a unique resource of cultivable bacteria isolates from mice ,mouse intestinal bacteria
+STUDY-fec94647f4654689ad67,Impacts of Season and Large Scale Storage on California Bovine Milk Bacterial Communities,bovine milk
+STUDY-813b9f7021c6439687e8,Extensive richness and novel taxa of sulfoquinovose-degrading bacteria in the cow rumen,cow rumen
+STUDY-647011cfaf814c708787,Rumen microbiome early life programming,rumen microbiome
+STUDY-e579a181690e,"A catalog of over 5,000 metagenome-assembled microbial genomes from th",rumen MAGs
+STUDY-c6039968cf5b414cabd1,Identifying microbial source tracking markers in animal gut and manure microbiomes,animal gut and manure
+STUDY-4939df5ba3f54a85ac92,Microbiome within feedlot watering bowls,feedlot watering bowls
+STUDY-60733b8712a146039378,Sarcophilus harrisii Milk Transcriptome,Tasmanian devil milk
+STUDY-8133614a3a5a4530a316,Meta-transcriptomics based study of tick virome,tick virome
+STUDY-5ab2529853c749e09952,Large-scale variation in wild great tit gut microbiome,great tit gut
+STUDY-4fe6de9e0129,Ant gut microbial communities from acacia ant from various locations i,ant gut
+STUDY-397715c13e384d4cae66,Phylogeny of fungus-farming ant Sericomyrmex,fungus-farming ant
+STUDY-0ba003f7e015470e8977,Bombyx mori transcriptome sequencing project,silkworm (Bombyx) transcriptome
+STUDY-f1d105a66d6f4e35a9a4,The 1KITE project: evolution of insects,1KITE insects
+STUDY-48f5acdb17eb427fa520,The 1KITE project: evolution of insects,1KITE insects
+STUDY-2f38263285254865bb75,The 1KITE project: evolution of insects,1KITE insects
+STUDY-d9b1676192e44e48a7ef,The 1KITE project: evolution of insects,1KITE insects
+STUDY-d3e7a9bf7ef748d8a714,The 1KITE project: evolution of insects,1KITE insects
+STUDY-5303cf6c15f349958ebd,The 1KITE project: evolution of insects,1KITE insects
+STUDY-695449cb60a944b0b0ef,soil metagenome Targeted loci environmental,soil metagenome
+STUDY-3bcb9528a2b84e61ab15,16S rRNA gene sequencing raw data of bacterial communities in paddy and non-paddy soils,paddy soils
+STUDY-231f0683f1dd49d59fe8,soil metagenome Raw sequence reads,soil metagenome
+STUDY-4da191354c934e01adac,Soil Metagenomics,soil metagenomics
+STUDY-fb1113f2e94f4aafb170,Global Studies of microbial diversity on Barren Soil,barren soil
+STUDY-b70a9761b7ff482f8bc7,"Impact of soil fissure status on microbial community in mining-disturbed area, the northern Shaanxi province.",mining-disturbed soil
+STUDY-8b775ae01c294414bd0b,Assessing the interaction effects of plant genotype and flooding frequency on soil prokaryotic communities,soil under plant genotype and flooding
+STUDY-e54d10028a4844f688ac,Habitat-dependent composition of bacterial and fungal communities in biological soil crusts from Oman.,biological soil crusts (Oman)
+STUDY-7a9e020577374b419288,Methanogenic response to long-term permafrost thaw is determined by paleoenvironment.,permafrost thaw
+STUDY-74ef5140a475459f8547,Glacier forefield soils Targeted Locus (Loci),glacier forefield soils
+STUDY-dedb54b80bbb4962a4b7,fungi communities on glacier retreat Raw sequence reads,glacier retreat soil fungi
+STUDY-be96578e381447f2b815,Microbial fingerprints of cropland,cropland
+STUDY-06deee1c406b,Forest soil microbial community from Canada,forest soil
+STUDY-2ec37d7d6aa44e0f84f4,Multi-omics for Understanding Climate Change (MUCC),MUCC (climate change soils)
+STUDY-c2209e725e654d16ba03,CLIMUSH: ITS Sequencing of North American Aerial Spore Mycobiome,aerial spore mycobiome (CLIMUSH)
+STUDY-ed75fd3de85041b4bc5d,Diverse recruitment to a geographically structured atmospheric microbiome,atmospheric microbes
+STUDY-0f3791610b9048c5835a,Wastewater alkalinity addition,wastewater alkalinity addition
+STUDY-0ddb3680c00549629b45,Impact of Solids Residence Time on Nutrient and Community Structure Dynamics of Algal-Bacterial Wastewater Treatment Sys,algal-bacterial wastewater treatment
+STUDY-c3eab5796c0b4b6d9c55,Sand sample from sand bioreactor treating high salt turkey processing wastewater,turkey processing wastewater bioreactor
+STUDY-4d298d55b4f946e786cd,bioreactor metagenome Raw sequence reads,bioreactor metagenome
+STUDY-b2b64ac2b889492385e5,Synthetic biofilm community for efficient phosphorus removal from high-salinity wastewater,high-salinity wastewater biofilm
+STUDY-e7b945bd340e41b191e2,Genome sequencing of the bacteriophage isolated from wastewater,wastewater bacteriophage
+STUDY-bb5b6b699ee5,Bacteria isolated from carboxylate platform fermentations inoculated with microbial communities from extreme environment,carboxylate platform fermentations
+STUDY-8ae31664faf64b878b85,Soda lake innocuated bioreactors,soda-lake-inoculated bioreactors
+STUDY-5e0147dac25c,Hydraulically fractured well fluid microbial communities from Ohio and,hydraulically fractured well fluids
+STUDY-f70c223f454d,AMD metagenome,acid mine drainage
+STUDY-a38ce17fa9c04459b9e5,"EMG produced TPA metagenomics assembly of the Hot spring microbial streamer communities from Conch Spring, Yellowstone N",terrestrial hot spring
+STUDY-21787e0cf9cf,Field study on drinking water samples from five utilities in eastern U,drinking water utilities
+STUDY-99b8bbc7809f,Genome sequencing of isolates from drinking water distribution system ,drinking water isolates
+STUDY-1d233de0abc2,Drinking water microbial communities from distribution system in Unite,drinking water distribution system
+STUDY-dde12dccd54e,Rhizotypes of plant-root fungal biome,plant-root fungal biome (Rhizotypes hub)
+STUDY-f2cb5f148bb7,Mycorrhizal fungal microbial communities from various locations for de,mycorrhizal fungi
+STUDY-c295122e917a47d99150,Actinobacteriophage sequencing,actinobacteriophage (soil isolates)
+STUDY-6c6eb104fef8,Human fecal microbial communities from various locations in three cont,human fecal (A2j)
+STUDY-4b415580cdd5,"Bird 10,000 Genomes (B10K) Project - Family phase",B10K bird genomes (A2j)
+STUDY-5aade0a26306,The gut microbiome facilitates pests to adapt to new hosts,moth gut (A2j)
+STUDY-dab200eebb6e41bbae97,The 1KITE project: evolution of insects,1KITE insects
+STUDY-03c20185335f4e53b998,The 1KITE project: evolution of insects,1KITE insects

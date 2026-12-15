@@ -49,7 +49,8 @@ def remap_all(session, label: str, dry_run: bool = False, commit_every: int = 20
     component with them (2026-11-12, new PDFs); None = every study."""
     with_facts = set(session.scalars(select(RawFact.study_id).distinct()))
     studies = sorted(
-        s for s in session.scalars(select(Study.study_id).where(Study.canonical_status != "merged"))
+        s for s in session.scalars(select(Study.study_id).where(Study.canonical_status != "merged",
+                                                          Study.marine_relevance_status != "not_relevant"))
         if s in with_facts and (only is None or s in only)
     )
     seen: set[str] = set()
