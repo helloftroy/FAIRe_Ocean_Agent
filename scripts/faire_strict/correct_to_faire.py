@@ -903,6 +903,27 @@ def _level_maps() -> dict[str, dict[str, str]]:
     return _LEVEL_MAPS
 
 
+def _fix_local_scale(new_row: dict[str, str], extras: dict[str, str], log: Log) -> None:
+    """R31b: a biome or material given as env_local_scale (marine pelagic
+    biome, ocean water, marine sediment ...) -> its feature (marine pelagic
+    zone, ocean, sea floor ...); the original stays in extras."""
+    col = "env_" + "local_scale"
+    local_map = _level_maps().get("local_from_biome", {})
+    if col not in new_row or not local_map:
+        return
+    out = []
+    for item in _split_items(new_row[col]):
+        m = _TERM_CURIE.search(item)
+        if m and m.group(1) in local_map and not item.lower().startswith("other:"):
+            new = local_map[m.group(1)]
+            log.change("sampleMetadata", col, "R31b_local_biome_or_material_to_feature", item, new)
+            extras.setdefault(f"{col}__original", new_row[col])
+            item = new
+        if item not in out:
+            out.append(item)
+    new_row[col] = LIST_SEPARATOR.join(out)
+
+
 def fix_broad_scale(new_row: dict[str, str], kind: str, extras: dict[str, str], log: Log) -> None:
     col = "env_broad_scale"
     if col not in new_row:
@@ -920,7 +941,14 @@ def fix_broad_scale(new_row: dict[str, str], kind: str, extras: dict[str, str], 
         if item not in out:
             out.append(item)
     new_row[col] = LIST_SEPARATOR.join(out)
-    if not _empty(new_row[col]) or kind in ("isolate or strain", "organism or tissue", "control"):
+    _fix_local_scale(new_row, extras, log)
+    if not _empty(new_row[col]):
+        return
+    if kind in ("isolate or strain", "organism or tissue", "control"):
+        # R32b (user decision 2026-12-15): no environment to name, so the
+        # sample kind, as "other: <kind>", instead of missing.
+        new_row[col] = f"other: {kind}"
+        log.change("sampleMetadata", col, "R32b_other_sample_kind", "(empty)", new_row[col])
         return
     biomes, media = [], []
     for item in _split_items(new_row.get("env_medium", "")):
@@ -934,6 +962,37 @@ def fix_broad_scale(new_row: dict[str, str], kind: str, extras: dict[str, str], 
         new_row[col] = LIST_SEPARATOR.join(biomes)
         extras[f"{col}__default_from_medium"] = LIST_SEPARATOR.join(media)
         log.change("sampleMetadata", col, "R32_broad_default_from_medium", LIST_SEPARATOR.join(media), new_row[col])
+        return
+    # R33: still empty -> the study's reviewed value (maps/study_env_curation.csv,
+    # one row per study with its reason; largest studies first, 2026-12-15).
+    for sid in new_row.get("internal_study_id", "").split("|"):
+        term = _study_curation().get((sid.strip(), col))
+        if term:
+            new_row[col] = term
+            extras[f"{col}__study_curation"] = sid.strip()
+            log.change("sampleMetadata", col, "R33_study_curation", sid.strip(), term)
+            return
+
+
+_STUDY_CURATION_FILE = Path(__file__).resolve().parent / "maps/study_env_curation.csv"
+_STUDY_CURATION: dict[tuple[str, str], str] | None = None
+
+
+def _study_curation() -> dict[tuple[str, str], str]:
+    global _STUDY_CURATION
+    if _STUDY_CURATION is None:
+        envo, cur, bad = _envo(), {}, []
+        with _STUDY_CURATION_FILE.open(newline="") as handle:
+            for r in csv.DictReader(handle):
+                hits = [c for c in envo.by_label.get(normalise_label(r["envo_label"]), []) if not envo.terms[c].deprecated]
+                if len(hits) != 1:
+                    bad.append(r["envo_label"])
+                    continue
+                cur[(r["study_id"], r["column"])] = f"{envo.terms[hits[0]].label} [{hits[0]}]"
+        if bad:
+            raise ValueError("maps/study_env_curation.csv labels that are not one live ENVO term: " + "; ".join(bad))
+        _STUDY_CURATION = cur
+    return _STUDY_CURATION
 
 
 # --- R29 targetTaxonomicAssay (user decision 2026-12-15, A2n) -----------------

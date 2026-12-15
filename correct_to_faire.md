@@ -784,6 +784,20 @@ samples or controls. env_local_scale is left as it is: most of its
 "outside FAIRe's class" values are valid ENVO features (ocean, coral reef,
 stream), which FAIRe's layer class does not cover.
 
+Additions (2026-12-15, user decisions): R31 map extended to ~60 features
+and materials (marine environment, coast, continental shelf, lagoon, kelp
+forest, ocean floor, lentic water body, polar tundra ecosystem ...);
+ambiguous ones stay (sediment, hot spring, surface water, university
+campus). R31b: a biome or material given as env_local_scale → its feature
+(marine pelagic biome → marine pelagic zone, ocean water → ocean, marine
+sediment → sea floor, marine coral reef biome → coral reef ...), original in
+extras. R32b: isolates, organism/tissue samples and controls with no broad
+scale get `other: <sample kind>`. R33: still empty → the study's reviewed
+biome in `maps/study_env_curation.csv` (one row per study with its reason;
+chosen from the largest studies with missing broad scale, by title;
+non-marine studies such as rumen, gut or insect projects are left for
+curation to remove), marked in extras (`env_broad_scale__study_curation`).
+
 ### R03 additions (2026-12-15)
 
 `not found` (our extraction's "the paper does not say"), `na`, `n/a`,

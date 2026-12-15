@@ -185,4 +185,16 @@ def test_broad_scale_level_and_default():
     assert extras["env_broad_scale__default_from_medium"] == "lake water [ENVO:04000007]"
     row = {"env_broad_scale": "", "env_medium": "seawater [ENVO:01001964]"}
     ctf.fix_broad_scale(row, "isolate or strain", {}, log)
-    assert row["env_broad_scale"] == ""
+    assert row["env_broad_scale"] == "other: isolate or strain"
+    row = {"env_broad_scale": "", LOCAL: "marine pelagic biome [ENVO:01000023] | coral reef [ENVO:00000150]",
+           "env_medium": ""}
+    ctf.fix_broad_scale(row, "environmental", {}, log)
+    assert row[LOCAL] == "marine pelagic zone [ENVO:00000208] | coral reef [ENVO:00000150]"
+
+
+def test_study_curation_fills_empty_broad_scale():
+    log, extras = ctf.Log(), {}
+    row = {"env_broad_scale": "", "env_medium": "", "internal_study_id": "STUDY-ae45ac2b0e06474b80e0"}
+    ctf.fix_broad_scale(row, "environmental", extras, log)
+    assert row["env_broad_scale"] == "marine pelagic biome [ENVO:01000023]"
+    assert extras["env_broad_scale__study_curation"] == "STUDY-ae45ac2b0e06474b80e0"

@@ -137,6 +137,14 @@ def _mark_stalled(session: Session, component: set[str]) -> None:
         )
     )
     logger.warning("component %s exceeded max_settle_check_generations; marked stalled", sorted(component))
+    # A stalled component is still mapped with what it has (2026-12-15,
+    # explore.md A2p): before this, a component that never settled never got
+    # MAP_FAIRE at all, and 217,235 exported samples of studies whose own
+    # discovery had completed showed no metadata. If the component settles
+    # later, _mark_settled_and_determine_roots queues MAP_FAIRE again.
+    for study_id in sorted(component):
+        if session.query(RawFact.fact_id).filter(RawFact.study_id == study_id).first() is not None:
+            enqueue_task(session, TaskType.MAP_FAIRE, study_id=study_id)
 
 
 def _mark_settled_and_determine_roots(session: Session, component: set[str]) -> None:

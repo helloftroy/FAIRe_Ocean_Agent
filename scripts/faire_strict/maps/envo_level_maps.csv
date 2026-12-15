@@ -44,3 +44,80 @@ broad_from_medium,stream water,freshwater stream biome,default: broad scale miss
 broad_from_medium,stream sediment,freshwater river biome,default: broad scale missing, medium is river or stream sediment
 broad_from_medium,fresh water,freshwater biome,default: broad scale missing, medium is fresh water
 broad_from_medium,pond water,freshwater lake biome,default: broad scale missing, medium is pond water
+broad_from_feature,marine environment,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea water environment,marine biome,feature given as broad scale: its biome
+broad_from_feature,marine hydrothermal vent,marine hydrothermal vent biome,feature given as broad scale: its biome
+broad_from_feature,coast,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea shore,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea coast,marine biome,feature given as broad scale: its biome
+broad_from_feature,coastal water body,marine biome,feature given as broad scale: its biome
+broad_from_feature,continental shelf,marine biome,feature given as broad scale: its biome
+broad_from_feature,intertidal zone,marine biome,feature given as broad scale: its biome
+broad_from_feature,mudflat,marine biome,feature given as broad scale: its biome
+broad_from_feature,beach,marine biome,feature given as broad scale: its biome
+broad_from_feature,archipelago,marine biome,feature given as broad scale: its biome
+broad_from_feature,oceanic island,marine biome,feature given as broad scale: its biome
+broad_from_feature,kelp forest,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea grass bed,marine biome,feature given as broad scale: its biome
+broad_from_feature,lagoon,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea ice,marine biome,material given as broad scale: its biome
+broad_from_feature,rocky reef,marine reef biome,feature given as broad scale: its biome
+broad_from_feature,reef,marine reef biome,feature given as broad scale: its biome
+broad_from_feature,ocean floor,marine benthic biome,feature given as broad scale: its biome
+broad_from_feature,sea floor,marine benthic biome,feature given as broad scale: its biome
+broad_from_feature,marine pelagic zone,marine pelagic biome,feature given as broad scale: its biome
+broad_from_feature,tidal watercourse,estuarine biome,feature given as broad scale: its biome
+broad_from_feature,lentic water body,freshwater lake biome,feature given as broad scale: its biome
+broad_from_feature,holomictic lake,freshwater lake biome,feature given as broad scale: its biome
+broad_from_feature,lake sediment,freshwater lake biome,material given as broad scale: its biome
+broad_from_feature,fen,freshwater biome,feature given as broad scale: its biome
+broad_from_feature,aquatic ecosystem,aquatic biome,feature given as broad scale: its biome
+broad_from_feature,water body,aquatic biome,feature given as broad scale: its biome
+broad_from_feature,alkaline salt lake,aquatic biome,feature given as broad scale: its biome (saline lake: not freshwater)
+broad_from_feature,saline water,aquatic biome,material given as broad scale: its biome
+broad_from_feature,polar tundra ecosystem,polar tundra biome,feature given as broad scale: its biome
+broad_from_feature,polar environment,polar biome,feature given as broad scale: its biome
+broad_from_feature,subpolar,subpolar biome,quality given as broad scale: its biome
+broad_from_feature,temperate,temperate biome,quality given as broad scale: its biome
+broad_from_feature,forest,forest biome,feature given as broad scale: its biome
+broad_from_feature,agricultural ecosystem,cropland biome,feature given as broad scale: its biome
+broad_from_feature,farm,cropland biome,feature given as broad scale: its biome
+local_from_biome,marine sediment,sea floor,material given as local scale: its feature
+local_from_biome,deep marine sediment,sea floor,material given as local scale: its feature
+local_from_biome,shallow marine sediment,sea floor,material given as local scale: its feature
+local_from_biome,marine mud,sea floor,material given as local scale: its feature
+local_from_biome,calcareous ooze,sea floor,material given as local scale: its feature
+local_from_biome,marine benthic biome,sea floor,biome given as local scale: its feature
+local_from_biome,marine neritic benthic zone biome,sea floor,biome given as local scale: its feature
+local_from_biome,coastal sea water,marine neritic zone,material given as local scale: its feature
+local_from_biome,neritic pelagic zone biome,marine neritic zone,biome given as local scale: its feature
+local_from_biome,ocean water,ocean,material given as local scale: its feature
+local_from_biome,seawater,ocean,material given as local scale: its feature
+local_from_biome,marine biome,ocean,biome given as local scale: its feature
+local_from_biome,marine coral reef biome,coral reef,biome given as local scale: its feature
+local_from_biome,tropical marine coral reef biome,coral reef,biome given as local scale: its feature
+local_from_biome,marine subtidal rocky reef biome,rocky reef,biome given as local scale: its feature
+local_from_biome,marine reef biome,reef,biome given as local scale: its feature
+local_from_biome,marine sponge reef biome,reef,biome given as local scale: its feature
+local_from_biome,marine pelagic biome,marine pelagic zone,biome given as local scale: its feature
+local_from_biome,oceanic pelagic zone biome,marine pelagic zone,biome given as local scale: its feature
+local_from_biome,oceanic epipelagic zone biome,marine photic zone,biome given as local scale: its feature
+local_from_biome,neritic epipelagic zone biome,marine photic zone,biome given as local scale: its feature
+local_from_biome,oceanic mesopelagic zone biome,marine mesopelagic zone,biome given as local scale: its feature
+local_from_biome,oceanic bathypelagic zone biome,marine bathypelagic zone,biome given as local scale: its feature
+local_from_biome,marine hadal zone biome,hadalpelagic zone,biome given as local scale: its feature
+local_from_biome,mediterranean sea biome,sea,biome given as local scale: its feature
+local_from_biome,temperate mediterranean sea biome,sea,biome given as local scale: its feature
+local_from_biome,estuarine water,estuary,material given as local scale: its feature
+local_from_biome,estuarine biome,estuary,biome given as local scale: its feature
+local_from_biome,estuarine mud,estuary,material given as local scale: its feature
+local_from_biome,freshwater lake biome,lake,biome given as local scale: its feature
+local_from_biome,lake sediment,lake bed,material given as local scale: its feature
+local_from_biome,small river biome,river,biome given as local scale: its feature
+local_from_biome,large river biome,river,biome given as local scale: its feature
+local_from_biome,river water,river,material given as local scale: its feature
+local_from_biome,mangrove biome,mangrove swamp,biome given as local scale: its feature
+local_from_biome,marine hydrothermal vent biome,hydrothermal vent,biome given as local scale: its feature
+local_from_biome,hydrothermally-influenced sediment,hydrothermal vent,material given as local scale: its feature
+local_from_biome,marine cold seep biome,cold seep,biome given as local scale: its feature
+local_from_biome,groundwater,aquifer,material given as local scale: its feature

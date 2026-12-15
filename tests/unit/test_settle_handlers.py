@@ -184,6 +184,36 @@ def test_handler_marks_stalled_after_max_generations(db_session, monkeypatch):
     assert db_session.query(RawFact).filter_by(fact_type_candidate="entity_component_stalled").count() == 1
 
 
+def test_stalled_component_is_still_mapped(db_session, monkeypatch):
+    """2026-12-15 (explore.md A2p): a component that never settles used to
+    get no MAP_FAIRE at all; its studies' fetched metadata never reached
+    the export."""
+    monkeypatch.setattr(
+        settle_handlers, "load_config", lambda: AppConfig(discovery=DiscoveryConfig(max_settle_check_generations=1))
+    )
+    study_a = _study(db_session, title="Study A")
+    study_b = _study(db_session, title="Study B")
+    entity = _shared_entity(db_session, study_a, [study_b])
+    db_session.add(RawFact(study_id=study_b.study_id, entity_id=entity.entity_id, raw_field_name="lat_lon",
+                           raw_value="1 N 2 E", fact_type_candidate="lat_lon", entity_level="sample",
+                           support_type="structured_source"))
+    db_session.add(
+        Task(task_type=TaskType.DISCOVER_IDENTIFIERS.value, study_id=study_b.study_id, status=TaskStatus.PENDING.value,
+             idempotency_key=f"test-in-flight-{study_b.study_id}")
+    )
+    db_session.commit()
+    task = enqueue_task(
+        db_session, TaskType.CHECK_COMPONENT_SETTLED, study_id=study_a.study_id,
+        idempotency_key=f"CHECK_COMPONENT_SETTLED:{study_a.study_id}:1",
+        payload={"last_component_snapshot": [], "generation": 1},
+    )
+    db_session.commit()
+    handle_check_component_settled(db_session, task)
+    db_session.commit()
+    mapped = {t.study_id for t in db_session.query(Task).filter_by(task_type=TaskType.MAP_FAIRE.value).all()}
+    assert study_b.study_id in mapped
+
+
 def test_reopen_flips_settled_members_back_to_pending(db_session):
     study_a = _study(db_session, title="Study A", entity_component_status=ComponentStatus.SETTLED.value)
     study_b = _study(db_session, title="Study B", entity_component_status=ComponentStatus.SETTLED.value)

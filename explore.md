@@ -2196,6 +2196,57 @@ layers would lose information. Possible later: biomes and materials given
 as local scale (marine coral reef biome, marine pelagic biome, ocean
 water, coastal sea water, marine sediment) -> features.
 
+### A2p. Unmapped studies, study curation, broad/local fixes (2026-12-15)
+
+**Field-gaps diagnostic back (data/audits/field_gaps_2026-12-15,
+diagnose_field_gaps.py on the relink snapshot).** The 222,853 exported
+samples with no metadata at all: 217,235 in studies whose
+DISCOVER_IDENTIFIERS completed and which have BioSample facts on their
+samples (Palmer LTER 39,635 sample facts), but no MAP_FAIRE task ever;
+3,817 in studies whose discovery went to manual review; 728 waiting for
+discovery; 312 cancelled; 49 with no sample facts at all. CNCB
+identifiers: 462. Cause: MAP_FAIRE is queued only when a study's
+connected component settles (settle_handlers.py); a component with any
+member still discovering is re-polled every 5 min up to 100 times, then
+marked stalled, and a stalled component never got MAP_FAIRE (the gap
+correct_to_faire.md noted in November). Fixes: _mark_stalled now queues
+MAP_FAIRE for every member with facts (test: test_stalled_component_is_
+still_mapped fails without it); db step map_unmapped_2026-12-15.sh queues
+MAP_FAIRE (remap_all.py --studies, front of the queue) for every
+non-merged study with facts, no completed/waiting MAP_FAIRE and no
+discovery in flight; snapshot_after_map_unmapped_2026-12-15.sh copies the
+database to data/snapshots/fair_ocean_mapped-2026-12-15.db after
+MAP_FAIRE drains. Several large ones are not marine (MalariaGEN, bovine
+milk, Phaseolus, Mycobacterium, PulseNet Vibrio): curation removes them
+once they have metadata.
+
+**Depth from papers.** The LLM extraction already searched full text for
+sampling depth (faire_fields.py "depth": below water/sediment/soil
+surface, surface sediment, top 2 cm, depth ranges), so a stated depth is
+likely already in. Environmental/host samples with metadata but no depth
+(test run): 129,412 in 2,629 studies; top 20 studies 30,716, top 50
+46,872, top 100 63,054 (49%). Not filled from titles; table of the
+largest: data/audits/field_audit_2026-12-15/study_depth_broad_gaps.csv
+(titles of 29 untitled studies from the ENA portal API).
+
+**Broad scale, largest studies (R33).** Missing broad scale for
+environmental/host samples with metadata: 94,784 in 1,592 studies; top 100
+hold 56,153 (59%). Read the top ~140 by title: 57 got a biome in
+maps/study_env_curation.csv (Tara Pacific, hydrothermal vents, Challenger
+Deep, CalCOFI, Great Lakes, reservoirs, corals, nudibranchs ...);
+non-marine ones (rumen, ant and bird gut, human feces, insects,
+angiosperms, C. difficile, drinking water) and mixed or unclear ones
+(8,000 MAGs from public metagenomes, Fish microbiota 101, DIVA, filter
+pore size, untitled HOLOB) left empty.
+
+**Test run totals (rules R30-R33, samples):** R30a 2,233; R30b 58,503;
+R30c 3,937; R31 feature/material -> biome 30,855; R31b local biome or
+material -> feature 28,778; R32 default from medium 36,473; R32b other:
+sample kind 43,153; R33 study curation 32,368. Broad scale after: ENVO in
+the biome class 231,451; outside it 6,725 (sediment 963, hot spring 635,
+surface water 564, wetland ecosystem 537, environmental material 441 ...);
+other 57,654 (incl. the 43,153 other: kind); missing 344,388.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
