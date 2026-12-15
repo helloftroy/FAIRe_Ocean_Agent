@@ -1902,6 +1902,44 @@ cluster/relink/foreign_after_relink_2026-12-15.csv (the 21,241 rows), to
 see for each kept home whether it holds the project as primary and from
 which source.
 
+**Diagnostic on the relink snapshot (data/audits/foreign_diagnosis_2026-12-15,
+classified.csv).** 21,241 samples, 10,131 projects, all found. Home =
+entities.study_id (not the export's first sorted id).
+| How the DB home holds the sample's project | Samples | Home studies |
+|---|---|---|
+| primary (gold 12,422; ena 8,017; mgnify 178) | 20,617 | 265 |
+| nobody holds the project (new ENA seed studies, mostly untitled) | 508 | 11 |
+| another study owns it, home does not | 45 | 3 |
+| only non-owner holders | 37 | 12 |
+| home holds it non-primary (repo 27, chain 5) or by paper only (2), no owner | 34 | 8 |
+So 97% are correctly homed; the audit flagged them because it compares
+one exported project_id per study. The paper cases were misreads too:
+PRJNA555783 is owned (gold, primary) by STUDY-3cc322248486, which is the
+DB home; the "Endemic, cosmopolitan" paper holds it by full-text scan and
+only links. PRJNA248394 is owned by GOLD STUDY-ffec1a27448a; the
+"Nitrogen and phosphorus" paper only cites it.
+Left (624): 45 in the wrong study (Tara Pacific 16S 18, lipase
+metagenomes 15, HEINCKE cruise HE431 12); 508 in new seed studies waiting
+for discovery; about 71 in non-marine studies (Bombyx, Bacillus anthracis,
+Toxoplasma, Cynoglossus) for curation. All go into one more relink pass
+before the final export.
+
+**Missing marker (target_gene), relink export.** All exported studies:
+16,175 of 19,060 have none; studies with samples 11,197 of 12,646, but
+9,357 of those have no publication (ENA seeds). Fulltext studies by
+assay_type (missing / has):
+| assay_type | missing | has |
+|---|---|---|
+| metabarcoding | 47 | 2,588 |
+| assay_type missing | 247 | 137 |
+| targeted | 33 | 36 |
+| shotgun metagenomics | 469 | 8 |
+| isolate or culture | 383 | 2 |
+| metatranscriptomics | 89 | 1 |
+Shotgun, isolate and metatranscriptome studies have no marker by design.
+The real gaps: 47 metabarcoding and 33 targeted studies with full text,
+and 247 with no assay_type at all.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
