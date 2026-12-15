@@ -1831,6 +1831,77 @@ food pathogens, soil, plant roots, goat feces, permafrost, JGI tree-root
 and gut-fungus transcriptome series. 28 projects without an ENA title are
 seeded, not dropped.
 
+**Relink run (job 97027, 2026-12-14/15).** Steps in order:
+rehome_fixup_2026-12-13 -> relink_2026-12-15 -> snapshot_after_relink_2026-12-15,
+all done, none failed.
+- Fixup pass 3: 5,108 non-marine samples deleted (202 projects); 93 moved;
+  39 waiting for 26 seeds; 64 studies emptied.
+- Relink pass 1 (live DB): ok 342,167; ok_home_holds 101,638; ok_unknown
+  33,002; prune 8,376; prune_home_holds 2,991; rehome 4,091;
+  delete_nonmarine 10,267; delete_tombstoned 1,507; tombstone 255;
+  ok_citer_only 8; missing_owner 12,337 (724 projects). 15,802 samples
+  changed, 45,041 run entities; links removed 21,657; deletes 11,774.
+  delete_nonmarine is 5,104 lower than dry run 2 because the fixup deleted
+  those samples first.
+- Pass 2 (after seeds were discovered): rehome 11,522, prune 18, links
+  removed 9,090, 0 deletes; missing_owner left 797 (478 projects).
+- 1,175 affected studies; 51 left with no sample
+  (data/audits/relink-2026-12-14/emptied_studies.csv). 41 are non-marine
+  (human gut, soil, sludge, isolate genomes, food). The marine ones lost
+  only side links; their samples stay with the project owner: Ocean
+  Sampling Day paper and OSD study (ERP009703, 162), Tara Pacific
+  sediment 16S (ERP189677 owned by another study, 219), Blanes Bay (3 ENA
+  projects, 500), BATS and whale carcass (1 each), alpha-glucans paper
+  (PRJNA230403, 499, moved to its new seed study), Montastraea cavernosa
+  (PRJEB18062, 6, to its seed study). The OSD and alpha-glucans papers held
+  those projects only through identifier chains, so they now export with
+  no samples.
+- Re-mapping: remap_all over 2,536 studies (388 components); 513
+  MAP_FAIRE moved to the front. Snapshot step drained all 2,586 pending
+  MAP_FAIRE (14:51 to 02:56 CST; one hub task took 5.5 h), 0 set aside;
+  snapshot data/snapshots/fair_ocean_relink-2026-12-14.db (57.3 GB).
+
+**Export faire_2026-12-relink (strict) vs the rehome export.**
+| | rehome | relink |
+|---|---|---|
+| sampleMetadata rows | 623,739 | 661,068 |
+| experimentRunMetadata rows | 568,307 | 608,662 |
+| exported studies (study_access) | 21,389 | 21,719 |
+| studies with samples | 11,912 | 13,081 |
+| no_publication / no_fulltext / fulltext | 14,150 / 2,074 / 5,165 | 14,476 / 2,078 / 5,165 |
+Samples: 14,682 gone, 52,011 new (discovery since 12-12, mostly ENA seed
+studies), 36,863 with a changed study list. Gone: 10,271 relink deletes,
+4,397 fixup deletes (12-12 drop list), 14 from STUDY-80f369f9beaf
+(PRJNA627197, not explained yet). None of the 11,774 relink deletes is
+exported (the exclusion guard held through MAP_FAIRE).
+
+**Per-sample audit (data/audits/sample_audit_relink/).** own 498,740;
+foreign 21,241 (rehome export: 50,798); unchecked 137,316; 284 studies
+with a foreign sample (357). The audit judges a sample by the single
+project_id each study exports and takes the first sorted study id as the
+home, so it cannot see multi-project ownership. Foreign samples by what
+the relink decided (foreign_classified.csv):
+| Group | Samples |
+|---|---|
+| relink kept the home (home holds the project) | 19,293 |
+| project still has no study (waiting for a seed) | 778 |
+| not in the relink input (fetched after the 12-12 audit) | 530 |
+| pruned, home kept, still flagged | 620 |
+| rehomed, flagged (first sorted id is not the new home) | 20 |
+Kept-home group by home type: GOLD studies 10,541 (148 studies, 4,399
+projects: one BioProject per sample, real ownership); paper studies
+6,466 (79 studies, about 129 projects); ENA project studies 2,286 (28
+studies, 41 projects). Some paper homes look like reused data, not
+the paper's own deposit: STUDY-1a54865d2803 (Endemic, cosmopolitan and
+generalist taxa) holds PRJNA555783, 803 samples; STUDY-cc677681ca8f
+(Nitrogen and phosphorus, own project PRJNA1062801) holds PRJNA248394
+(2014), 677 samples. STUDY-504a57710a18 (GOLD, simulated communities from
+a bacterial mixture, 514) is a mock community, for curation.
+Next: diagnose_foreign_samples.py on the relink snapshot with
+cluster/relink/foreign_after_relink_2026-12-15.csv (the 21,241 rows), to
+see for each kept home whether it holds the project as primary and from
+which source.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
