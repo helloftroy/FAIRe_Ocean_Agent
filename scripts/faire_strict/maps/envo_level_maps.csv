@@ -1,0 +1,46 @@
+rule,from_label,to_label,reason
+broad_from_feature,coral reef,marine coral reef biome,feature given as broad scale: its biome
+broad_from_feature,ocean,marine biome,feature given as broad scale: its biome
+broad_from_feature,sea,marine biome,feature given as broad scale: its biome
+broad_from_feature,marine sub-littoral zone,marine biome,feature given as broad scale: its biome
+broad_from_feature,seawater,marine biome,material given as broad scale: its biome
+broad_from_feature,ocean water,marine biome,material given as broad scale: its biome
+broad_from_feature,coastal sea water,marine biome,material given as broad scale: its biome
+broad_from_feature,marine sediment,marine benthic biome,material given as broad scale: its biome
+broad_from_feature,shallow marine sediment,marine benthic biome,material given as broad scale: its biome
+broad_from_feature,deep marine sediment,marine benthic biome,material given as broad scale: its biome
+broad_from_feature,lake,freshwater lake biome,feature given as broad scale: its biome
+broad_from_feature,freshwater lake,freshwater lake biome,feature given as broad scale: its biome
+broad_from_feature,lake water,freshwater lake biome,material given as broad scale: its biome
+broad_from_feature,fresh water,freshwater biome,material given as broad scale: its biome
+broad_from_feature,freshwater ecosystem,freshwater biome,feature given as broad scale: its biome
+broad_from_feature,river,freshwater river biome,feature given as broad scale: its biome
+broad_from_feature,river water,freshwater river biome,material given as broad scale: its biome
+broad_from_feature,stream,freshwater stream biome,feature given as broad scale: its biome
+broad_from_feature,estuary,estuarine biome,feature given as broad scale: its biome
+broad_from_feature,estuarine water,estuarine biome,material given as broad scale: its biome
+broad_from_feature,hydrothermal vent,marine hydrothermal vent biome,feature given as broad scale: its biome
+broad_from_feature,mangrove swamp,mangrove biome,feature given as broad scale: its biome
+broad_from_feature,cold seep,marine cold seep biome,feature given as broad scale: its biome
+broad_from_medium,seawater,marine biome,default: broad scale missing, medium is seawater
+broad_from_medium,ocean water,marine biome,default: broad scale missing, medium is ocean water
+broad_from_medium,coastal sea water,marine biome,default: broad scale missing, medium is coastal sea water
+broad_from_medium,sea ice,marine biome,default: broad scale missing, medium is sea ice
+broad_from_medium,marine snow,marine pelagic biome,default: broad scale missing, medium is marine snow
+broad_from_medium,marine sediment,marine benthic biome,default: broad scale missing, medium is marine sediment
+broad_from_medium,deep marine sediment,marine benthic biome,default: broad scale missing, medium is deep marine sediment
+broad_from_medium,shallow marine sediment,marine benthic biome,default: broad scale missing, medium is shallow marine sediment
+broad_from_medium,sea sand,marine benthic biome,default: broad scale missing, medium is sea sand
+broad_from_medium,marine mud,marine benthic biome,default: broad scale missing, medium is marine mud
+broad_from_medium,marine salt marsh sediment,marine salt marsh biome,default: broad scale missing, medium is salt marsh sediment
+broad_from_medium,mangrove biome sediment,mangrove biome,default: broad scale missing, medium is mangrove sediment
+broad_from_medium,mangrove biome soil,mangrove biome,default: broad scale missing, medium is mangrove soil
+broad_from_medium,estuarine water,estuarine biome,default: broad scale missing, medium is estuarine water
+broad_from_medium,estuarine mud,estuarine biome,default: broad scale missing, medium is estuarine sediment
+broad_from_medium,lake water,freshwater lake biome,default: broad scale missing, medium is lake water
+broad_from_medium,lake sediment,freshwater lake biome,default: broad scale missing, medium is lake sediment
+broad_from_medium,river water,freshwater river biome,default: broad scale missing, medium is river water
+broad_from_medium,stream water,freshwater stream biome,default: broad scale missing, medium is stream water
+broad_from_medium,stream sediment,freshwater river biome,default: broad scale missing, medium is river or stream sediment
+broad_from_medium,fresh water,freshwater biome,default: broad scale missing, medium is fresh water
+broad_from_medium,pond water,freshwater lake biome,default: broad scale missing, medium is pond water

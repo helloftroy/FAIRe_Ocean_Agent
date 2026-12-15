@@ -750,6 +750,40 @@ metatranscriptomics`; WGS of GENOMIC → `other: whole genome sequencing`;
 RNA-Seq of TRANSCRIPTOMIC → `other: transcriptomics`. Every kind with at
 least 10% of the runs is listed. Other strategies leave it missing.
 
+### R29: targetTaxonomicAssay (2026-12-15)
+
+a) BioSample organism names ending in "metagenome" are dropped (the
+pipeline copies every sample's organism into this field). b) A study whose
+assay_type is set and is not metabarcoding/targeted, and has no PCR, gets
+the field cleared. c) Still empty in a PCR study: a default group from the
+marker (16S/23S prokaryote → Bacteria | Archaea; 18S/28S → Eukaryota; ITS →
+Fungi; COI → Metazoa; 12S mitochondrial, CytB → Vertebrata; 16S
+mitochondrial → Metazoa), marked in extras
+(`targetTaxonomicAssay__default_from_marker`) and in the changes log. No
+default for unresolved "other: 16S rRNA" or functional genes. 515F: bare
+"515F" = Caporaso 2011 (`maps/primer_overrides.csv`, user decision).
+
+### R30: depth (2026-12-15)
+
+a) A sampling depth under an unmapped attribute name (sd_depth_m,
+depth_sample, sampling depth, depth_metre ...), in metres. b) Isolates and
+organism/tissue samples: empty depth → `not applicable`. c) A water sample
+that says "surface" (surface seawater, sea surface, surface layer, SRF) and
+gives no depth → 0 m, marked in extras (`depth__from_surface_wording`).
+Surface is not assumed without such wording.
+
+### R31 / R32: broad scale (2026-12-15)
+
+`maps/envo_level_maps.csv` (labels checked against ENVO at start). R31: an
+ENVO feature or material in env_broad_scale (coral reef, ocean, seawater,
+lake, estuary ...) → its biome; original kept in extras. R32: empty
+env_broad_scale and a clear medium (seawater, marine sediment, lake water,
+river water ...) → a default biome, marked in extras
+(`env_broad_scale__default_from_medium`). Not for isolates, organism/tissue
+samples or controls. env_local_scale is left as it is: most of its
+"outside FAIRe's class" values are valid ENVO features (ocean, coral reef,
+stream), which FAIRe's layer class does not cover.
+
 ### R03 additions (2026-12-15)
 
 `not found` (our extraction's "the paper does not say"), `na`, `n/a`,

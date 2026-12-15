@@ -46,7 +46,7 @@ from checklist import (  # noqa: E402
 )
 from geo import resolve_geo  # noqa: E402
 from env_vars import ALL_COLUMNS as ENV_VAR_COLUMNS, env_values  # noqa: E402
-from ontology import ENVO_BRANCH, load_envo, load_obi_sequencers, resolve_envo_tokens, resolve_instrument  # noqa: E402
+from ontology import ENVO_BRANCH, load_envo, load_obi_sequencers, normalise_label, resolve_envo_tokens, resolve_instrument  # noqa: E402
 
 csv.field_size_limit(10**9)
 
@@ -811,6 +811,131 @@ def fill_assay_type(raw_row: dict[str, str], new_row: dict[str, str], log: Log) 
         log.change("projectMetadata", "assay_type", "R28b_assay_type_from_library_strategy", "(empty)", new_row["assay_type"])
 
 
+# --- R30 depth (user decision 2026-12-15, A2o) --------------------------------
+# a) A sampling depth under an attribute name the mapping does not know
+#    (sd_depth_m, depth_sample, sampling depth, depth_metre ...): one number
+#    or a range, in metres (a bare number or "m"; other units left alone).
+# b) Depth does not apply to an isolate or strain or to an organism/tissue
+#    sample: an empty depth becomes "not applicable" (the sample kind says
+#    why).
+# c) A water sample whose medium, local scale, label or attributes say
+#    "surface" (surface seawater, sea surface, surface layer, SRF) and give
+#    no depth: 0 m, marked in extras (depth__from_surface_wording). Water
+#    samples with no such wording keep an empty depth: "surface" is not
+#    assumed (38,441 of 39,267 such samples had no hint at all).
+_DEPTH_NAMES = ("sd_depth_m", "depth_sample", "sampling depth", "sampling_depth", "depth_metre", "depth_meters",
+                "depth_m", "sample depth", "sample_depth", "depth (m)", "collection depth")
+_DEPTH_VALUE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(?:(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(m|meters?|metres?)?\s*$", re.I)
+_SURFACE = re.compile(r"\bsurface (sea)?water|\bsea surface\b|\bocean surface\b|\bsurface layer\b|\bsurface sample|\bsrf\b|"
+                      r"\bsurface water\b", re.I)
+_WATER_MEDIUM = re.compile(r"water|seawater|brine", re.I)
+DEPTH_COLS = ("minimumDepthInMeters", "maximumDepthInMeters")
+
+
+def fill_depth_before(row: dict[str, str], attrs: dict[str, str], extras: dict[str, str], log: Log) -> None:
+    """R30a and R30c, on the original row before correction."""
+    if not all(_empty(row.get(c, "")) for c in DEPTH_COLS) or not all(c in row for c in DEPTH_COLS):
+        return
+    for name in _DEPTH_NAMES:
+        m = _DEPTH_VALUE.match(attrs.get(name, ""))
+        if m:
+            low, high = m.group(1), m.group(2) or m.group(1)
+            row["minimumDepthInMeters"], row["maximumDepthInMeters"] = low, high
+            for c in DEPTH_COLS:
+                log.change("sampleMetadata", c, "R30a_depth_from_unmapped_attribute", f"({name})", "(source_unmapped)")
+            return
+    medium = row.get("env_medium", "")
+    text = " ".join([medium, row.get("env_" + "local_scale", ""), row.get("samp_category", ""),
+                     attrs.get("sample_name", ""), attrs.get("title", "")])
+    if _WATER_MEDIUM.search(medium) and "sediment" not in medium.lower() and _SURFACE.search(text):
+        row["minimumDepthInMeters"] = row["maximumDepthInMeters"] = "0"
+        extras["depth__from_surface_wording"] = "1"
+        for c in DEPTH_COLS:
+            log.change("sampleMetadata", c, "R30c_surface_wording_depth_0", "(empty)", "0")
+
+
+def depth_not_applicable(new_row: dict[str, str], kind: str, log: Log) -> None:
+    """R30b, after the sample kind is known."""
+    if kind not in ("isolate or strain", "organism or tissue"):
+        return
+    for c in DEPTH_COLS:
+        if c in new_row and _empty(new_row[c]):
+            new_row[c] = "not applicable"
+            log.change("sampleMetadata", c, "R30b_depth_not_applicable_for_kind", "(empty)", f"not applicable ({kind})")
+
+
+# --- R31 / R32 broad scale (user decision 2026-12-15, A2o) --------------------
+# maps/envo_level_maps.csv, labels checked against ENVO when the export
+# starts (same guard as envo_patterns.csv).
+# R31: an ENVO feature or material given as env_broad_scale (coral reef,
+#      ocean, seawater, lake ...) -> the biome it belongs to; the original
+#      stays in extras (env_broad_scale__original).
+# R32: env_broad_scale empty, env_medium one of a list of clear media
+#      (seawater, marine sediment, lake water ...) -> a default biome,
+#      marked in extras (env_broad_scale__default_from_medium = the medium).
+#      Not for isolates, organism/tissue samples or controls.
+_LEVEL_MAP_FILE = Path(__file__).resolve().parent / "maps/envo_level_maps.csv"
+_LEVEL_MAPS: dict[str, dict[str, str]] | None = None
+_TERM_CURIE = re.compile(r"\[(ENVO:\d+)\]\s*$")
+
+
+def _level_maps() -> dict[str, dict[str, str]]:
+    """{rule: {from curie: "label [ENVO:id]" of the biome}}"""
+    global _LEVEL_MAPS
+    if _LEVEL_MAPS is None:
+        envo = _envo()
+        maps: dict[str, dict[str, str]] = {}
+        bad = []
+        with _LEVEL_MAP_FILE.open(newline="") as handle:
+            for r in csv.DictReader(handle):
+                ids = []
+                for label in (r["from_label"], r["to_label"]):
+                    hits = [c for c in envo.by_label.get(normalise_label(label), []) if not envo.terms[c].deprecated]
+                    ids.append(hits[0] if len(hits) == 1 else None)
+                    if len(hits) != 1:
+                        bad.append(label)
+                if None not in ids:
+                    to = envo.terms[ids[1]]
+                    maps.setdefault(r["rule"], {})[ids[0]] = f"{to.label} [{to.curie}]"
+        if bad:
+            raise ValueError("maps/envo_level_maps.csv labels that are not one live ENVO term: " + "; ".join(bad))
+        _LEVEL_MAPS = maps
+    return _LEVEL_MAPS
+
+
+def fix_broad_scale(new_row: dict[str, str], kind: str, extras: dict[str, str], log: Log) -> None:
+    col = "env_broad_scale"
+    if col not in new_row:
+        return
+    envo, maps = _envo(), _level_maps()
+    items = _split_items(new_row[col])
+    out = []
+    for item in items:
+        m = _TERM_CURIE.search(item)
+        if m and not envo.in_branch(m.group(1), ENVO_BRANCH[col]) and m.group(1) in maps.get("broad_from_feature", {}):
+            new = maps["broad_from_feature"][m.group(1)]
+            log.change("sampleMetadata", col, "R31_broad_feature_to_biome", item, new)
+            extras.setdefault(f"{col}__original", new_row[col])
+            item = new
+        if item not in out:
+            out.append(item)
+    new_row[col] = LIST_SEPARATOR.join(out)
+    if not _empty(new_row[col]) or kind in ("isolate or strain", "organism or tissue", "control"):
+        return
+    biomes, media = [], []
+    for item in _split_items(new_row.get("env_medium", "")):
+        m = _TERM_CURIE.search(item)
+        biome = maps.get("broad_from_medium", {}).get(m.group(1)) if m else None
+        if biome:
+            media.append(item)
+            if biome not in biomes:
+                biomes.append(biome)
+    if biomes:
+        new_row[col] = LIST_SEPARATOR.join(biomes)
+        extras[f"{col}__default_from_medium"] = LIST_SEPARATOR.join(media)
+        log.change("sampleMetadata", col, "R32_broad_default_from_medium", LIST_SEPARATOR.join(media), new_row[col])
+
+
 # --- R29 targetTaxonomicAssay (user decision 2026-12-15, A2n) -----------------
 # a) Drop BioSample organism names that are not a target taxon: NCBI's
 #    "... metagenome" labels (extraction/taxonomic_assay.py copies every
@@ -1256,6 +1381,7 @@ def process_table(
                     _apply_env_vars(row, log)
                     attrs = parse_source_unmapped(row.get(SOURCE_UNMAPPED, ""))
                     fill_from_source_unmapped(row, attrs, log)
+                    fill_depth_before(row, attrs, extras, log)
                 _split_unit_pairs(table, row, terms, log)
                 new_row = {c: row.get(c, "") for c in out_cols if c in KEEP_EXTRA_COLUMNS}
                 for col in faire_cols:
@@ -1263,6 +1389,8 @@ def process_table(
                 if table == "sampleMetadata":
                     extras[SAMPLE_KIND] = sample_kind(new_row, attrs)
                     log.kinds[extras[SAMPLE_KIND]] += 1
+                    depth_not_applicable(new_row, extras[SAMPLE_KIND], log)
+                    fix_broad_scale(new_row, extras[SAMPLE_KIND], extras, log)
                 if table == "projectMetadata":
                     fill_primer_sequences(new_row, extras, log)
                     fill_assay_type(row, new_row, log)

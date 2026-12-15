@@ -2132,10 +2132,69 @@ genome 12,760; control 1,852; MAG or bin 1,785. Missing coordinates by
 kind: no source metadata 249,502, environmental 59,262, isolate 32,164,
 organism/tissue 19,231, host-associated 5,597.
 
-Open: 515F; targetTaxonomicAssay still carries 4,700 BioSample organism
-names ("seawater metagenome", species of isolates) by design
-(extraction/taxonomic_assay.py); the user asked whether it should stay
-unfilled.
+Decided 2026-12-15 (user): bare "515F" = Caporaso sequence
+(maps/primer_overrides.csv; 224 cells); targetTaxonomicAssay gets a
+clearly marked default from the marker (R29); CNCB crawler uses a generic
+client name (no contact address; CNCB does not require one, the code runs
+the same). Test run: R29a dropped 6,205 "... metagenome" names, R29b
+cleared 755 values in non-PCR studies, R29c set 1,862 defaults (Bacteria |
+Archaea 823, Eukaryota 378, Fungi 195, Vertebrata 188, Metazoa 158);
+targetTaxonomicAssay: 4,855 value, 1,123 missing, 14,708 empty (non-PCR).
+
+### A2o. Depth and broad/local scale audit and fixes (2026-12-15)
+
+Test run of the strict step (rebuilt pre-strict copy, as in A2n).
+Data scripts: scratchpad depth_audit.py, env_audit.py; rows in
+data/audits/field_audit_2026-12-15/depth_rows.csv.gz.
+
+**Depth (minimumDepthInMeters / maximumDepthInMeters, FAIRe "R").**
+202,950 of 661,068 samples have a depth. Missing by kind: no source
+metadata 249,502; environmental 113,282; isolate or strain 33,522;
+organism or tissue 24,886; host-associated 21,908; single-cell genome
+12,715; control 1,186; MAG 1,117. Environmental + host-associated missing
+by medium: water 39,267; unmapped medium 28,244; medium missing 23,997;
+sediment 18,164; other terms 16,667. Water samples without depth: 478 say
+"surface" in medium/local/label, 348 give a number or DCM, 38,441 give no
+hint, so "surface" is not assumed. 3,043 of 4,914 environmental/host
+studies have no depth on any sample; the papers' env-var text mentions
+depth for only 2,760 samples (47 studies), so filling those needs a new
+paper extraction pass for sampling depth. Unmapped depth names:
+sd_depth_m 1,630, depth_sample 381, sampling depth 102, depth_metre 110
+(sediment depth, depth_cmbsf, height/elevation names left alone).
+Fixes (R30, correct_to_faire.md): a) unmapped depth names 2,233 samples;
+b) not applicable for isolates and organism/tissue 58,503; c) surface
+wording -> 0 m, marked, 3,937 samples.
+
+**Broad scale.** Missing 423,519 (no source metadata 249,502;
+environmental 120,528; organism/tissue 28,063; isolate 14,531;
+host-associated 10,724). Non-standard: 36,848 samples carry an ENVO term
+outside the biome class (coral reef 6,900; ocean 4,217; marine sediment
+2,901; seawater 2,789; coastal sea water 1,799; freshwater ecosystem
+1,197; lake 977; sediment 963 ...), 14,501 "other" (Host-associated 3,091,
+"15" 1,340, Free-living 1,045, subsurface 988, enrichment culture
+biofilms, mock, Control ...). Environmental/host samples missing broad
+scale: 131,252, of which the medium is seawater 14,710, marine sediment
+8,031, sediment 4,739, lake water 3,699, river water 3,175, deep marine
+sediment 2,670. 1,865 of 4,914 environmental/host studies have no broad
+scale on any sample. Fixes: R31 feature/material -> biome 26,339 samples
+(marine biome 10,465, marine coral reef biome 6,900, marine benthic biome
+3,804, freshwater biome 2,027, freshwater lake biome 1,345 ...); R32
+marked default from the medium 36,473 (marine biome 15,971, marine benthic
+biome 10,717, freshwater lake biome 5,275, freshwater river biome 3,529
+...). Map: maps/envo_level_maps.csv.
+
+**Local scale.** Missing 441,483 (environmental/host 147,094; 18,527 of
+those have a broad scale). In FAIRe's layer class 53,729; ENVO outside it
+108,942 (ocean 5,687, coral reef 4,841, marine sediment 4,501, mudflat
+4,229, intertidal zone 3,779, stream 3,668, freshwater lake 3,129, estuary
+3,083, mangrove swamp 2,891, coastal sea water 2,775, marine coral reef
+biome 2,655, research facility 2,637, marine pelagic biome 2,361 ...);
+other 32,629 (animal-associated habitat 9,552, Animal corpus 1,389,
+"1000005" 1,340, microbial community [PCO] 1,310, Animal (saline) 1,154
+...). Left as is: the features are valid ENVO terms; mapping them to
+layers would lose information. Possible later: biomes and materials given
+as local scale (marine coral reef biome, marine pelagic biome, ocean
+water, coastal sea water, marine sediment) -> features.
 
 ### W2. Program or expedition filter on the website (2026-12-12)
 

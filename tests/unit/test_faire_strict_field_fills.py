@@ -152,3 +152,37 @@ def test_target_taxa(row, want, flag):
     ctf.fix_target_taxa(row, extras, ctf.Log())
     assert row["targetTaxonomicAssay"] == want
     assert extras.get(ctf.TAXA_DEFAULT_FLAG) == flag
+
+
+def test_depth_rules():
+    log, extras = ctf.Log(), {}
+    row = {"minimumDepthInMeters": "", "maximumDepthInMeters": "", "env_medium": "seawater"}
+    ctf.fill_depth_before(row, {"sd_depth_m": "5-10"}, extras, log)
+    assert (row["minimumDepthInMeters"], row["maximumDepthInMeters"]) == ("5", "10")
+    row = {"minimumDepthInMeters": "", "maximumDepthInMeters": "", "env_medium": "surface seawater"}
+    ctf.fill_depth_before(row, {}, extras, log)
+    assert row["minimumDepthInMeters"] == "0" and extras["depth__from_surface_wording"] == "1"
+    row = {"minimumDepthInMeters": "", "maximumDepthInMeters": "", "env_medium": "surface sediment"}
+    ctf.fill_depth_before(row, {"depth_sample": "3 cm"}, {}, log)
+    assert row["minimumDepthInMeters"] == ""  # cm and sediment: left alone
+    row = {"minimumDepthInMeters": "", "maximumDepthInMeters": "missing: not provided"}
+    ctf.depth_not_applicable(row, "organism or tissue", log)
+    assert row["minimumDepthInMeters"] == row["maximumDepthInMeters"] == "not applicable"
+    row = {"minimumDepthInMeters": "", "maximumDepthInMeters": ""}
+    ctf.depth_not_applicable(row, "environmental", log)
+    assert row["minimumDepthInMeters"] == ""
+
+
+def test_broad_scale_level_and_default():
+    log, extras = ctf.Log(), {}
+    row = {"env_broad_scale": "coral reef [ENVO:00000150]", "env_medium": ""}
+    ctf.fix_broad_scale(row, "environmental", extras, log)
+    assert row["env_broad_scale"] == "marine coral reef biome [ENVO:01000049]"
+    extras = {}
+    row = {"env_broad_scale": "missing: not provided", "env_medium": "lake water [ENVO:04000007]"}
+    ctf.fix_broad_scale(row, "environmental", extras, log)
+    assert row["env_broad_scale"] == "freshwater lake biome [ENVO:01000252]"
+    assert extras["env_broad_scale__default_from_medium"] == "lake water [ENVO:04000007]"
+    row = {"env_broad_scale": "", "env_medium": "seawater [ENVO:01001964]"}
+    ctf.fix_broad_scale(row, "isolate or strain", {}, log)
+    assert row["env_broad_scale"] == ""
