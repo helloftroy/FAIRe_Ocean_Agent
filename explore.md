@@ -1940,6 +1940,114 @@ Shotgun, isolate and metatranscriptome studies have no marker by design.
 The real gaps: 47 metabarcoding and 33 targeted studies with full text,
 and 247 with no assay_type at all.
 
+**Will discovery undo the relink?** No for what was fixed: samples
+curation or the relink took out of a study carry a curation_exclusions
+record, and discovery, refresh and MAP_FAIRE skip them for that study
+(guard checked before the job ran). Chain identifiers are no longer
+resolved again (_NOT_RESOLVED_AGAIN_SOURCES). Still open for new studies:
+handle_discover_identifiers resolves every BioProject a study holds,
+including ones found by full-text scan; if no study owns that project yet,
+its samples are created with the citing paper as home (first fetcher wins)
+and stay there when the project's own study appears later. Citation
+discovery (711,333 DISCOVER_CITING_STUDIES pending at the snapshot) adds
+exactly such papers. The final relink pass catches these; it needs
+true projects for the new samples (lookup) before it runs.
+
+### A2m. Field audit: why marker, coordinates, location, environment and target fields are missing (2026-12-15)
+
+Export faire_2026-12-relink (strict), 661,068 sample rows, 19,060 studies
+in projectMetadata. Scratch outputs in data/audits/field_audit_2026-12-15/
+(samples.txt, sample_kind.csv.gz, bare_samples.csv.gz, study_fields.csv).
+
+**Sample fields (value / other / not applicable / missing).**
+| Field | value | other | n/a | missing |
+|---|---|---|---|---|
+| decimalLatitude | 291,629 | 0 | 693 | 368,746 |
+| geo_loc_name | 325,874 | 8,332 | 3,030 | 323,832 |
+| env_broad_scale | 155,345 | 54,926 | 21,350 | 429,447 |
+| env_medium | 184,486 | 134,444 | 27,606 | 314,532 |
+By study access, missing coordinates: fulltext 70,739 of 260,353;
+no_fulltext 40,805 of 61,695; no_publication 257,202 of 339,020. By
+source, 267,637 of the missing coordinates are in studies added since
+12-04 (ENA seeds).
+
+**1. Bare samples (largest cause).** 222,853 samples have no filled
+field at all (not even eventDate or geo_loc_name) and no unmapped source
+attribute. 5,725 studies hold them; 5,633 of those are entirely bare
+(median 1 sample, max 1,598). 4,910 of the 5,725 are ENA community seeds
+(seed row has bioproject_accession and sra_study_accession). 200,268
+have run rows (lib_id, seq_run_id) but no file names. Prefixes: SAMN
+148,883, SAMEA 55,835, SAMD 14,348. By access: no_publication 186,173,
+no_fulltext 35,026, fulltext 1,654. Not the 300-sample cap (3 partly-bare
+studies stop at 300). Cause unknown from the export: BioSample attributes
+were never fetched or never mapped. Diagnostic:
+scripts/explore/diagnose_field_gaps.py on the relink snapshot.
+
+**2. Sample types without the fields by nature.** Of samples with
+attributes: isolates/strains 37,578 (86% no coordinates), organism tissue
+32,748 (57%), MAGs/bins 14,971 (0.2%: they carry their source sample's
+fields). CNCB GSA (SAMC) 22,360 samples: 0 source attributes (CNCB
+BioSample attributes are never fetched; only paper-extracted fields).
+
+**3. Mapping gaps (values present, not used).**
+- Coordinates in unmapped keys: 3,150 samples ("latitude start" 2,574,
+  "latitude end", "lat", "latitude and longitude", "lat-lon",
+  "sampling event, start, latitude"). Alias table covers
+  "sampling event, latitude, start" but not these spellings.
+- geo_loc_name: 31,311 samples have coordinates and no geo_loc_name
+  (could be derived from coordinates: country or sea). 69,548 have
+  geo_loc_name and no coordinates (not fixable from data). 8,332 "other"
+  (country names not matched). Unmapped keys with a location: 5,140
+  (sd_location, sampling site, collection_location, "geographic location,
+  country and/or sea" with commas; physical_specimen_location and
+  birth_location are not sampling locations).
+- env_medium "other": 134,444 rows, 11,196 distinct values (top 50 = 47%,
+  top 200 = 69%, top 500 = 82%) in 2,591 studies. Top: water 17,370,
+  mangrove wetland sediment 5,001, organic material feature 3,098, river
+  surface water 2,376, coral 1,785, trench sediment 1,646, mucus 1,580,
+  "2225" 1,340 (a number in the field), marine 1,232.
+- env_broad_scale "other": 54,926 rows, 1,389 distinct (top 50 = 71%, top
+  100 = 83%, top 200 = 93%) in 668 studies. Top: mangrove wetland 6,932,
+  host-associated 3,091, aquatic 2,792, small lake biome 2,327, water,
+  trench sediment, "15" 1,340, large lake biome, deep-sea sediment.
+- Checked: these are not old ENVO labels (ENVO 2021-05, 2023-02, 2024-07
+  label and exact-synonym tables match about 1,700 of 277,000 "other"
+  tokens, nearly all "tissue" -> tissue paper and "sea water" -> ocean
+  water in the wrong branch). They are free text and GOLD vocabulary.
+  maps/envo_manual.csv has 19 rows. These rules run at export
+  (scripts/faire_strict), so map changes need only a new export.
+- Unmapped env keys on samples with the field missing: "environmental
+  material label" 5,272, empo_3 943-1,392, "gold ecosystem
+  classification" 5,698 (broad scale). "environment (biome)/(material)/
+  (feature)" appear on about 20,000 samples, but those mostly have the
+  field from another attribute.
+
+**Study fields (full-text studies with samples, 2,408).**
+| assay_type group | studies | target_gene | target_subfragment | primer seq | primer name |
+|---|---|---|---|---|---|
+| metabarcoding/targeted | 1,309 | 98% | 79% | 54% | 82% |
+| assay_type missing | 277 | 44% | 36% | 30% | 41% |
+| shotgun/isolate/other | 822 | 1% | 0% | 0% | 0% |
+- target_gene missing in only 30 metabarcoding studies; subfragment
+  missing in 249; primer sequence missing in 600, mostly where the name
+  is known (515F 192 studies, 341F 62, 27F 53, 338F 36, 515f 35,
+  TAReuk454FWD1 35, mlCOIintF 30, 515F-Y 24, ITS1F, MiFish-U, 1389F ...;
+  "of", "and" parsed as names). A reviewed primer name -> sequence table
+  would fill most.
+- assay_type missing in 277 full-text studies: 44% have a target_gene
+  (so metabarcoding), the rest need library_strategy (ENA AMPLICON vs WGS),
+  which rules.py leaves unmapped on purpose.
+- targetTaxonomicAssay: fill_summary counts 9,219 values (44.6%), but
+  4,700 are BioSample organism names ("seawater metagenome", "marine
+  metagenome", species such as "Porites lutea": extraction/
+  taxonomic_assay.py copies each sample's organism, by design) and 2,012
+  are the literal "not found". Real taxon values: 2,507 studies.
+- Across all exported studies most fields are missing because 9,357 of
+  the studies with samples are ENA seeds with no paper.
+
+Next: diagnose_field_gaps.py on the relink snapshot (bare samples, gap
+studies' study-level facts and library_strategy).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
