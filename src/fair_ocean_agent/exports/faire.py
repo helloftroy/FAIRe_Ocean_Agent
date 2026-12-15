@@ -202,6 +202,36 @@ def _section_category_detection_values(session: Session, study_id: str) -> dict[
 # not a real FAIRe checklist term. Computed live at export time (not its
 # own persisted RawFact) so it can never go stale relative to the corpus.
 INTERNAL_PRIMER_TRACEABILITY_FIELDS = ("primer_forward_source_unresolved", "primer_reverse_source_unresolved")
+
+# ENA/SRA library_strategy and library_source of the study's own runs, as
+# "STRATEGY/SOURCE (n runs)" pipe-joined, most runs first (2026-12-15,
+# explore.md A2m). Not a FAIRe term: scripts/faire_strict/correct_to_faire.py
+# reads it to fill an empty assay_type (AMPLICON -> metabarcoding, ...)
+# and then moves it to extras_projectMetadata.
+INTERNAL_LIBRARY_FIELD = "x_library_strategy"
+
+
+def _library_strategy_value(session: Session, study_id: str) -> str:
+    by_entity: dict[str, dict[str, str]] = {}
+    # `|| ''` keeps SQLite on the study_id index (the fact_type_candidate
+    # index covers every run fact in the database; same trick as
+    # extraction/taxonomic_assay.py).
+    for entity_id, fact_type, value in session.execute(
+        select(RawFact.entity_id, RawFact.fact_type_candidate, RawFact.raw_value).where(
+            RawFact.study_id == study_id,
+            (RawFact.fact_type_candidate + "").in_(("library_strategy", "library_source")),
+            RawFact.review_status != ReviewStatus.REJECTED.value,
+        )
+    ):
+        if entity_id and value and value.strip():
+            by_entity.setdefault(entity_id, {})[fact_type] = value.strip().upper()
+    counts: dict[str, int] = {}
+    for facts in by_entity.values():
+        if "library_strategy" not in facts:
+            continue
+        key = facts["library_strategy"] + ("/" + facts["library_source"] if "library_source" in facts else "")
+        counts[key] = counts.get(key, 0) + 1
+    return " | ".join(f"{k} ({n})" for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
 _SEQUENCE_FIELD_TO_TRACEABILITY_FLAG = {
     "pcr_primer_forward": "primer_forward_source_unresolved",
     "pcr_primer_reverse": "primer_reverse_source_unresolved",
@@ -1095,6 +1125,7 @@ def _export_faire(
         assays_with_values = [assay for assay in assay_entities if _entity_values(session, assay.entity_id)]
         section_detection = _section_category_detection_values(session, study.study_id)
         primer_traceability = _primer_traceability_values(session, study.study_id)
+        library_strategy = {INTERNAL_LIBRARY_FIELD: _library_strategy_value(session, study.study_id)}
         if not assays_with_values:
             if project_id is None and not broadcast:
                 continue  # nothing at all mapped for this study -- don't emit an all-blank row
@@ -1103,6 +1134,7 @@ def _export_faire(
             row[INTERNAL_STUDY_ID_FIELD] = study.study_id
             row.update(section_detection)
             row.update(primer_traceability)
+            row.update(library_strategy)
             project_rows.append(row)
             continue
         for assay in assays_with_values:
@@ -1129,12 +1161,14 @@ def _export_faire(
             row[INTERNAL_STUDY_ID_FIELD] = study.study_id
             row.update(section_detection)
             row.update(primer_traceability)
+            row.update(library_strategy)
             project_rows.append(row)
     project_export_columns = _ordered_columns(
         [
             INTERNAL_STUDY_ID_FIELD,
             *INTERNAL_SECTION_DETECTION_FIELDS,
             *INTERNAL_PRIMER_TRACEABILITY_FIELDS,
+            INTERNAL_LIBRARY_FIELD,
             *project_columns,
             CUSTOM_SPREADSHEET_HEADERS_FIELD,
         ],

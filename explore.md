@@ -2048,6 +2048,95 @@ BioSample attributes are never fetched; only paper-extracted fields).
 Next: diagnose_field_gaps.py on the relink snapshot (bare samples, gap
 studies' study-level facts and library_strategy).
 
+### A2n. Field fixes from the audit (2026-12-15)
+
+User decisions (2026-12-15): fetch CNCB BioSample attributes; mark
+isolates, strains, tissues etc. so figures and the website can say why a
+field is missing; map every unmapped value that can be mapped (the rest
+stays `other:`, never missing); fill primer sequences from a name table
+taken from our own corpus; assay_type from target_gene, then from ENA
+library strategy; remove `not found` from targetTaxonomicAssay.
+
+**CNCB.** Cause: the seed crawler fetched BioSample pages without
+Accept-Language, NGDC answered in Chinese (样本属性, 经纬度 ...), and the
+English aliases matched nothing; the first attribute also sat on the
+"Attributes" header row and was lost. With `Accept-Language: en-US,en`
+the page is English; checked on 6 samples (thermokarst sediment, Ningbo
+rearing water, Tsinghua saline wastewater; also non-marine ones: human
+CSF, gut, mangrove-plant roots, which curation will drop once their
+metadata is in). New scripts/cncb_biosample_attributes.py: `fetch`
+(snapshot opened immutable, 1 page/s, resumable, keeps attributes,
+sample type, organism, description; never the submitter row, which holds
+a person's email) and `load` (RawFacts on the SAMC entity under its home
+study, NCBI attribute names: lat_lon, geo_loc_name, collection_date,
+env_biome/feature/material, isolation_source, depth, elev, tissue,
+strain, cncb_sample_type ...; idempotent). Cluster: run_cncb_biosample_
+fetch.sbatch (service, beside discovery), then db step
+cncb_biosample_load_2026-12-15.sh (load, remap_all of the affected
+studies, MAP_FAIRE to the front). Crawler fixed too (header, last two
+cells of a row). Tested: 3 live pages -> 26 facts, re-run skips all.
+
+**Strict step (export time, no reprocessing).** New rules, documented in
+correct_to_faire.md: R19p (ENVO pattern map, maps/envo_patterns.csv),
+R26 (fill from source_unmapped), R27 (primer from name), R28 (assay_type),
+R03 additions (not found, na, none ...), sample kind (x_sample_kind in
+extras_sampleMetadata, sample_kinds.csv; fill_summary.py splits missing by
+kind). Exporter: new project column x_library_strategy ("AMPLICON/
+METAGENOMIC (120) | WGS/METAGENOMIC (3)", runs per study, query kept on
+the study_id index). Mapping: 17 attribute aliases added to rules.py
+(latitude start, Latitude and longitude, environment (biome) ...).
+
+ENVO pattern coverage of the "other" values in the relink export:
+| Column | distinct values | mapped | cells | mapped cells |
+|---|---|---|---|---|
+| env_medium | 11,182 | 3,898 | 137,218 | 81,971 (60%) |
+| env_broad_scale | 1,383 | 597 | 55,485 | 41,333 (74%) |
+| env_local_scale | 1,876 | 654 | 84,011 | 49,808 (59%) |
+Review list: cluster/field_audit/envo_pattern_review_2026-12-15.csv. Left
+as other: host material (coral, sponge, tissue, gut, fin), lab and
+culture text, single-cell notes, placeholders now missing. Checked and
+fixed while building: plurals (sediments), rule order (Mercer subglacial
+lake sediment had gone to lake water; mats from a soda lake to lake
+water), a culture-medium recipe that matched "blood", "deep subsurface
+water" (not seawater), "watershed" (not river), "hydrothermal sediment"
+(not necessarily marine). Old ENVO releases checked first (2021-05,
+2023-02, 2024-07): they explain almost none of the other values.
+
+Primer table (maps/primer_sequences.csv, from the relink export): 821
+names; 230 pass ">= 2 studies and >= 60%"; with ">= 1.5x the runner-up"
+806R (153 vs 50), 341F (84 vs 35), 338F, 27F also pass. 515F does not
+(81 Caporaso GTGCCAGCMGCCGCGGTAA vs 67 Parada GTGYCAGCMGCCGCGGTAA):
+left missing pending a decision.
+
+Test run (strict step on a rebuilt pre-strict copy of the relink export:
+originals from extras, source_unmapped put back; experiment table as is;
+no x_library_strategy yet, so R28b did nothing):
+| Field | value before -> after | other before -> after | missing before -> after |
+|---|---|---|---|
+| decimalLatitude | 291,629 -> 294,613 | 0 -> 0 | 368,746 -> 365,762 |
+| env_broad_scale | 155,345 -> 200,943 | 54,926 -> 15,261 | 429,447 -> 423,519 |
+| env_local_scale | 113,213 -> 160,519 | 82,829 -> 34,781 | 440,741 -> 441,483 |
+| env_medium | 184,486 -> 265,139 | 134,444 -> 59,565 | 314,532 -> 308,775 |
+| assay_type | 4,193 -> 4,274 | 1,033 -> 1,033 | 15,460 -> 15,379 |
+| targetTaxonomicAssay | 9,219 -> 7,205 | | 11,467 -> 13,481 |
+| pcr_primer_forward | 1,957 -> 2,414 | | 18,729 -> 18,272 |
+| pcr_primer_reverse | 1,985 -> 2,746 | | 18,701 -> 17,940 |
+(geo_loc_name and the local-scale missing count move a little only
+because the rebuilt copy lost some original "not applicable" values;
+target_gene differences in that run come from the rebuild joining extras
+per study, not per row.)
+Sample kinds: environmental 280,625; no source metadata 249,502 (includes
+the 22,360 CNCB samples until their fetch is loaded); host-associated
+41,844; isolate or strain 37,449; organism or tissue 35,251; single-cell
+genome 12,760; control 1,852; MAG or bin 1,785. Missing coordinates by
+kind: no source metadata 249,502, environmental 59,262, isolate 32,164,
+organism/tissue 19,231, host-associated 5,597.
+
+Open: 515F; targetTaxonomicAssay still carries 4,700 BioSample organism
+names ("seawater metagenome", species of isolates) by design
+(extraction/taxonomic_assay.py); the user asked whether it should stay
+unfilled.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

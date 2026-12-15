@@ -1,0 +1,176 @@
+column,pattern,envo_label,reason
+env_medium,^[0-9.]+$,,a bare number is not a material: stays other
+env_medium,\byeast extract\b|\bagar\b|\bculture medi(um|a)\b|\bbroth\b|\bgrowth medi(um|a)\b|\bpeptone\b,,a culture medium recipe: stays other
+env_medium,\bmucus\b|\bmucous\b,mucus material,mucus
+env_medium,\bsea[ -]?ice\b|\bbrine channel,sea ice,sea ice
+env_medium,\bglacier ice\b|\bglacial ice\b|\bice core\b,glacial ice,glacier ice
+env_medium,\bfrazil\b,frazil ice,frazil ice
+env_medium,\bmarine snow\b,marine snow,marine snow
+env_medium,^(fresh |surface )?snow( sample)?$|\bsnowpack\b|\bfirn\b,snow,snow
+env_medium,^(lake |river |freshwater |pond |lake surface )?ice( sample| core)?$,ice,ice
+env_medium,\bhydrothermal (vent )?fluids?\b|\bvent fluids?\b|\bdiffuse (flow|fluids?)\b|\bhot spring water\b|\bgeothermal water\b,hydrothermal fluid,hydrothermal fluid
+env_medium,\bpore ?waters?\b|\binterstitial waters?\b|\bsediment water\b,interstitial water,pore water
+env_medium,\bground ?waters?\b|\baquifers?\b|\bwell water\b|\bborehole water\b|\bbore hole water\b,groundwater,groundwater
+env_medium,\bmangroves?\b.*\b(sediments?|muds?|soils?)\b|\b(sediments?|muds?|soils?)\b.*\bmangroves?\b,mangrove biome sediment,mangrove sediment
+env_medium,\bsalt ?marsh(es)?\b.*\b(sediments?|muds?|soils?)\b|\b(sediments?|muds?|soils?)\b.*\bsalt ?marsh,marine salt marsh sediment,salt marsh sediment
+env_medium,\b(saline|salt|soda|hypersaline) lakes?\b.*\bsediments?\b|\bsediments?\b.*\b(saline|salt|soda|hypersaline) lakes?\b,saline lake sediment,saline lake sediment
+env_medium,\b(lakes?|lacustrine|reservoirs?|ponds?|thermokarst)\b.*\b(sediments?|muds?)\b|\b(sediments?|muds?)\b.*\b(lakes?|lacustrine|reservoirs?|ponds?)\b,lake sediment,lake sediment
+env_medium,\b(rivers?|riverine|fluvial|streams?|creeks?|riverbed|streambed)\b.*\b(sediments?|muds?)\b|\b(sediments?|muds?)\b.*\b(rivers?|streams?|creeks?)\b|\briverbed\b|\bstreambed\b,stream sediment,river or stream sediment
+env_medium,\bhydrothermal\b.*\bsediments?\b|\bvent sediments?\b|\bsediments?\b.*\bhydrothermal\b,hydrothermally-influenced sediment,hydrothermal sediment
+env_medium,\b(intertidal|tidal flats?|mudflats?|mud flats?)\b.*\b(sediments?|muds?)\b|\b(sediments?|muds?)\b.*\b(intertidal|tidal flats?)\b,intertidal sediment,intertidal sediment
+env_medium,\bestuar\w*\b.*\b(sediments?|muds?)\b|\b(sediments?|muds?)\b.*\bestuar,estuarine mud,estuarine sediment
+env_medium,\b(deep[ -]?sea|abyssal|hadal|trench|bathyal|abyss)\b.*\b(sediments?|muds?|ooze|clays?|nodules?)\b|\b(sediments?|muds?|ooze)\b.*\b(deep[ -]?sea|abyssal|hadal|trench)\b|\bdeep marine sediments?\b|\bsub-?seafloor\b|\bclarion[ -]clipperton\b,deep marine sediment,deep-sea sediment
+env_medium,\b(marine|sea|ocean|oceanic|coastal|seafloor|sea floor|seabed|sea bed|cold seeps?|seeps?|shelf|continental margin|fjords?|bay|harbou?r|lagoons?|benthic|subtidal|coral reefs?|reefs?|gulf|baltic|beach)\b.*\b(sediments?|muds?|ooze)\b|\b(sediments?|muds?|ooze)\b.*\b(marine|sea|ocean|coastal|seafloor|seeps?|benthic|gulf|bay|fjord)\b|\bmarine sediments?\b,marine sediment,marine sediment
+env_medium,\bsea sand\b|\bmarine sands?\b|\bseafloor sand\b|\bsubtidal sands?\b,sea sand,sea sand
+env_medium,\bbeach sands?\b|\bbeach\b(?!.*(water|wrack)),beach sand,beach sand
+env_medium,\bsands?\b|\bsandy\b,sand,sand
+env_medium,\bmangroves?\b.*\bsoils?\b,mangrove biome soil,mangrove soil
+env_medium,\bsoils?\b|\brhizosphere\b|\btopsoil\b,soil,soil
+env_medium,\bmuds?\b|\bmuddy\b,mud,mud
+env_medium,\bsediments?\b|\bsedimentary\b,sediment,sediment
+env_medium,\bbiofilms?\b|\bbiofouling\b|\bfouling\b|\bperiphyton\b|\bepilithon\b|\bplastisphere\b,biofilm material,biofilm
+env_medium,\bmicrobial mats?\b|\bcyanobacterial mats?\b|\bmats?\b.*\bmicrobial\b|\bmats?$|\bstromatolites?\b,microbial mat material,microbial mat
+env_medium,\bmicroplastics?\b|\bplastics?\b|\bpolyethylene\b|\bpolystyrene\b|\bpolypropylene\b,plastic,plastic
+env_medium,\bsea ?foam\b|\bfoam\b,sea foam,foam
+env_medium,\bparticulate\b|\bsuspended particles?\b|\bsuspended matter\b|\bseston\b,particulate matter in a hydrosphere,particulate matter in water
+env_medium,\balga(e|l)?\b|\bseaweeds?\b|\bkelp\b|\bmacroalga\w*\b|\bsargassum\b|\bulva\b|\bfucus\b,algal material,algal material
+env_medium,\bfeces\b|\bfaeces\b|\bfecal\b|\bfaecal\b|\bstool\b|\bexcreta\b|\bdung\b|\bguano\b|\bfrass\b,excreta material,feces
+env_medium,\bdetritus\b|\bmarine debris\b|\bwrack\b,detritus,detritus
+env_medium,\bwood\b|\bwooden\b|\bdriftwood\b,wood,wood
+env_medium,\bleaf litter\b|\bplant litter\b|\blitter\b,litter,litter
+env_medium,\bcompost\b,compost,compost
+env_medium,\bmanure\b,manure,manure
+env_medium,\bbasalts?\b|\brocks?\b|\bboulders?\b|\bcobbles?\b|\bpebbles?\b|\bstones?\b|\bgranite\b|\blimestone\b|\bchimneys?\b|\bnodules?\b|\bcrusts?\b,rock,rock or hard substrate
+env_medium,\bsea[ -]?ice\b,sea ice,sea ice
+env_medium,\bbrines?\b|\bhypersaline\b,hypersaline water,brine or hypersaline water
+env_medium,\bactivated sludge\b,activated sludge,activated sludge
+env_medium,\banaerobic (digester )?sludge\b|\bdigester sludge\b,anaerobic sludge,anaerobic sludge
+env_medium,\bsludge\b,sludge,sludge
+env_medium,\bwaste ?water\b|\bsewage\b|\beffluent\b,waste water,waste water
+env_medium,\bballast water\b,ballast water,ballast water
+env_medium,\bproduced (waters?|fluids?)\b|\bproduction water\b|\boil ?field water\b|\bfracturing fluids?\b|\bfractured shales?\b,oil field production water,produced water from oil or gas wells
+env_medium,\brain ?water\b|\brainwater\b,rainwater,rain water
+env_medium,\bmelt ?water\b|\bmeltwater\b,meltwater,melt water
+env_medium,\bdrinking water\b|\bpotable water\b,drinking water,drinking water
+env_medium,\btap water\b,tap water,tap water
+env_medium,\bstorm ?water\b,stormwater,stormwater
+env_medium,\bspring water\b,spring water,spring water
+env_medium,\bpond water\b|^ponds?$,pond water,pond water
+env_medium,\bestuar\w* (surface )?water\b|\bwater\b.*\bestuar,estuarine water,estuarine water
+env_medium,\bbrackish\b,brackish water,brackish water
+env_medium,\bsaline lake water\b|\bsalt lake water\b|\bsoda lake water\b|\bsaline water\b,saline water,saline water
+env_medium,\b(lakes?|lacustrine|reservoirs?|epilimnion|hypolimnion|metalimnion)\b,lake water,lake water
+env_medium,\bstream water\b|\bcreek water\b|\bbrook water\b,stream water,stream water
+env_medium,\b(rivers?|riverine|fluvial)\b,river water,river water
+env_medium,\bfresh ?water\b|\bfreshwater\b,fresh water,fresh water
+env_medium,\bbelow (the )?sea ?floor\b|\bcmbsf\b|\bmbsf\b,marine sediment,depth below seafloor: marine sediment
+env_medium,\bpeat\b,peat soil,peat
+env_medium,\bformation fluids?\b,formation fluid,formation fluid
+env_medium,\b(fjord|reef|bay|harbou?r|lagoon|gulf|sound) waters?\b|\bcoastal (surface )?waters\b,coastal sea water,coastal sea water
+env_medium,\bcoastal (sea ?|ocean |marine )?water\b|\bnearshore water\b|\binshore water\b|\bharbou?r water\b|\bbay water\b|\blagoon water\b|\bcoastal seawater\b|\bcoastral sea water\b,coastal sea water,coastal sea water
+env_medium,\b(sea|ocean|oceanic|marine|saltwater|salt water|offshore|pelagic)[ -]?water\b|\bseawater\b|\bsea surface\b|\bocean surface\b|\b(sea|ocean|marine)\b.*\b(surface|bottom|deep) water\b|\bmarine water column\b|\bocean water column\b|\bchlorophyll max\w*\b|\bdcm\b|\b(epi|meso|bathy|abysso?)pelagic\b|\boxygen minimum zone\b|\bomz\b|\bupwelling water\b|\bplankton\b|\bpicoplankton\b,seawater,seawater
+env_medium,^(marine|ocean|sea|oceanic|open ocean|marine environment|aquatic: marine|marine aquatic)$,seawater,marine environment written as the medium: seawater
+env_medium,^(water|aqueous) \(saline\)$|^saline water$,saline water,EMPO water (saline)
+env_medium,^(water|aqueous) \(non-saline\)$,fresh water,EMPO water (non-saline)
+env_medium,^(\d+ ?(l|liter|litre|liters|litres|ml) )?(of )?((filtered|bulk|environmental|surface|raw|whole|unfiltered) )*(water|waters|liquid water|h2o|aquatic|aqueous)( samples?| filters?)?$,liquid water,water (body not named)
+env_medium,\b(pacific|atlantic|indian|arctic|southern|antarctic) ocean\b|\b(red|yellow|south china|east china|north|baltic|mediterranean|arabian|caribbean|sargasso|bering|tasman|coral|java|ross|weddell|labrador|barents|okhotsk|japan|adriatic|aegean|black) sea\b|\bsubtropical gyre\b|\bcentral gyre\b|\bupwelling province\b|\bcoastal province\b|\bcurrent province\b|\bgulf\b,seawater,named sea or ocean given as the medium: seawater
+env_medium,^blood( sample| material)?$|\bwhole blood\b,blood material,blood
+env_medium,^saliva( sample)?$,saliva material,saliva
+env_medium,^(air|indoor air|outdoor air|air sample|bioaerosol|aerosols?)$,air,air
+env_medium,^dust( sample)?$|\bhouse dust\b,dust,dust
+env_medium,\borganic (material|matter)\b|\borganic material feature\b,organic material,organic material
+env_broad_scale,^[0-9.]+$,,a bare number is not a biome: stays other
+env_broad_scale,\bmangroves?\b,mangrove biome,mangrove
+env_broad_scale,\bcoral reefs?\b|\bcoral community|\bcoral patch|\bpatch reef|\bfringing reef|\breef flat|\bmesophotic\b|\bcoral nursery|\bdeep-sea coral|\bdeep sea coral|\bcold-water coral,marine coral reef biome,coral reef
+env_broad_scale,\breefs?\b,marine reef biome,reef
+env_broad_scale,\bsalt ?marsh|\bsaltmarsh\b|\btidal marsh,marine salt marsh biome,salt marsh
+env_broad_scale,\bcold seeps?\b|\bmethane seep|\bseep\b,marine cold seep biome,cold seep
+env_broad_scale,\bblack smoker,marine black smoker biome,black smoker
+env_broad_scale,\bhydrothermal vents?\b|\bvent field\b|\bmarine hydrothermal|\bdeep[- ]sea hydrothermal|\bhydrothermal (plume|chimney)\b,marine hydrothermal vent biome,hydrothermal vent
+env_broad_scale,\bhadal\b|\btrench\b,marine hadal zone biome,hadal zone or trench
+env_broad_scale,\babyssal\b|\babyss\b,marine abyssal zone biome,abyssal zone
+env_broad_scale,\bbathyal\b,marine bathyal zone biome,bathyal zone
+env_broad_scale,\bupwelling\b,marine upwelling biome,upwelling
+env_broad_scale,\bepipelagic\b|\bphotic zone\b|\beuphotic\b,oceanic epipelagic zone biome,epipelagic
+env_broad_scale,\bmesopelagic\b|\btwilight zone\b,oceanic mesopelagic zone biome,mesopelagic
+env_broad_scale,\bbathypelagic\b,oceanic bathypelagic zone biome,bathypelagic
+env_broad_scale,\b(deep[ -]?sea|marine|sea|ocean|oceanic|coastal|seafloor|sea floor|seabed|subseafloor|continental shelf|shelf|benthic|subtidal)\b.*\b(sediments?|benthos|benthic|floor|bed)\b|\bmarine benthic\b|\bbenthic biome\b|\bmarine sediment biome\b|\bdeep[ -]?sea sediment\b|\bseafloor\b|\bsea floor\b|\bseabed\b,marine benthic biome,marine benthic
+env_broad_scale,\bsea[ -]?grass|\beelgrass\b|\bzostera\b|\bposidonia\b|\bseagrass meadow,marine biome,seagrass habitat (no seagrass biome in ENVO)
+env_broad_scale,\bestuar\w*\b|\bestuarinr\b|\bbrackish\b,estuarine biome,estuary
+env_broad_scale,\bpelagic\b|\bopen ocean\b|\bopen sea\b|\boceanic\b|\boffshore\b|\bwater column\b|\boxygen minimum zone\b|\bomz\b|\b(spsg|satl|npst|natr|aplr|npsw|npse|sats|indw|isss|arch|pnec|pneq|peqd|cali|chil|mont|brkr|cnry|guin|gfst|nwcs|sarc|anta|apcp|bpln|bpcp|anta|ssub|sstc|tasm|npte|npsc|sant|bers|wtra|ntpg|psag|fkld|nast|nadr|etra|spsg|sarc|medi|redc|arab|mont|guia|carb|bena|chin|kuro|alsk|ccal|scal|nwcs|nech|gfst)\b|\bwesterlies biome\b|\btrades biome\b|\blonghurst\b,marine pelagic biome,open ocean or water column
+env_broad_scale,\bmediterranean sea\b|\bmediterraneal sea\b|\bmediterranean marine|\bmediterranean area\b,mediterranean sea biome,Mediterranean Sea
+env_broad_scale,\bmarine\b|\bsea ?water\b|\bseawater\b|\bsalt ?water\b|\bocean\b|\b(north|south|east|west|yellow|china|japan|bering|barents|baltic|north|red|arabian|ross|weddell|caribbean|sargasso|tasman|coral|okhotsk|beaufort|chukchi|labrador|norwegian|greenland|bohai|wadden|irish|celtic|adriatic|aegean|ionian|ligurian|tyrrhenian|balearic|alboran|java|banda|sulu|celebes|andaman|timor|arafura|kara|laptev|amundsen|bellingshausen|scotia|salish)\b.*\b(sea|ocean)\b|\b(gulf|bay|strait|fjord|fiord|sound|channel|harbou?r|lagoon|coast|coastal|shore|nearshore|intertidal|tidal flat|littoral|neritic|island|atoll|kelp|sargassum|polar ocean|sea ice|subtidal|rocky shore)\b|\bsea\b(?!.*\b(dead|salton|aral|caspian)\b),marine biome,marine (place or habitat word)
+env_broad_scale,\bsoda lake\b|\bsaline lake\b|\bsalt lake\b|\bhypersaline\b|\bsalt pan\b|\bsaltern\b|\bsolar saltern\b,aquatic biome,saline or soda lake (not freshwater)
+env_broad_scale,\blarge (freshwater )?lake\b|\blarge lake biome\b,large freshwater lake biome,large lake
+env_broad_scale,\bsmall (freshwater )?lake\b|\bsmall lake biome\b,small freshwater lake biome,small lake
+env_broad_scale,\blakes?\b|\blacustrine\b|\breservoirs?\b|\bponds?\b|\blake biome\b,freshwater lake biome,lake
+env_broad_scale,\blarge river\b,large river biome,large river
+env_broad_scale,\bstreams?\b|\bcreeks?\b|\bbrooks?\b,freshwater stream biome,stream
+env_broad_scale,\brivers?\b|\briverine\b|\bfluvial\b,freshwater river biome,river
+env_broad_scale,\bfresh ?water\b|\bfreshwater\b|\bwetland\b|\bmarsh\b|\bswamp\b|\bbog\b|\bfen\b|\bpeatland\b,freshwater biome,freshwater or wetland
+env_broad_scale,\baquatic\b|\bwater\b|\bwater biome\b,aquatic biome,aquatic
+env_broad_scale,\btundra\b,tundra biome,tundra
+env_broad_scale,\bpolar desert\b,polar desert biome,polar desert
+env_broad_scale,\bdesert\b,desert biome,desert
+env_broad_scale,\bpolar\b|\barctic\b|\bantarctic\b|\bglacier\b|\bglacial\b|\bice sheet\b|\bcryosphere\b,polar biome,polar
+env_broad_scale,\bconiferous forest\b,coniferous forest biome,coniferous forest
+env_broad_scale,\bforest\b,forest biome,forest
+env_broad_scale,\bgrassland\b|\bprairie\b|\bsteppe\b|\bmeadow\b,grassland biome,grassland
+env_broad_scale,\bagricultur\w*\b|\bcropland\b|\bfarm\w*\b|\bpaddy\b|\brice field\b|\bcrop\b,cropland biome,cropland
+env_broad_scale,\burban\b|\bcity\b|\bbuilt environment\b,urban biome,urban
+env_broad_scale,\bterrestrial\b|\bsoil\b,terrestrial biome,terrestrial
+env_broad_scale,^tropical\b|^tropics$,tropical biome,tropical
+env_broad_scale,^temperate\b,temperate biome,temperate
+env_broad_scale,^subtropical\b,subtropical biome,subtropical
+env_local_scale,^[0-9.]+$,,a bare number: stays other
+env_local_scale,\bepilimnion\b,epilimnion,epilimnion
+env_local_scale,\bhypolimnion\b,hypolimnion,hypolimnion
+env_local_scale,\bmetalimnion\b,metalimnion,metalimnion
+env_local_scale,\b(lakes?|lacustrine|reservoir|pond)\b.*\b(bed|bottom|sediments?|benthic)\b|\blake bed\b|\b(sediments?|benthic)\b.*\b(lakes?|lacustrine|reservoirs?|ponds?)\b,lake bed,lake bed
+env_local_scale,\blake surface\b,lake surface,lake surface
+env_local_scale,\b(river|stream|creek) ?bed\b|\b(river|stream|creek)\b.*\bsediments?\b,river bed,river bed
+env_local_scale,\briver plume\b,river plume,river plume
+env_local_scale,\bmangroves?\b,mangrove swamp,mangrove
+env_local_scale,\bsalt ?marsh(es)?\b|\bsaltmarsh\b,intertidal zone,salt marsh (intertidal; no salt marsh feature in ENVO)
+env_local_scale,\bintertidal\b|\btidal flats?\b|\bmud ?flats?\b|\btides\b|\brocky shore\b|\bshoreline\b,intertidal zone,intertidal
+env_local_scale,\blittoral\b,marine littoral zone,littoral
+env_local_scale,\bcoral reefs?\b|\breef flats?\b|\bfore ?reef\b|\bback ?reef\b|\bpatch reef\b|\bcoral community\b|\bbuttress zone\b,coral reef,coral reef
+env_local_scale,\bhydrothermal vents?\b|\bvent field\b|\bdiffuse zone\b|\bblack smoker\b,hydrothermal vent,hydrothermal vent
+env_local_scale,\bcold seeps?\b|\bmethane seeps?\b,cold seep,cold seep
+env_local_scale,\bseamounts?\b,seamount,seamount
+env_local_scale,\bpolymetallic nodules?\b|\bnodule (area|field)\b,polymetallic nodule,polymetallic nodule field
+env_local_scale,\bkelp (forest|bed)s?\b,kelp forest,kelp forest
+env_local_scale,\bsea ?grass\b|\beelgrass\b|\bzostera\b|\bposidonia\b,sea grass bed,seagrass bed
+env_local_scale,\bmussel beds?\b,mussel bed,mussel bed
+env_local_scale,\bestuar\w*\b|\bbrackish zone\b,estuary,estuary
+env_local_scale,\bfjords?\b|\bfiords?\b,fjord,fjord
+env_local_scale,\bharbou?rs?\b|\bport\b|\bmarina\b,harbour,harbour
+env_local_scale,\baquaculture\b|\bfish farm\b|\bshrimp (pond|farm)\b|\bmariculture\b,aquaculture farm,aquaculture farm
+env_local_scale,\bmesocosms?\b,mesocosm,mesocosm
+env_local_scale,\bbioreactors?\b|\bchemostat\b,bioreactor,bioreactor
+env_local_scale,\baquari(um|a)\b,aquarium,aquarium
+env_local_scale,\bpiers?\b|\bdock piling\b|\bpilings?\b,pier,pier
+env_local_scale,\blagoons?\b,lagoon,lagoon
+env_local_scale,\bpolynya\b,polynya,polynya
+env_local_scale,\baquifers?\b,aquifer,aquifer
+env_local_scale,\brhizoplane\b,rhizoplane,rhizoplane
+env_local_scale,\bthermokarst\b,thermokarst,thermokarst
+env_local_scale,\batolls?\b,atoll,atoll
+env_local_scale,\bislands?\b,island,island
+env_local_scale,\bbays?\b,bay,bay
+env_local_scale,\bdeep chlorophyll max\w*\b|\bdcm\b|\bchlorophyll max\w*\b,deep chlorophyll maximum layer,deep chlorophyll maximum
+env_local_scale,\bmesopelagic\b,marine mesopelagic zone,mesopelagic
+env_local_scale,\bbathypelagic\b,marine bathypelagic zone,bathypelagic
+env_local_scale,\babyssopelagic\b|\babyssal\b,marine abyssalpelagic zone,abyssal
+env_local_scale,\bmarine benthic feature\b|\bsea ?floor\b|\bseabed\b|\bocean floor\b|\bbenthos\b|\bbenthic\b|\bgravity cores?\b|\bdeep marine\b|\b(marine|deep[ -]?sea|coastal|ocean) sediments?\b|\bsediments?\b|\bsandy?\b.*\bhabitat\b,sea floor,sea floor or marine sediment
+env_local_scale,\bepipelagic\b|\bphotic zone\b|\beuphotic\b|\bsea surface\b|\bsurface (sea)?water\b|\bsurface layer\b|\bmixed layer\b,marine photic zone,surface water (photic zone)
+env_local_scale,\baphotic\b|\bdeep[ -]?sea\b|\bdeep water\b,marine aphotic zone,deep water
+env_local_scale,\bthermocline\b,marine thermocline,thermocline
+env_local_scale,\bpycnocline\b|\bhalocline\b,marine pycnocline,pycnocline
+env_local_scale,\boxycline\b|\bchemocline\b|\bredoxcline\b|\boxygen minimum zone\b|\bomz\b,marine chemocline,oxycline or oxygen minimum zone
+env_local_scale,\bmarine water body\b|\bmarine pelagic feature\b|\bopen[ -]ocean\b|\bwater column\b|\bpelagic\b|\boffshore\b|\bocean gyre\b|\bseawater body\b,marine pelagic zone,marine water column (marine water body is obsolete in ENVO)
+env_local_scale,\bneritic\b|\bcoastal\b|\bshelf\b|\bnearshore\b|\binshore\b|\bsubtidal\b,marine neritic zone,coastal (neritic zone)
+env_local_scale,^(ocean|oceanic|marine|marine habitat|sea water|seawater|water \(saline\)|aqueous \(saline\)|sea)$|\b(pacific|atlantic|indian|arctic|southern) ocean\b,ocean,ocean
+env_local_scale,\bsea\b(?!.*\b(dead|salton|aral|caspian)\b)|\bgulf\b|\bstraits?\b|\bsounds?\b,sea,sea
+env_local_scale,\b(lakes?|lacustrine|reservoirs?|ponds?)\b,lake,lake
+env_local_scale,\b(rivers?|streams?|creeks?|riverine)\b,river,river

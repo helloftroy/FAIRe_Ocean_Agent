@@ -268,9 +268,51 @@ def _load_manual_map() -> dict[tuple[str, str], str]:
 _MANUAL_MAP = _load_manual_map()
 
 
+_PATTERN_MAP_FILE = Path(__file__).resolve().parent / "maps/envo_patterns.csv"
+_PATTERN_CACHE: dict[int, dict[str, list[tuple[re.Pattern, EnvoTerm | None]]]] = {}
+
+
+def load_pattern_map(envo: Envo) -> dict[str, list[tuple[re.Pattern, EnvoTerm | None]]]:
+    """maps/envo_patterns.csv: reviewed free-text rules (2026-12-15,
+    explore.md A2m), one per row: column, regex on the normalised value,
+    the current ENVO label of the target, reason. First match wins, so
+    specific rows come before general ones. An empty label means "leave
+    as other" (stops later rows, e.g. for bare numbers). A label that is
+    not exactly one live ENVO term stops the export: a typo must not turn
+    into a silent miss or a wrong term."""
+    key = id(envo)
+    if key in _PATTERN_CACHE:
+        return _PATTERN_CACHE[key]
+    rules: dict[str, list[tuple[re.Pattern, EnvoTerm | None]]] = {}
+    bad: list[str] = []
+    with _PATTERN_MAP_FILE.open(newline="") as handle:
+        for r in csv.DictReader(handle):
+            term = None
+            if r["envo_label"]:
+                hits = [c for c in envo.by_label.get(normalise_label(r["envo_label"]), []) if not envo.terms[c].deprecated]
+                if len(hits) != 1:
+                    bad.append(f"{r['column']}: {r['envo_label']!r} ({len(hits)} live terms)")
+                    continue
+                term = envo.terms[hits[0]]
+            rules.setdefault(r["column"], []).append((re.compile(r["pattern"]), term))
+    if bad:
+        raise ValueError("maps/envo_patterns.csv labels that are not one live ENVO term: " + "; ".join(bad))
+    _PATTERN_CACHE[key] = rules
+    return rules
+
+
+def resolve_envo_pattern(envo: Envo, label: str, column: str) -> EnvoTerm | None:
+    norm = normalise_label(_ENVO_PREFIXED_LABEL.sub("", label))
+    for pattern, term in load_pattern_map(envo).get(column, []):
+        if pattern.search(norm):
+            return term
+    return None
+
+
 def resolve_envo_label(envo: Envo, label: str, column: str = "") -> tuple[EnvoTerm, str] | None:
     """Exact ENVO label, else a single exact synonym, else the reviewed
-    manual map (maps/envo_manual.csv). Never fuzzy."""
+    manual map (maps/envo_manual.csv), else the reviewed pattern rules
+    (maps/envo_patterns.csv). No fuzzy matching."""
     norm = normalise_label(_ENVO_PREFIXED_LABEL.sub("", label))
     hits = envo.by_label.get(norm, [])
     if len(hits) == 1:
@@ -282,6 +324,10 @@ def resolve_envo_label(envo: Envo, label: str, column: str = "") -> tuple[EnvoTe
     manual = _MANUAL_MAP.get((column, norm))
     if manual and manual in envo.terms and not envo.terms[manual].deprecated:
         return envo.terms[manual], "R19m_envo_manual_map"
+    if column:
+        term = resolve_envo_pattern(envo, label, column)
+        if term is not None:
+            return term, "R19p_envo_pattern_map"
     return None
 
 

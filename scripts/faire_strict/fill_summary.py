@@ -21,6 +21,12 @@ denominator is the same population as the sample-level one. Leaves out
 papers with no deposited data linked (2,262 of 7,102 studies in the
 2026-11-30 export).
 
+Sample kind (2026-12-15, explore.md A2m): when the strict copy has
+x_sample_kind in extras_sampleMetadata.csv, missing sample cells are also
+split by kind (missing_kind_<kind>, rows_kind_<kind>), so a figure can
+show how much of a gap is isolates, tissues or samples with no source
+metadata at all.
+
 Usage: python scripts/faire_strict/fill_summary.py [--with-data-only] STRICT_DIR OUT_CSV [ACCESS_CSV]
 """
 from __future__ import annotations
@@ -71,6 +77,21 @@ def row_access(access: dict[str, str], study_ids: str) -> str:
     return min(kinds, key=_ACCESS_RANK.__getitem__) if kinds else "no_publication"
 
 
+KINDS = ("environmental", "host-associated", "isolate or strain", "organism or tissue", "single-cell genome",
+         "MAG or bin", "control", "no source metadata")
+
+
+def load_kinds(src: Path) -> dict[str, str]:
+    path = src / "extras_sampleMetadata.csv"
+    if not path.exists():
+        return {}
+    with path.open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        if "x_sample_kind" not in (reader.fieldnames or []):
+            return {}
+        return {r["samp_name"]: r["x_sample_kind"] for r in reader}
+
+
 def studies_with_data(src: Path) -> set[str]:
     """Every study id linked to a sample or library row (home or shared)."""
     found: set[str] = set()
@@ -89,6 +110,7 @@ def main() -> None:
     access = load_access(Path(args[2])) if len(args) > 2 else None
     keep = studies_with_data(src) if "--with-data-only" in sys.argv else None
     terms = load_checklist()
+    kinds = load_kinds(src)
     rows = []
     for table in TABLES:
         with (src / f"{table}.csv").open(newline="") as handle:
@@ -97,18 +119,24 @@ def main() -> None:
             counts = [collections.Counter() for _ in header]
             n = 0
             by_access = collections.Counter()
+            by_kind = collections.Counter()
             sid = header.index("internal_study_id")
+            sname = header.index("samp_name") if table == "sampleMetadata" and kinds else None
             for row in reader:
                 if keep is not None and table == "projectMetadata" and row[sid] not in keep:
                     continue
                 n += 1
                 acc = row_access(access, row[sid]) if access is not None else "fulltext"
                 by_access[acc] += 1
+                sample_kind = kinds.get(row[sname], "") if sname is not None else ""
+                by_kind[sample_kind] += 1
                 for i, v in enumerate(row):
                     kind = classify(v)
                     counts[i][kind] += 1
                     if kind == "missing" and acc != "fulltext":
                         counts[i]["missing_" + acc] += 1
+                    if kind == "missing" and sample_kind:
+                        counts[i]["missing_kind_" + sample_kind] += 1
         for col, c in zip(header, counts):
             if col not in terms:
                 continue
@@ -125,6 +153,8 @@ def main() -> None:
                     "rows_no_fulltext": by_access["no_fulltext"],
                     "rows_no_publication": by_access["no_publication"],
                 } if access is not None else {}),
+                **({f"missing_kind_{k}": c["missing_kind_" + k] for k in KINDS} if kinds else {}),
+                **({f"rows_kind_{k}": by_kind[k] for k in KINDS} if kinds else {}),
             })
         print(table, n, flush=True)
     with out.open("w", newline="") as handle:

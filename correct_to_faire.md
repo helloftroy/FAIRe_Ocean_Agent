@@ -700,6 +700,74 @@ user request); this rule fills them in the strict copy only. Code:
   diss_oxygen 2,532; nitrate 2,006; chlorophyll 1,394; nitrite 1,290; others
   fewer. 50,016 values from the block (R25a), 13,434 from pulled (R25b).
 
+### R19p: free-text env values → ENVO by reviewed pattern (2026-12-15)
+
+After the exact label, exact synonym and manual map (R19c, R19d, R19m), a
+label-only env value goes through `scripts/faire_strict/maps/envo_patterns.csv`:
+column, regex on the normalised value, target ENVO label, reason. The first
+matching row wins, so specific rows (mangrove sediment, lake sediment,
+deep-sea sediment) come before general ones (sediment). A row with no label
+keeps the value as `other:` (bare numbers, culture-medium recipes). Labels
+are resolved against the ontology file when the export starts; a label that
+is not exactly one live ENVO term stops the export. Host material (coral,
+sponge, tissue, gut) has no ENVO environmental-material term and stays
+`other:`. Full list of every value and its new term:
+`cluster/field_audit/envo_pattern_review_2026-12-15.csv`.
+
+### R26: empty fields filled from attributes the mapping did not take (2026-12-15)
+
+`source_unmapped` keeps every repository attribute with no mapping rule.
+When decimalLatitude/decimalLongitude, env_medium, env_broad_scale,
+env_local_scale or geo_loc_name is empty, the names listed in
+`_UNMAPPED_NAMES` / `_LAT_LON_PAIRS` / `_LAT_LON_JOINED` fill it ("latitude
+start" + "longitude start", "latitude and longitude", "environmental
+material label", "environment (biome)", "GOLD Ecosystem Classification",
+EMPO empo_3, "sampling site" ...). The value then goes through the field's
+normal rules, so it ends as a term or `other:`, never missing. A location
+fills geo_loc_name only if it resolves to a country or sea (R21); station
+names do not. Coordinates must be in range. The same names are now mapping
+aliases in mapping/rules.py, so new studies map them directly.
+
+### R27: primer sequence from the primer name (2026-12-15)
+
+An empty pcr_primer_forward / _reverse is filled from
+`maps/primer_sequences.csv` (built by `build_primer_table.py` from our own
+export: every study that gives one primer name with one valid sequence is a
+vote). Used only when at least 2 studies give the winning sequence and it
+has at least 60% of the votes or at least 1.5 times the next sequence; every
+name in the cell must be in the table. Marked in extras
+(`pcr_primer_forward__from_name_table`). 515F is left out (81 studies give
+the Caporaso sequence, 67 the Parada one; 515F-Y is separate). A `use`
+column set to `no` in the table drops a row.
+
+### R28: assay_type when the study gives none (2026-12-15)
+
+a) A target gene → `metabarcoding`. b) Otherwise the study's runs
+(`x_library_strategy`, new export column: ENA/SRA library_strategy/source
+with run counts): AMPLICON → metabarcoding; WGS/WGA/WCS of METAGENOMIC →
+`other: shotgun metagenomics`; RNA-Seq of METATRANSCRIPTOMIC → `other:
+metatranscriptomics`; WGS of GENOMIC → `other: whole genome sequencing`;
+RNA-Seq of TRANSCRIPTOMIC → `other: transcriptomics`. Every kind with at
+least 10% of the runs is listed. Other strategies leave it missing.
+
+### R03 additions (2026-12-15)
+
+`not found` (our extraction's "the paper does not say"), `na`, `n/a`,
+`none`, `null`, `nan`, `unknown`, `not available`, `not determined` →
+`missing: not provided`. Removes 2,012 `not found` cells from
+targetTaxonomicAssay.
+
+### Sample kind (2026-12-15)
+
+Every sample gets `x_sample_kind` in extras_sampleMetadata.csv: control,
+single-cell genome, MAG or bin, isolate or strain, organism or tissue,
+host-associated, no source metadata, environmental (first that applies).
+Read from the sample's unmapped attribute names (strain, tissue, sorting
+technology, completeness score, CNCB sample type ...) and host_species when
+it is a binomial name. `sample_kinds.csv` has the counts, and fill_summary.py
+splits missing cells by kind (`missing_kind_<kind>`), so figures and the
+website can show why a field is missing.
+
 ### F01: plausibility flags (values not changed)
 
 Storage temperatures of 50 °C or more are flagged in `review_flags.csv`: 9

@@ -76,6 +76,19 @@ _MISSING_ALIASES = {
     "missing: data agreement established pre-2023": "missing: not provided: data agreement established pre-2023",
     "missing: endangered species": "missing: restricted access: endangered species",
     "missing: human-identifiable": "missing: restricted access: human-identifiable",
+    # Placeholders our sources and our own extraction write (2026-12-15,
+    # explore.md A2m): "not found" is the extraction's "the paper does
+    # not say" (2,012 targetTaxonomicAssay cells), the others are
+    # submitters' blanks. None of them is a value.
+    "not found": "missing: not provided",
+    "na": "missing: not provided",
+    "n/a": "missing: not provided",
+    "none": "missing: not provided",
+    "null": "missing: not provided",
+    "nan": "missing: not provided",
+    "unknown": "missing: not provided",
+    "not available": "missing: not provided",
+    "not determined": "missing: not provided",
 }
 
 # --- R05 units that equal a term's standard unit ------------------------
@@ -243,6 +256,7 @@ class Log:
         self.changes: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
         self.other: collections.Counter = collections.Counter()
         self.flags: collections.Counter = collections.Counter()
+        self.kinds: collections.Counter = collections.Counter()
 
     def change(self, table: str, column: str, rule: str, old: str, new: str) -> None:
         if old != new:
@@ -529,6 +543,265 @@ def _fill_mandatory(table: str, row: dict[str, str], terms: dict[str, Term], stu
         if metabarcoding:
             for col in ("lib_id", "seq_run_id"):
                 _fill(table, row, col, _NOT_PROVIDED, "R17_mandatory_missing", log)
+
+
+# --- R26 values the mapping left in source_unmapped (2026-12-15, A2m) --------
+# The export's source_unmapped column holds every repository attribute no
+# MappingRule took, as "name: value | name: value". Where a FAIRe field is
+# empty and one of these names carries it, the value fills the field and
+# then goes through that field's usual rules (ENVO, geography, numbers),
+# so it ends up mapped or "other: ...", not missing. Names checked by hand
+# on the 2026-12-relink export (field audit A2m).
+SOURCE_UNMAPPED = "source_unmapped"
+_UNMAPPED_NAMES = {
+    "env_medium": ("environmental material label", "environment (material)", "environment material",
+                   "environmental material", "environmental material (envo", "env_material", "empo_3", "material"),
+    "env_broad_scale": ("environment (biome)", "environment biome", "environment_biome", "env_biome", "biome",
+                        "broad-scale environmental context", "broad-scale_environmental_contxt",
+                        "broad-scale_environment", "environmental system, biome (envo",
+                        "gold ecosystem classification"),
+    "env_local_scale": ("environment (feature)", "environment feature", "env_feature",
+                        "local environmental context", "local-scale environmental context"),
+    "geo_loc_name": ("geographic location, country and/or sea", "geographic location (country and/or sea)",
+                     "collection_location", "general_location", "sampling site", "sampling_site", "sd_location",
+                     "location", "country", "geographic location (region and locality)"),
+}
+_LAT_LON_PAIRS = (("latitude start", "longitude start"), ("sampling event, start, latitude", "sampling event, start, longitude"),
+                  ("latitude", "longitude"), ("lat", "lon"), ("lat", "long"), ("latitude end", "longitude end"))
+_LAT_LON_JOINED = ("latitude and longitude", "latitude_and_longitude", "lat-lon", "lat_lon", "lat lon",
+                   "geographic location (latitude and longitude)", "coordinates", "location coordinates")
+_COORD = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*°?\s*([NSns])?[\s,;/]+([+-]?\d+(?:\.\d+)?)\s*°?\s*([EWew])?")
+_ONE_COORD = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*°?\s*([NSEWnsew])?\s*$")
+
+
+def parse_source_unmapped(text: str) -> dict[str, str]:
+    """"a: 1 | b: x | y | c: 2" -> {"a": "1", "b": "x | y", "c": "2"}: an
+    item without its own "name:" belongs to the value before it (GOLD's
+    ecosystem path is itself pipe-joined). Names lower-cased."""
+    out: dict[str, str] = {}
+    last = None
+    for part in (text or "").split(" | "):
+        name, sep, value = part.partition(":")
+        if sep and name.strip() and len(name) <= 80 and not name.strip().isdigit():
+            last = name.strip().lower()
+            out.setdefault(last, value.strip())
+        elif last is not None:
+            out[last] = f"{out[last]} | {part.strip()}"
+    return out
+
+
+def _coord(text: str, positive: str, negative: str) -> float | None:
+    m = _ONE_COORD.match(text or "")
+    if not m:
+        return None
+    value = float(m.group(1))
+    if m.group(2) and m.group(2).upper() == negative:
+        value = -abs(value)
+    return value
+
+
+def _lat_lon_from(attrs: dict[str, str]) -> tuple[float, float] | None:
+    for lat_key, lon_key in _LAT_LON_PAIRS:
+        if lat_key in attrs and lon_key in attrs:
+            lat, lon = _coord(attrs[lat_key], "N", "S"), _coord(attrs[lon_key], "E", "W")
+            if lat is not None and lon is not None and -90 <= lat <= 90 and -180 <= lon <= 180:
+                return lat, lon
+    for key in _LAT_LON_JOINED:
+        m = _COORD.search(attrs.get(key, ""))
+        if m:
+            lat, lon = float(m.group(1)), float(m.group(3))
+            if m.group(2) and m.group(2).upper() == "S":
+                lat = -abs(lat)
+            if m.group(4) and m.group(4).upper() == "W":
+                lon = -abs(lon)
+            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                return lat, lon
+    return None
+
+
+def _empty(value: str) -> bool:
+    return not value or value.lower().startswith("missing") or value.lower() in _MISSING_ALIASES
+
+
+def fill_from_source_unmapped(row: dict[str, str], attrs: dict[str, str], log: Log) -> None:
+    """Runs on the original row, before correct_cell, so the filled value
+    gets the field's normal correction."""
+    if not attrs:
+        return
+    if _empty(row.get("decimalLatitude", "")) and _empty(row.get("decimalLongitude", "")):
+        coords = _lat_lon_from(attrs)
+        if coords:
+            row["decimalLatitude"], row["decimalLongitude"] = f"{coords[0]:g}", f"{coords[1]:g}"
+            log.change("sampleMetadata", "decimalLatitude", "R26_from_unmapped_attribute", "(empty)", "(source_unmapped)")
+            log.change("sampleMetadata", "decimalLongitude", "R26_from_unmapped_attribute", "(empty)", "(source_unmapped)")
+    for column, names in _UNMAPPED_NAMES.items():
+        if not _empty(row.get(column, "")):
+            continue
+        for name in names:
+            value = attrs.get(name, "").strip()
+            if not value or _empty(value):
+                continue
+            if column == "geo_loc_name":
+                if resolve_geo(value) is None:
+                    continue  # a station name or a site code, not a country or sea
+            else:
+                value = value.replace(" | ", " > ")  # GOLD's path is one value, not a list
+            row[column] = value
+            log.change("sampleMetadata", column, "R26_from_unmapped_attribute", f"({name})", "(source_unmapped)")
+            break
+
+
+# --- Sample kind (2026-12-15, A2m) --------------------------------------------
+# What kind of sample a row is, so figures and the website can say why a
+# field is missing (an isolate has no environment; a bare sample has no
+# metadata at all) instead of counting every gap the same. Read from the
+# sample's own unmapped attribute names; written to extras_sampleMetadata
+# as x_sample_kind for every sample.
+SAMPLE_KIND = "x_sample_kind"
+_MAG_NAMES = ("completeness score", "contamination score", "assembly quality", "binning software", "binning parameters",
+              "completeness software", "metagenome-assembled genome")
+_SINGLE_CELL_NAMES = ("single cell or viral particle lysis approach", "wga amplification approach", "wga_amp_appr",
+                      "sorting technology", "single_cell_lysis_appr")
+_METAGENOME_NAMES = ("metagenome_source", "metagenome-source", "metagenomic source", "metagenomic", "environmental-sample",
+                     "environmental_sample")
+_ISOLATE_NAMES = ("strain", "isolate", "culture_collection", "culture collection", "type-material", "serovar",
+                  "pathotype", "isolation and growth condition")
+_TISSUE_NAMES = ("tissue", "breed", "sex", "dev_stage", "development stage", "developmental stage", "cultivar", "ecotype",
+                 "cell type", "cell line", "genotype", "age")
+_HOST_NAMES = ("host", "host_tissue_sampled", "host common name", "host_common_name", "host_subject_id", "host subject id",
+               "host_taxid", "host taxid", "host scientific name")
+# host_species also holds habitat words ("lake", "marine sediment",
+# "Subsurface shale"): only a binomial species name counts as a host.
+_HOST_BINOMIAL = re.compile(r"^(?!.*(metagenome|sediment|water|soil|shale|unidentified|sample))[A-Z][a-z]+ [a-z]{3,}\b")
+_ID_COLUMNS = frozenset({"internal_study_id", "samp_name", "samp_category", "assay_name", "materialSampleID"})
+
+
+def _cncb_kind(sample_type: str) -> str | None:
+    low = sample_type.lower()
+    if "metagenome" in low or "environmental" in low:
+        return None
+    if "microbe" in low or "pathogen" in low or "virus" in low:
+        return "isolate or strain"
+    if "animal" in low or "plant" in low or "human" in low or "model organism" in low or "cell line" in low:
+        return "organism or tissue"
+    return None
+
+
+def sample_kind(new_row: dict[str, str], attrs: dict[str, str]) -> str:
+    """control | MAG or bin | single-cell genome | isolate or strain |
+    organism or tissue | host-associated | no source metadata |
+    environmental (first that applies, in this order)."""
+    if new_row.get("samp_category", "") in _CONTROL_CATEGORIES:
+        return "control"
+    names = set(attrs)
+    if names & set(_SINGLE_CELL_NAMES):
+        return "single-cell genome"
+    if names & set(_MAG_NAMES):
+        return "MAG or bin"
+    metagenome = bool(names & set(_METAGENOME_NAMES))
+    cncb = _cncb_kind(attrs.get("cncb_sample_type", ""))
+    if cncb and not metagenome:
+        return cncb
+    if not metagenome and names & set(_ISOLATE_NAMES):
+        return "isolate or strain"
+    if not metagenome and names & set(_TISSUE_NAMES):
+        return "organism or tissue"
+    if names & set(_HOST_NAMES) or _HOST_BINOMIAL.match(new_row.get("host_species", "")):
+        return "host-associated"
+    if not attrs and all(_empty(v) for k, v in new_row.items() if k not in _ID_COLUMNS):
+        return "no source metadata"
+    return "environmental"
+
+
+# --- R27 primer sequence from the primer name (2026-12-15, A2m) ---------------
+# maps/primer_sequences.csv (scripts/faire_strict/build_primer_table.py):
+# name -> sequence from our own corpus. Used when at least 2 studies give
+# the winning sequence and it has >= 60% of the votes or >= 1.5x the
+# runner-up; otherwise the name is ambiguous (515F: Caporaso vs Parada)
+# and the sequence stays missing. The filled value is marked in extras.
+_PRIMER_TABLE_FILE = Path(__file__).resolve().parent / "maps/primer_sequences.csv"
+
+
+def _primer_name_key(name: str) -> str:
+    key = re.sub(r"\bprimers?\b", "", name.strip().lower())
+    return re.sub(r"[\s\-_.'’]", "", key)
+
+
+def _load_primer_table() -> dict[tuple[str, str], str]:
+    table: dict[tuple[str, str], str] = {}
+    if not _PRIMER_TABLE_FILE.exists():
+        return table
+    with _PRIMER_TABLE_FILE.open(newline="") as handle:
+        for r in csv.DictReader(handle):
+            studies, total = int(r["studies"]), int(r["total"])
+            runner_up = max((int(m) for m in re.findall(r"\((\d+)\)", r["others"])), default=0)
+            if r.get("use", "").strip().lower() == "no":
+                continue
+            if studies >= 2 and (studies / total >= 0.6 or studies >= 1.5 * runner_up):
+                table[(r["name_key"], r["direction"])] = r["sequence"]
+    return table
+
+
+_PRIMER_TABLE = _load_primer_table()
+
+
+def fill_primer_sequences(new_row: dict[str, str], extras: dict[str, str], log: Log) -> None:
+    for direction, name_col, seq_col in (("forward", "pcr_primer_name_forward", "pcr_primer_forward"),
+                                         ("reverse", "pcr_primer_name_reverse", "pcr_primer_reverse")):
+        if not _empty(new_row.get(seq_col, "")) or seq_col not in new_row:
+            continue
+        names = [n for n in _split_items(new_row.get(name_col, "")) if not _empty(n) and not n.lower().startswith("other:")]
+        seqs = [_PRIMER_TABLE.get((_primer_name_key(n), direction)) for n in names]
+        if names and all(seqs):
+            new_row[seq_col] = LIST_SEPARATOR.join(dict.fromkeys(seqs))
+            extras[f"{seq_col}__from_name_table"] = "1"
+            for n, s in zip(names, seqs):
+                log.change("projectMetadata", seq_col, "R27_primer_sequence_from_name", n, s)
+
+
+# --- R28 assay_type when the study gives none (2026-12-15, A2m) ---------------
+# a) a target gene means a PCR assay over a marker: metabarcoding.
+# b) else the study's own runs (x_library_strategy from the export, ENA/SRA
+#    library_strategy/library_source, run counts): AMPLICON ->
+#    metabarcoding; WGS/WGA/WCS of METAGENOMIC -> shotgun metagenomics;
+#    RNA-Seq of METATRANSCRIPTOMIC -> metatranscriptomics; WGS of GENOMIC
+#    -> whole genome sequencing. Every kind with at least 10% of the runs
+#    is listed. Other strategies leave it missing.
+LIBRARY_FIELD = "x_library_strategy"
+_LIBRARY_ASSAY = (
+    (re.compile(r"^AMPLICON\b"), "metabarcoding"),
+    (re.compile(r"^(WGS|WGA|WCS|WXS)/METAGENOMIC"), "other: shotgun metagenomics"),
+    (re.compile(r"^(WGS|WGA|WCS)/VIRAL RNA"), "other: shotgun metagenomics"),
+    (re.compile(r"^RNA-SEQ/METATRANSCRIPTOMIC"), "other: metatranscriptomics"),
+    (re.compile(r"^(WGS|WGA|WCS)/GENOMIC"), "other: whole genome sequencing"),
+    (re.compile(r"^RNA-SEQ/TRANSCRIPTOMIC"), "other: transcriptomics"),
+)
+
+
+def fill_assay_type(raw_row: dict[str, str], new_row: dict[str, str], log: Log) -> None:
+    if "assay_type" not in new_row or not _empty(new_row.get("assay_type", "")):
+        return
+    genes = [g for g in _split_items(new_row.get("target_gene", "")) if not _empty(g)]
+    if genes:
+        new_row["assay_type"] = "metabarcoding"
+        log.change("projectMetadata", "assay_type", "R28a_assay_type_from_target_gene", "(empty)", "metabarcoding")
+        return
+    parts = []
+    for item in _split_items(raw_row.get(LIBRARY_FIELD, "")):
+        m = re.match(r"^(.*?)\s*\((\d+)\)$", item)
+        if m:
+            parts.append((m.group(1).strip().upper(), int(m.group(2))))
+    total = sum(n for _, n in parts)
+    kinds: list[str] = []
+    for strategy, n in parts:
+        if total and n / total < 0.1:
+            continue
+        for pattern, kind in _LIBRARY_ASSAY:
+            if pattern.match(strategy) and kind not in kinds:
+                kinds.append(kind)
+    if kinds:
+        new_row["assay_type"] = LIST_SEPARATOR.join(kinds)
+        log.change("projectMetadata", "assay_type", "R28b_assay_type_from_library_strategy", "(empty)", new_row["assay_type"])
 
 
 # --- R18 durations -> ISO 8601 (fixed format PnYnMnWnDTnHnMnS) ----------------
@@ -916,12 +1189,21 @@ def process_table(
                 for col in dropped + misplaced:
                     if row.get(col):
                         extras[col] = row[col]
+                attrs: dict[str, str] = {}
                 if table == "sampleMetadata":
                     _apply_env_vars(row, log)
+                    attrs = parse_source_unmapped(row.get(SOURCE_UNMAPPED, ""))
+                    fill_from_source_unmapped(row, attrs, log)
                 _split_unit_pairs(table, row, terms, log)
                 new_row = {c: row.get(c, "") for c in out_cols if c in KEEP_EXTRA_COLUMNS}
                 for col in faire_cols:
                     new_row[col] = correct_cell(table, terms[col], row.get(col, ""), log, extras, row)
+                if table == "sampleMetadata":
+                    extras[SAMPLE_KIND] = sample_kind(new_row, attrs)
+                    log.kinds[extras[SAMPLE_KIND]] += 1
+                if table == "projectMetadata":
+                    fill_primer_sequences(new_row, extras, log)
+                    fill_assay_type(row, new_row, log)
                 _fill_mandatory(table, new_row, terms, studies, extras.get("samp_category__sample_label", ""), log)
                 if table == "projectMetadata":
                     studies[new_row.get("internal_study_id", "")] = _assay_flags(new_row)
@@ -978,6 +1260,11 @@ def main() -> None:
         for (table, column, message, value), count in sorted(log.flags.items()):
             writer.writerow([table, column, message, value, count])
     print(f"review_flags.csv: {len(log.flags)} distinct values flagged for review")
+    with (out / "sample_kinds.csv").open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["x_sample_kind", "samples"])
+        writer.writerows(log.kinds.most_common())
+    print("sample kinds:", dict(log.kinds.most_common()))
 
 
 if __name__ == "__main__":
