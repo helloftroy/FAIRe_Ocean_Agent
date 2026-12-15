@@ -94,7 +94,7 @@ _MISSING_ALIASES = {
 # --- R05 units that equal a term's standard unit ------------------------
 _NUM_FWD = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
 _UNIT_PATTERNS = {
-    "degree Celsius": r"(?:°|º|◦|˚|o)?\s*C|℃|degrees?\s*C(?:elsius)?",
+    "degree Celsius": r"(?:°|º|◦|˚|o)?\s*C|℃|degrees?\s*C(?:elsius)?|deg\.?\s*C",
     "basepairs": r"bp|bps|base[\s-]?pairs?",
     "cycles": r"cycles?",
     "meter": r"m|meters?|metres?",
@@ -1299,6 +1299,52 @@ def _correct_envo_cell(table: str, term: Term, value: str, log: Log, extras: dic
     return new_value
 
 
+# --- R34 method keywords / R35 numbers in text (2026-12-15, A2q) --------------
+# R34: lysis method, separation method and filter material written as text
+# ("bead beating (stainless steel beads, TissueLyser II)", "Supor
+# (polyethersulfone) membrane", "AMPure XP purification") -> every FAIRe
+# category whose keywords appear (maps/method_keywords.csv, one row per
+# category with the FAIRe definition it follows). Only after the exact
+# phrase map (R13) found nothing; the original text stays in extras
+# (<column>__original). PVDF/Durapore and named kits with no stated method
+# stay other.
+# R35: a filter diameter written with its unit ("47 mm diameter") -> the
+# number (FAIRe's unit for filter_diameter is mm).
+_METHOD_FILE = Path(__file__).resolve().parent / "maps/method_keywords.csv"
+
+
+def _load_method_keywords() -> dict[str, list[tuple[re.Pattern, str]]]:
+    out: dict[str, list[tuple[re.Pattern, str]]] = collections.defaultdict(list)
+    with _METHOD_FILE.open(newline="") as handle:
+        for r in csv.DictReader(handle):
+            out[r["column"]].append((re.compile(r["pattern"], re.I), r["faire_value"]))
+    return out
+
+
+_METHOD_KEYWORDS = _load_method_keywords()
+_DIAMETER_MM = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*[-‐‑ ]?\s*mm\b[-‐ ]*(?:diameter)?\s*$", re.I)
+
+
+_METHOD_MAX_WORDS = 12  # longer text is a pasted sentence (often PCR or library clean-up): stays other
+_NOT_IN_FAIRE_FILTER = re.compile(r"pvdf|polyvinylidene|durapore", re.I)  # PVDF is not in FAIRe's list
+
+
+def _method_keywords(column: str, item: str) -> list[str]:
+    if len(item.split()) > _METHOD_MAX_WORDS:
+        return []
+    if column == "filter_material" and _NOT_IN_FAIRE_FILTER.search(item):
+        return []
+    return [value for pattern, value in _METHOD_KEYWORDS.get(column, ()) if pattern.search(item)]
+
+
+def _plain_number(column: str, item: str) -> list[str]:
+    if column == "filter_diameter":
+        m = _DIAMETER_MM.match(item)
+        if m:
+            return [m.group(1)]
+    return []
+
+
 def _split_items(value: str) -> list[str]:
     return [p.strip() for p in value.split("|") if p.strip()]
 
@@ -1390,6 +1436,17 @@ def correct_cell(
                 log.flags[(table, term.name, "F03 instrument not in OBI's DNA sequencer list: name kept", item)] += 1
         else:
             new_item, rule = _correct_item(term, item)
+        if rule == "R07_unmapped_other":
+            # R34/R35: method keywords and plain numbers (2026-12-15, A2q)
+            found = _method_keywords(term.name, item) or _plain_number(term.name, item)
+            if found:
+                extras.setdefault(f"{term.name}__original", value)
+                for value_item in found:
+                    log.change(table, term.name, "R34_method_keywords" if not is_number(value_item) else "R35_number_from_text",
+                               item, value_item)
+                    if value_item not in new_items:
+                        new_items.append(value_item)
+                continue
         if rule != "keep":
             log.change(table, term.name, rule, item, new_item)
         if rule == "R07_unmapped_other":

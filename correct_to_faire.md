@@ -798,6 +798,24 @@ chosen from the largest studies with missing broad scale, by title;
 non-marine studies such as rumen, gut or insect projects are left for
 curation to remove), marked in extras (`env_broad_scale__study_curation`).
 
+### R34 / R35: methods written as text (2026-12-15)
+
+R34: nucl_acid_ext_lysis, nucl_acid_ext_sep and filter_material items that
+the exact phrase map (R13) does not match → every FAIRe category whose
+keywords appear (`maps/method_keywords.csv`, one row per category with the
+FAIRe definition it follows: bead beating, TissueLyser, freeze-thaw →
+physical; lysozyme, proteinase K → enzymatic; SDS, phenol-chloroform, CTAB,
+alkaline → chemical; heating → thermal; AMPure, magnetic → magnetic beads;
+spin columns and named column kits → column-based; Supor, PES, Sterivex-GP
+→ polyethersulfone; nitrocellulose, MCE → cellulose ester; polycarbonate →
+track etched polycarbonate). Only items of at most 12 words (longer text is
+pasted method prose, often about PCR or library clean-up); PVDF/Durapore and
+bare "Sterivex" (GP is PES, GV is PVDF) stay other. Original in extras.
+R35: filter_diameter "47 mm diameter" → 47. R13 additions: storage
+temperature "room temperature" → ambient temperature, "liquid nitrogen" →
+-196, "deg C" read as °C; one spelling each for DNA/RNA Shield and
+RNAlater (still `other:`: not in FAIRe's samp_store_sol list).
+
 ### R03 additions (2026-12-15)
 
 `not found` (our extraction's "the paper does not say"), `na`, `n/a`,

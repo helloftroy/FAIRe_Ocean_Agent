@@ -1,0 +1,17 @@
+column,pattern,faire_value,note
+nucl_acid_ext_lysis,bead|beating|tissuelyser|tissue lyser|homogeni[sz]|grind|ground in|mortar|pestle|sonicat|freeze.?thaw|freez\w* and thaw|vortex\w* with|mechanical|french press|fastprep|precellys|bullet blender|liquid nitrogen,physical,"FAIRe: physical = bead mills, homogenizers, sonicators, freeze-thaw"
+nucl_acid_ext_lysis,lysozyme|proteinase|protease|enzym|metapolyzyme|lysostaphin|mutanolysin|achromopeptidase|lyticase|zymolyase|chitinase|rnase,enzymatic,FAIRe: enzymatic = lysozyme / proteinase K and similar
+nucl_acid_ext_lysis,\bsds\b|sodium dodecyl|phenol|chloroform|ctab|guanidin|alkaline|\bkoh\b|\bnaoh\b|detergent|triton|sarkosyl|sarcosyl|lysis buffer|lysis solution|chaotrop|\bedta\b|tween,chemical,"FAIRe: chemical = detergents, chaotropes, phenol-chloroform, alkaline lysis"
+nucl_acid_ext_lysis,"\bheat|\bboil|thermal|incubat\w* at \d{2,3} ?°?c|\d{2,3} ?°c|65 ?c|95 ?c|hot ",thermal,FAIRe: thermal = heating
+nucl_acid_ext_lysis,osmotic,osmotic,FAIRe: osmotic
+nucl_acid_ext_sep,phenol|chloroform|isoamyl,phenol chloroform,phenol-chloroform extraction
+nucl_acid_ext_sep,ampure|magnetic|beads?\b(?!.*beat)|spri|kingfisher|maxwell|chemagic|magmax|biosprint,magnetic beads,bead-based (magnetic) purification
+nucl_acid_ext_sep,column|spin|silica membrane|dneasy|qiaamp|powersoil|powerwater|powermax|qiacube|minelute|zymo.?spin|nucleospin|purelink,column-based,spin column / silica column kits
+nucl_acid_ext_sep,precipitat|isopropanol|ethanol wash|peg ?8000|polyethylene glycol,precipitation,alcohol or PEG precipitation
+nucl_acid_ext_sep,centrifug,centrifugation,centrifugation
+nucl_acid_ext_sep,gel electrophoresis|gel extraction|gel purif,gel electrophoresis,gel-based separation
+filter_material,supor|polyethersulfone|\bpes\b|sterivex.?gp,polyethersulfone,Supor and Sterivex-GP filters are polyethersulfone (PES); bare Sterivex is ambiguous (GV is PVDF)
+filter_material,nitrocellulose|mixed cellulose|\bmce\b|cellulose ester|cellulose acetate|cellulose nitrate,cellulose ester,cellulose esters
+filter_material,polycarbonate|nuclepore|isopore|track.?etch,track etched polycarbonate,polycarbonate membranes are track-etched
+filter_material,glass ?fib(er|re)|\bgf/?[a-f]\b|gff|gf-f,glass fiber,glass fibre filters
+filter_material,nylon,nylon,nylon

@@ -26,3 +26,7 @@ filter_material,(acid hardened )?cellulose( filter paper| filters?| membranes?)?
 filter_material,(\d+(\.\d+)? ?(μm|µm|um) )?(\d+ ?(μm|µm|um) mesh )?nylon( membranes?)?( filters?)?,nylon,R13_filter_material,stated nylon
 filter_material,(\d+(\.\d+)? ?(μm|µm|um) )?(black |white )?polycarbonate( track etched)?( membranes?)?( filters?)?|(\d+(\.\d+)? ?(μm|µm|um) )?polycarbonate (cyclopore|nuclepore|isopore)( membranes?)?( filters?)?,track etched polycarbonate,R13b_polycarbonate_is_track_etched,inference: membrane polycarbonate filters are track-etched; reject this rule id if not accepted
 filter_material,(\d+(\.\d+)? ?(μm|µm|um) )?(isopore|nuclepore|cyclopore)( \(\w+ \d+\))?( membranes?)?( filters?)?( \(millipore\))?,track etched polycarbonate,R13b_polycarbonate_is_track_etched,inference from brand: Isopore / Nuclepore / Cyclopore are track-etched polycarbonate
+samp_store_temp,room temperature|ambient( temperature)?|rt,ambient temperature,R13_store_temp,room temperature is FAIRe's ambient temperature
+samp_store_temp,(in |on )?liquid nitrogen,-196,R13_store_temp,liquid nitrogen boils at -196 °C
+samp_store_sol,dna ?/ ?rna ?shield( \(zymo\w*\))?|rna ?/ ?dna shield( \(zymo\w*\))?|zymo dna ?/ ?rna shield,other: DNA/RNA Shield,R13_store_sol,one spelling (not in FAIRe's list: stays other)
+samp_store_sol,rna ?later( solution| buffer)?( \(\w+\))?,other: RNAlater,R13_store_sol,one spelling (not in FAIRe's list: stays other)

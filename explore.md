@@ -2247,6 +2247,72 @@ the biome class 231,451; outside it 6,725 (sediment 963, hot spring 635,
 surface water 564, wetland ecosystem 537, environmental material 441 ...);
 other 57,654 (incl. the 43,153 other: kind); missing 344,388.
 
+### A2q. Non-marine studies out before mapping; method fields (2026-12-15)
+
+**User decisions:** remove obvious non-marine studies now (no time on
+their metadata; large ones take hours to map), making sure no sample is
+left linked to the wrong study; never spend time on medical or clearly
+non-water studies again.
+
+**Drop list** (curation/drop_studies_2026-12-15.csv, 97 studies, each with
+its reason). Read by hand: the top 400 never-mapped studies by fact count
+(58% of their facts), a keyword screen of all 5,725 (127 flagged with no
+water word), and the largest studies from the A2p gap tables. Dropped:
+crops and trees (Phaseolus, Brassica, Quercus, Carya, Panicum, banana,
+Cornus, Picea, wheatgrass, Citrus, rice), clinical and food surveillance
+(MalariaGEN, Mycobacterium abscessus, PulseNet Vibrio, GenomeTrakr FSIS,
+E. coli MLST, KPC Enterobacter, C. difficile, GRDI-AMR2), human (skin,
+cervico-vaginal, feces, undernutrition model, dental calculus), farm and
+lab animals (bovine milk, rumen, feedlot, manure, mice), insects (1KITE x7,
+ants, tick virome, silkworm), birds (great tit, B10K), soil, permafrost,
+air, wastewater and bioreactors, fractured-shale fluids, acid mine
+drainage, drinking water, terrestrial hot spring, plant-root and
+mycorrhizal fungi (incl. the Rhizotypes GOLD hub), kefir and probiotics.
+Kept: marine animal hosts (fish guts, corals, dolphins, turtles,
+oysters), freshwater studies, mixed programmes (Australian Microbiome) and
+anything unclear.
+scripts/drop_studies.py (dry run by default): not_relevant, waiting tasks
+cancelled, and every sample also linked to a kept study moved off the
+dropped one with relink_samples.apply_plan (re-homed to a kept study if
+the dropped one was home; link removed; facts, runs, relationships moved;
+curation_exclusions rehomed/unlinked, so discovery never links it back).
+Samples linked only to dropped studies stay (never exported). Tested on
+the relink test database: 3 shared samples re-homed with their facts, the
+unshared one left. Code: handle_map_faire returns at once for a
+not_relevant study (test_map_faire_skips_not_relevant.py); remap_all.py and
+map_unmapped_2026-12-15.sh skip not_relevant studies, so a dropped study is
+not mapped through a linked component either. Db step
+drop_nonmarine_studies_2026-12-15.sh runs before map_unmapped (name order).
+
+**PI questions: why storage duration, storage solution, lysis and volume
+are mostly "reported, not standard" (relink export, sample rows).**
+- samp_store_dur: value 1,510, other 61,425, missing 597,837. FAIRe wants
+  an ISO 8601 duration (P4W, PT48H); papers write "until DNA extraction"
+  (18,727), "until nucleic acid extraction" (11,729), "until further
+  processing" (5,503) ... These say when storage ended, not how long it
+  lasted, so they stay other: the honest answer is that papers rarely give
+  a duration. Real durations are converted (R18: 1,502 cells).
+- samp_store_sol: FAIRe's list is only ethanol, sodium acetate, longmire,
+  lysis buffer, none. RNAlater (10,490), DNA/RNA Shield (~2,700 in several
+  spellings), glycerol/TE buffers, formalin, PBS are not in it, so they are
+  correctly "other: ..."; spellings now unified.
+- nucl_acid_ext_lysis: FAIRe wants the lysis type (physical, chemical,
+  enzymatic, thermal, osmotic); papers give the method ("bead beating
+  (TissueLyser II)", "phenol chloroform", "lysozyme; proteinase K and SDS").
+  Fixed with R34: value 8,071 -> 50,133, other 47,076 -> 5,014.
+- samp_vol_we_dna_ext: value 86,562, other 31,282: the other cells are
+  several values in one cell ("20 mg | 5 g"), approximate or bounded
+  values (">=10 g", "approximately 5 g") or a different unit from the unit
+  column (6,936 single "N unit" values whose unit column disagrees, e.g.
+  "1 L" with unit µL): not converted without guessing.
+Other wins (test run): nucl_acid_ext_sep 76,203 -> 83,624; filter_material
+33,049 -> 47,130 (Supor and Sterivex-GP = PES; PVDF not in FAIRe's list);
+filter_diameter 9,189 -> 14,774; samp_store_temp 122,139 -> 126,409.
+Not fixable deterministically: pool_dna_num (34,666 other, all pasted
+method sentences: the extraction put prose in an integer field),
+concentration (22,956 other: mass per reaction, ranges, "≤2 ng/µl"),
+samp_size (9,718: "10 L of water"-style text with mixed units).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

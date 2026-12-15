@@ -198,3 +198,23 @@ def test_study_curation_fills_empty_broad_scale():
     ctf.fix_broad_scale(row, "environmental", extras, log)
     assert row["env_broad_scale"] == "marine pelagic biome [ENVO:01000023]"
     assert extras["env_broad_scale__study_curation"] == "STUDY-ae45ac2b0e06474b80e0"
+
+
+@pytest.mark.parametrize("column,item,want", [
+    ("nucl_acid_ext_lysis", "bead beating (stainless steel beads, TissueLyser II)", ["physical"]),
+    ("nucl_acid_ext_lysis", "lysozyme; Proteinase K and SDS", ["enzymatic", "chemical"]),
+    ("nucl_acid_ext_lysis", "65 C incubation; mechanical lysis at 6,000 rpm", ["physical", "thermal"]),
+    ("nucl_acid_ext_lysis", "single-cell whole genome amplification", []),
+    ("nucl_acid_ext_sep", "AMPure XP purification", ["magnetic beads"]),
+    ("nucl_acid_ext_sep", "The PCR product was mixed with clean-up buffer and beads then washed twice in ethanol and eluted", []),
+    ("filter_material", "Supor (polyethersulfone) membrane", ["polyethersulfone"]),
+    ("filter_material", "PVDF (Sterivex)", []),
+    ("filter_material", "Sterivex", []),
+])
+def test_method_keywords(column, item, want):
+    assert ctf._method_keywords(column, item) == want
+
+
+def test_filter_diameter_number():
+    assert ctf._plain_number("filter_diameter", "47-mm diameter") == ["47"]
+    assert ctf._plain_number("filter_diameter", "25 mm diameter | 47 mm") == []
