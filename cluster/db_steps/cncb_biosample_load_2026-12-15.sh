@@ -14,9 +14,6 @@ DB_FILE="${FAIR_OCEAN_DATABASE_URL#sqlite:///}"
 [ -s "${PAGES}" ] || { echo "no ${PAGES}: run cluster/run_cncb_biosample_fetch.sbatch first" >&2; exit 2; }
 START=$(date -u +"%Y-%m-%d %H:%M:%S")
 
-echo "=== dry run ($(date)) ==="
-python scripts/cncb_biosample_attributes.py load --pages "${PAGES}" --studies-out "${OUT}/affected_studies_dryrun.txt"
-echo "=== apply ($(date)) ==="
 python scripts/cncb_biosample_attributes.py load --pages "${PAGES}" --studies-out "${OUT}/affected_studies.txt" --apply
 
 echo "=== queue re-mapping ($(date)) ==="

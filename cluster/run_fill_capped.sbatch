@@ -37,7 +37,6 @@ if [ "${applied}" = "0" ]; then
   echo "Curation has not been applied (curation_exclusions is empty): run run_curation.sbatch with CURATION_APPLY=1 first." >&2
   exit 3
 fi
-python scripts/fill_capped_projects.py --dry-run
 python scripts/fill_capped_projects.py ${FILL_ARGS:-}
 echo "Job finished: $(date)"
 echo "Next: run_remap.sbatch (morrill)."

@@ -12,8 +12,5 @@
 set -euo pipefail
 OUT=data/audits/drop_studies_2026-12-16
 DB_FILE="${FAIR_OCEAN_DATABASE_URL#sqlite:///}"
-echo "=== dry run ($(date)) ==="
-python scripts/drop_studies.py --db "${DB_FILE}" --studies curation/drop_studies_2026-12-16.csv --out "${OUT}/dryrun"
-echo "=== apply ($(date)) ==="
 python scripts/drop_studies.py --db "${DB_FILE}" --studies curation/drop_studies_2026-12-16.csv --out "${OUT}" --apply --run-label drop-studies-2026-12-16
 echo "drop studies done: $(date)"
