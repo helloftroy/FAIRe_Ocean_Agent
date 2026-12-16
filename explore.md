@@ -2313,6 +2313,31 @@ method sentences: the extraction put prose in an integer field),
 concentration (22,956 other: mass per reaction, ranges, "≤2 ng/µl"),
 samp_size (9,718: "10 L of water"-style text with mixed units).
 
+**2026-12-16 status.** CNCB fetch (job finished Dec 16 09:28, ~18 h):
+34,024 pages status 200 (33,954 with attributes; sample types:
+metagenome/environmental 15,486, MIMS environmental 12,659, none 4,441,
+model organism or animal 2,758, microbe 1,169, plant 981, clinical or
+host-associated pathogen 584, food/other pathogen 174, virus 103, human 40);
+failed 4,371 (429 rate limit 3,264, 503 1,096, connection 11). The fetch
+treated failed pages as done and did not retry a 429: fixed (resume skips
+only status 200; 429/5xx wait Retry-After or 30 s x attempt, up to 6
+tries; tested). Re-submit run_cncb_biosample_fetch.sbatch for the ~4,400
+left, then queue the load step again (idempotent).
+MG-RAST: the load step ran (done/mgrast_load_2026-12-09.sh) but no MG-RAST
+study is in the relink export: MG-RAST-only studies have no discovery task,
+so no settle check and no MAP_FAIRE. In the field-gaps sample, 51 of 3,000
+sample-less rows carry mgrast_enrichment_join facts (~3,800 samples, the
+3,791 loaded). map_unmapped_2026-12-15.sh maps them (facts, no MAP_FAIRE,
+no discovery in flight).
+Sample cap: MAX_SAMPLES_PER_PROJECT is 300 (sources/ncbi.py), not 200.
+fill_capped_projects.py ran once (Nov, after curation) for the kept
+projects; studies discovered since are capped again with no automatic
+fill. Of 3,000 sample-less rows, 2,637 have BioSample facts (only mapping
+missing) and 312 have none (past-cap candidates, ~23,000 if representative).
+Re-run the fill (dry run first; it skips not_relevant studies, merged
+studies, curated-out projects and non-marine samples) after the mapped
+export shows which marine projects are still short.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

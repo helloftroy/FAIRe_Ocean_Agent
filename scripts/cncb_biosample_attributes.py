@@ -100,9 +100,12 @@ def cmd_fetch(args) -> None:
     if out.exists():
         for line in out.open():
             try:
-                done.add(json.loads(line)["accession"])
-            except (ValueError, KeyError):
-                pass
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            # only a page that came back is done; 429/503/errors are fetched again
+            if rec.get("status") == 200:
+                done.add(rec["accession"])
     c = sqlite3.connect(f"file:{args.db}?mode=ro&immutable=1", uri=True)
     todo = [a for (a,) in c.execute("select distinct external_identifier from entities where entity_level = 'sample' "
                                     "and external_identifier like 'SAMC%' order by 1") if a not in done]
@@ -111,10 +114,15 @@ def cmd_fetch(args) -> None:
     with out.open("a") as fh:
         for i, acc in enumerate(todo, 1):
             rec = {"accession": acc}
-            for attempt in range(4):
+            for attempt in range(6):
                 try:
                     r = client.get(BASE + acc)
                     rec["status"] = r.status_code
+                    if r.status_code in (429, 500, 502, 503, 504):
+                        # rate limit or server busy: wait (Retry-After if given) and try again
+                        wait = r.headers.get("Retry-After", "")
+                        time.sleep(int(wait) if wait.isdigit() else 30 * (attempt + 1))
+                        continue
                     if r.status_code == 200:
                         parsed = parse_page(r.text)
                         if "sample_type" not in parsed and "样本" in r.text:
