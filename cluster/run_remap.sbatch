@@ -31,7 +31,7 @@ source cluster/env_activate.sh
 export FAIR_OCEAN_DATABASE_URL="${FAIR_OCEAN_DATABASE_URL:-sqlite:///$(pwd)/data/fair_ocean.db}"
 echo "Job started: $(date)  db: ${FAIR_OCEAN_DATABASE_URL}"
 
-if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(discovery|discovery_parallel)$"; then
+if squeue -u "$USER" -h -t RUNNING -o "%j" | grep -qE "^faire_(discovery|discovery_parallel)$"; then
   echo "A discovery job is running: stop it first (components cannot be settled while it runs)." >&2
   exit 3
 fi

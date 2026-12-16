@@ -42,7 +42,7 @@ if [ "${DB_FILE}" != "$(pwd)/data/fair_ocean.db" ]; then
   export FAIR_OCEAN_SQLITE_IMMUTABLE=1
 fi
 if [ "${DB_FILE}" = "$(pwd)/data/fair_ocean.db" ] && \
-   squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped)$"; then
+   squeue -u "$USER" -h -t RUNNING -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped)$"; then
   echo "A job that writes the database is still running: export after it finishes." >&2
   exit 3
 fi

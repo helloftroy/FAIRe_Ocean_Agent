@@ -31,7 +31,7 @@ export FAIR_OCEAN_PRIMER_CORPUS_CACHE=1
 LIVE_DB="$(pwd)/data/fair_ocean.db"
 DB_FILE="${DB_FILE:-${LIVE_DB}}"
 export FAIR_OCEAN_DATABASE_URL="sqlite:///${DB_FILE}"
-if [ "${DB_FILE}" = "${LIVE_DB}" ] && squeue -u "$USER" -h -o "%j" | grep -qE "^faire_remap$"; then
+if [ "${DB_FILE}" = "${LIVE_DB}" ] && squeue -u "$USER" -h -t RUNNING -o "%j" | grep -qE "^faire_remap$"; then
   echo "A remap job is running: profile after it ends." >&2
   exit 3
 fi

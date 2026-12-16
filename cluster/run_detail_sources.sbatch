@@ -21,7 +21,7 @@ mkdir -p logs
 export PYTHONUNBUFFERED=1
 # shellcheck source=/dev/null
 source cluster/env_activate.sh
-if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|discovery|discovery_parallel)$"; then
+if squeue -u "$USER" -h -t RUNNING -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|discovery|discovery_parallel)$"; then
   echo "A job that writes the database is running: run this after it finishes." >&2
   exit 3
 fi

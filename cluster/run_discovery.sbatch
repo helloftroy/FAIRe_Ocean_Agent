@@ -73,7 +73,7 @@ if [ -n "${NCBI_API_KEY:-}" ]; then
 else
   echo "NCBI_API_KEY: not set (3 requests/s)"
 fi
-if squeue -u "$USER" -h -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|export|load_rerun)$"; then
+if squeue -u "$USER" -h -t RUNNING -o "%j" | grep -qE "^faire_(remap|extraction|curation|fill_capped|export|load_rerun)$"; then
   echo "Another job that writes the database is running: start discovery after it finishes." >&2
   exit 3
 fi
