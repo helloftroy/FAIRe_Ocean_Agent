@@ -416,6 +416,12 @@ def worker_command(
         0,
         help="Print completed / left after every Nth completed task (counter for this run only). 0 = off.",
     ),
+    skip_task_type: list[str] = typer.Option(
+        None,
+        "--skip-task-type",
+        help="Never claim this task type (repeatable). The discovery job on the internet node "
+        "skips MAP_FAIRE, which a CPU job (cluster/run_offline_steps.sbatch) runs instead.",
+    ),
 ) -> None:
     if task_type and no_llm:
         console.print("[red]--task-type and --no-llm are mutually exclusive -- pick one.[/red]")
@@ -436,6 +442,15 @@ def worker_command(
     # tasks already queued stay pending, they just are not claimed. An
     # explicit --task-type DISCOVER_CITING_STUDIES still wins, so one
     # deliberate pass stays possible without flipping the switch.
+    if skip_task_type:
+        try:
+            skipped = {TaskType(t) for t in skip_task_type}
+        except ValueError as exc:
+            console.print(f"[red]{exc}[/red]")
+            raise typer.Exit(1)
+        task_types = [t for t in (task_types or list(TaskType)) if t not in skipped]
+        console.print("Not claiming: " + ", ".join(sorted(t.value for t in skipped)))
+
     if not load_config().discovery.citation_expansion_enabled and not task_type:
         task_types = [t for t in (task_types or list(TaskType)) if t is not TaskType.DISCOVER_CITING_STUDIES]
         console.print("Citation expansion is paused -- not claiming DISCOVER_CITING_STUDIES tasks.")

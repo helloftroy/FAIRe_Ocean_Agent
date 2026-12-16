@@ -2376,6 +2376,22 @@ Prochlorococcus, beach meiofauna, fish parasite, tadpoles, one unclear).
 2,288 no-evidence studies with neutral titles (41,872 samples) left for
 now. Db step drop_nonmarine_studies_2026-12-16.sh (same tested script).
 
+**CPU work off the service node (2026-12-16).** The discovery job (service
+= DTN, 16 GB, 4 CPUs) ran the MAP_FAIRE drain inside its snapshot step
+without the 2026-12-02 speed fixes (16 GB SQLite cache, primer library
+built once), which only run_remap.sbatch (morrill, 64 GB) set: likely why
+the last snapshot step took over a day. Lustre locks are per node, so the
+two jobs can never overlap. New: worker --skip-task-type (repeatable);
+run_discovery.sbatch skips MAP_FAIRE by default (DISCOVERY_SKIP_TYPES=""
+to undo) and takes STEPS_ONLY=1 (internet db steps, then exit, no
+successor); cluster/run_offline_steps.sbatch (morrill, 64 GB, cache and
+primer fixes; job name faire_remap so discovery refuses beside it, and it
+refuses beside a running discovery) runs data/db_steps/offline_pending/,
+drains MAP_FAIRE, copies a snapshot (SNAPSHOT_LABEL) and restarts
+discovery (RESTART_DISCOVERY=1, CHAIN_INDEX=2). Dry runs removed from the
+drop, CNCB load and cap-fill steps (user decision: backups and the
+snapshot audit are the check).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

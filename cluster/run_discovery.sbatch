@@ -171,6 +171,18 @@ for step in data/db_steps/pending/*.sh; do
     mv "${step}" data/db_steps/failed/ && echo "db step ${name}: FAILED -- see its log"
   fi
 done
+# STEPS_ONLY=1 (2026-12-16): run the queued internet steps (cap fill, CNCB
+# load ...) and stop, with no discovery worker and no successor; chain the
+# CPU job after it: sbatch --dependency=afterok:<this job> run_offline_steps.sbatch
+if [ "${STEPS_ONLY:-0}" = "1" ]; then
+  echo "STEPS_ONLY=1: db steps done, not starting the worker ($(date))"
+  exit 0
+fi
+# MAP_FAIRE is CPU work: it waits for cluster/run_offline_steps.sbatch on a
+# morrill node (64 GB, large SQLite cache), not this service (DTN) node.
+# DISCOVERY_SKIP_TYPES="" claims everything again.
+SKIP_ARGS=()
+for t in ${DISCOVERY_SKIP_TYPES-MAP_FAIRE}; do SKIP_ARGS+=(--skip-task-type "$t"); done
 # Worker with restart (2026-12-10). Found live: job 96526 ended after
 # 8.8 h with exit 1 -- one task hung past TASK_TIME_LIMIT and the worker's
 # hard backstop (faulthandler) dumped the stack to the .err log and ended
@@ -183,7 +195,7 @@ run_worker() {
   while true; do
     started=$(date +%s)
     rc=0
-    python -m fair_ocean_agent.cli worker --until-empty --no-llm \
+    python -m fair_ocean_agent.cli worker --until-empty --no-llm ${SKIP_ARGS[@]+"${SKIP_ARGS[@]}"} \
       ${TASK_TIME_LIMIT:+--task-time-limit-seconds ${TASK_TIME_LIMIT}} \
       --progress-every "${PROGRESS_EVERY:-5}" || rc=$?
     [ "${rc}" -eq 0 ] && return 0
