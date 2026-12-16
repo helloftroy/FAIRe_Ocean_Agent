@@ -2338,6 +2338,44 @@ Re-run the fill (dry run first; it skips not_relevant studies, merged
 studies, curated-out projects and non-marine samples) after the mapped
 export shows which marine projects are still short.
 
+### A2r. Screen of every study still costing time; second drop list (2026-12-16)
+
+User: make sure effort goes only to marine/freshwater: MG-RAST, CNCB and
+the discovery tail may hold large medical studies; the 97-study list only
+covered never-mapped studies with exported samples. scripts/explore/
+screen_studies.py on the relink snapshot (+ CNCB pages): every non-merged,
+not-yet-not_relevant study waiting for discovery, in the mapping backlog,
+with CNCB/MG-RAST data, or with >= 300 samples: 14,284 studies, 564,172
+home samples (6,579 waiting for discovery, 9,586 unmapped, 1,706
+CNCB/MG-RAST). Samples classified with marine_audit.categorize (organism,
+else host, else isolation source; CNCB sample type).
+| Samples say | Studies | Samples |
+|---|---|---|
+| mostly marine/freshwater (>= 50%) | 5,595 | 385,090 |
+| mixed (10-50%) | 62 | 13,059 |
+| non-marine (< 10%) | 696 | 59,593 |
+| no classified samples (mostly waiting for discovery) | 7,931 | 106,430 |
+The categories alone mislead: "Charting the complexity of the marine
+microbiome through single cell genomics" (12,715) came out medical,
+seagrass studies terrestrial ("plant metagenome"), fish guts other_host.
+Decisions (curation/drop_studies_2026-12-16.csv, 707 studies, 23,502
+samples, each with its reason; the 12-15 list's studies left out):
+A) non-marine samples, dominant medical/terrestrial/engineered, no water
+word in title or description: 291, minus 32 kept by hand (Linnaeus
+Microbial Observatory, Spartina, Thalassia, Posidonia, halophytes,
+mangrove genomes, Saccharina, Ulva, Gracilaria, Nitzschia, penguin/skua,
+seagull and shorebird feces, crab shell disease, Kogia oral, bluefin tuna,
+puffer virus, manganese nodules, microbialites, Vibrio parahaemolyticus
+genomes, a few unclear). B) 44 picked by hand from the 405 with a
+marine-sounding title or other_host samples (human, mouse, farm animals,
+land plants, soils, ticks, beetles, clinical isolates, lab models; fish,
+shellfish, coral, seagrass and marine-mammal studies kept). C) no sample
+evidence: 463 titles with a non-marine word and no water word, minus 7
+kept (salmon gill infection, Penaeus intestines, Alteromonas/
+Prochlorococcus, beach meiofauna, fish parasite, tadpoles, one unclear).
+2,288 no-evidence studies with neutral titles (41,872 samples) left for
+now. Db step drop_nonmarine_studies_2026-12-16.sh (same tested script).
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
