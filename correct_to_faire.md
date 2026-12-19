@@ -816,6 +816,22 @@ temperature "room temperature" → ambient temperature, "liquid nitrogen" →
 -196, "deg C" read as °C; one spelling each for DNA/RNA Shield and
 RNAlater (still `other:`: not in FAIRe's samp_store_sol list).
 
+### R36: bare "16S rRNA" (2026-12-19)
+
+target_gene "16S rRNA" (also "16S rRNA gene", "bacterial/prokaryotic/
+archaeal 16S ...") stays `other:` under R13, since FAIRe splits 16S into
+SSU prokaryote and LSU mitochondria, and so got no R29 taxa default. R36
+makes it "16S rRNA (SSU prokaryote)" when the study confirms it: a
+V1-V9 region in target_subfragment, a prokaryote primer position in a
+primer name (21, 27, 28, 338, 341, 357, 515, 518, 519, 533, 563, 784,
+785, 799, 806, 907, 926, 956, 968, 1046, 1061, 1391, 1492; Bakt_,
+S-D-Bact, S-D-Arch), or the word bacterial/prokaryotic/archaeal. Never
+when the study also targets COI, 12S, CytB or mitochondrial 16S, or a
+primer name reads as an animal one (fish, 16Sar/16Sbr, Ac16S, vert ...).
+Original in extras (target_gene__bare_16s_resolved). Mapped export
+2026-12-19: 755 studies, 59,878 samples; 257 bare-16S studies with no
+primer or region stay `other:`.
+
 ### R03 additions (2026-12-15)
 
 `not found` (our extraction's "the paper does not say"), `na`, `n/a`,
@@ -833,6 +849,11 @@ technology, completeness score, CNCB sample type ...) and host_species when
 it is a binomial name. `sample_kinds.csv` has the counts, and fill_summary.py
 splits missing cells by kind (`missing_kind_<kind>`), so figures and the
 website can show why a field is missing.
+2026-12-19: MAG also from NCBI's MIMAG spellings (completeness_estimated,
+contamination_estimated) and from values: derived-from "... is a
+metagenomic assembly obtained from ..." or subsrc_note "Genome binned
+from ...". In the mapped export about 25,600 samples labelled
+environmental were MAGs (JGI assemblies, Parks et al. 2017, GROWdb ...).
 
 ### F01: plausibility flags (values not changed)
 

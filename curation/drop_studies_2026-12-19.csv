@@ -1,0 +1,103 @@
+study_id,title,reason
+STUDY-37f97f8e950a,De novo sequencing and analysis for CGMCC strains in GCM 10K project,"GCM 10K type-strain catalogue (CGMCC), culture collection strains from all environments"
+STUDY-76493afe03fd,De novo sequencing and analysis for KCTC strains in GCM 10K project,GCM 10K type-strain catalogue (KCTC)
+STUDY-c69a36a7a86b4c70bd6b,French Guiana forest soil metagenomic sequencing study,GOLD hub: French Guiana forest soil label
+STUDY-926ea52954ba45d59e1e,DNA metabarcoding of ACG Malaise trap samples,ACG Malaise trap insects (terrestrial)
+STUDY-50fd32b2c1e3,Salt-responsive gut commensal modulates TH17 axis and disease,GOLD hub: EMP500 / TH17 gut commensal label
+STUDY-6b52bf7c6899483984ee,Single-cell analysis uncovers convergence of cell identities during axolotl limb regeneration,axolotl limb regeneration single-cell
+STUDY-b6ac54455d6c40529d16,Recombination Suppression is Unlikely to Contribute to Speciation in Sympatric Heliconius Butterflies,Heliconius butterflies
+STUDY-7c9aa13d33314a2fb948,Genotyping-by-sequencing data of 930 T. aestivum elite lines and IPK accessions.,wheat genotyping
+STUDY-61f5d3bd00bd40acbfc4,Whole genome sequencing of experimentally evolved Columbicola columbae,Columbicola lice experimental evolution
+STUDY-504a57710a18,Ensifer meliloti PacBio Sequencing,Ensifer meliloti lab strain / simulated communities
+STUDY-eb29e8a6e06b4acbb37c,Camellia sinensis Raw sequence reads,Camellia sinensis (tea plant)
+STUDY-abdf03f48c2b,Microbiome of honey bees from Puerto Rico,GOLD hub: honey bee label
+STUDY-d30760dd4fd14a208699,Origin and diversification of the polyploid and clonally propagated greater yam (Dioscorea alata L.),greater yam genomics
+STUDY-bd5479e6e325492c98c6,Sciurus carolinensis ddRAD sequencing,grey squirrel ddRAD
+STUDY-547464848736447894cb,Lemur population genomics and phylogeography in eastern Madagascar,lemur population genomics
+STUDY-f52316b7c62e,"Late Jomon male and female genome sequences from the Funadomari site in Hokkaido, Japan",GOLD hub: human lung / Jomon human genomes label
+STUDY-6c38e5514f35,Genomic signals of migration and continuity in Britain before the Anglo-Saxons,GOLD hub: human remains / Anglo-Saxon genomes label
+STUDY-3661dcb00adc4cd69360,Whole genome sequencing and assembly of 418 species from the family Boletaceae Raw sequence reads,Boletaceae mushroom genomes
+STUDY-89577a0729b74ae18904,Genoyping-by-Sequencing of the interspecific recombinant inbred lines (RIL ) in petunia - Raw sequence reads,petunia genotyping
+STUDY-0045ebc7bf144c38ae12,The difference of genetic diversity and genome size between two ecotypes of Imperata cylindrica in Japan,Imperata grass genomics
+STUDY-79b80de8b4984d49aee7,Microbial diversity of Appalachian salamander skin,Appalachian salamander skin (terrestrial)
+STUDY-a22006a652e4,Influenza A virus Raw sequence reads,influenza A virus / wetland-poultry label
+STUDY-95f6a8ca4b72471eb9e0,"A Community Screening Tool for Neuropsychiatric Symptoms in the Elderly: Integrating Cortisol, Microbiome, and Social Factors with Machine Learning",elderly neuropsychiatric microbiome (medical)
+STUDY-be8a452b0cad483e8c00,Epididymal sperm mRNAs,epididymal sperm mRNA (lab mammal)
+STUDY-047d336e142f484f8fa3,Spatiotemporal trascriptomics of Bacillus subtilis swarming colony,Bacillus subtilis swarming transcriptomics (lab)
+STUDY-c90933897485,Characterisation of bacterial and viral communities associated with agricultural soils,agricultural soil / oilseed rape roots
+STUDY-e2b41bed6e694037a7e0,Refseq Prokaryotic Genome Annotation Project,RefSeq prokaryotic genome annotation umbrella
+STUDY-12d5ded31994,Co-occurrence analysis of root-associated fungi in roots of oak species reveals the positive association among ectomycorrhizal and non-ectomycorrhizal fungi and the levels of associations among root-associated fungi are different between host species.,oak root fungi / GlobalFungi
+STUDY-a10a91fa5ebe44fe8681,Barbarea vulgaris RAD sequencing,Barbarea vulgaris (plant) RAD
+STUDY-ddeb0207ef814d70ac84,Cotton introgression lines raw sequence reads,cotton introgression lines
+STUDY-8bda760dc8224d2ca8f4,whole genome sequencing of pea,pea genome
+STUDY-921ab68b6255,Bacterial biogeography of pika gastrointestinal tract,pika gastrointestinal tract
+STUDY-fc196252182c,Handley et al. demonstrate that vaccination against SIV infection in Rhesus macaques prevents alterations in the gastrointestinal virome and bacterial microbiome that are typically associated with poor disease outcome.,SIV macaque gut
+STUDY-23319cf0e57047498424,Engelhardia roxburghiana Raw sequence reads,Engelhardia (tree) genomics
+STUDY-966264d84315485ca17c,Cannabis Genomic Sequencing,Cannabis genomics
+STUDY-0cf82aceda9246e2803f,Fusarium pseudograminearum Raw sequence reads,Fusarium crop pathogen
+STUDY-0173a74837eb,GenomeTrakr Project: US Food and Drug Administration,FDA GenomeTrakr foodborne pathogens
+STUDY-756d18ebb31f4b8ca2f5,Pseudomonas [fluorescens] SBW25 Raw sequence reads,Pseudomonas fluorescens SBW25 lab strain
+STUDY-3ee2b714acb4,Clothes microbiome and metabolome study,clothes microbiome
+STUDY-15cda1e73058,Genome Encyclopedia of Spacecraft Associated Microbes,spacecraft-associated microbes
+STUDY-c354727d60d54cb48cb8,Genetic diversity and population structure of black pepper accessions based on next generation SNP markers,black pepper genotyping
+STUDY-b67132c66b17,Meterosideros Flower Microbiota,Metrosideros flower microbiota
+STUDY-37d0ee3f92b940f99f60,Protea phylogeny,Protea phylogeny
+STUDY-a404c3fe2b824684b6c4,Cannabis sativa Raw sequence reads,Cannabis sativa
+STUDY-d36d9221695346bb9b72,Eucalyptus hybrid xylem transcriptomes,Eucalyptus xylem transcriptomes
+STUDY-9376121db9c6,Wildlife-loss and Climate Effects on Kenyan Ticks and Tick-Borne Disease,Kenyan ticks
+STUDY-1bf0ae01370440058305,Yersinia enterocolitica Genus project,Yersinia enterocolitica
+STUDY-d6fd2a464b9c,A plaque on both your houses: Exploring the history of urbanisation and infectious diseases through the study of archaeological dental tartar,ancient plague / urbanisation (human remains)
+STUDY-f11bbe3fa6e5,"Responce of halite microbiomes to rain in Atacama Desert, Chile",Atacama Desert halite
+STUDY-f793358eb92d470495b9,Cicer arietinum Raw sequence reads,chickpea (Cicer)
+STUDY-910ca9079bec,High-throughput sequencing of Bacillus anthracis in France: investigating genome diversity and population structure using whole-genome SNP discovery,Bacillus anthracis France
+STUDY-4019da017af5,Lithobius forficatus Transcriptome or Gene expression,Lithobius centipede transcriptome
+STUDY-37246951e4b842e8ad84,Genomic architecture of color variation in the agamid lizards,agamid lizard genomics
+STUDY-80434daec0a4,Biotic interactions explain seasonal dynamics of the alpine soil microbiome,alpine soil microbiome
+STUDY-259a00d2657b49769fe8,Mycobacteria Raw sequence reads,Mycobacteria
+STUDY-cb6bce9ec1ef4196a5db,Lysiphlebus fabarum Transcriptome or Gene expression,Lysiphlebus wasp transcriptome
+STUDY-ced84f3cf8c1,Bacterial genomes form Atacama Desert of Chile,Atacama Desert bacterial genomes
+STUDY-5d8daa6e3a18,Subspecies in the global human gut microbiome,human gut microbiome subspecies
+STUDY-0432c19528574e0d83ef,Analysis of resistome in diverse bacteria isolated at the human-environment continuum,human-environment resistome isolates
+STUDY-711a61e3e745497fa3b0,Evolution of the European high mountain flora,European high-mountain flora
+STUDY-2fa9e5d00ac54a2ca386,Viruses associated with rodent various species,rodent viruses
+STUDY-03500f0175df,25 species of Quercus subg. Quercus Genome sequencing,Quercus (oak) genomes
+STUDY-7343eb57aa0746768ebe,Freziera phylogenomics: phylogenetic complexity and data artifacts,Freziera (plant) phylogenomics
+STUDY-dcbd485cfbcc485bb08d,Genomics of hybrid speciation in pines,pine hybrid speciation
+STUDY-0ce35828c196418e816b,Rare and common variant discovery by whole-genome sequencing of 101 Thoroughbred racehorses,Thoroughbred racehorses
+STUDY-72b2c5c91aa2,Host and environment govern bee gut microbiota,bee gut microbiota
+STUDY-24580277f61d48c3a520,Ontario Lamp Survey 2019 - Metabarcoding insects in light fixtures,insects in light fixtures
+STUDY-83acaea7899c,Spatial Structuring and Response to Moisture of Soil Viral Communities in Grasslands,soil viruses
+STUDY-7005e08b222f42f28abc,Upper respiratory tract metagenome Raw sequence reads,human upper respiratory tract
+STUDY-5edee2e598a8,Alimentary microbes of winter-form Drosophila suzukii,Drosophila suzukii gut
+STUDY-981b1cfd8628488c9f21,SNP discovery and genetic mapping using Genotyping by Sequencing of Whole Genome genomic DNA from a pea RIL population,pea GBS
+STUDY-4e5f015d40a74299baaf,Cicer arietinum Raw sequence reads,chickpea
+STUDY-15e999748236,soil metagenome Genome sequencing and assembly,soil metagenome
+STUDY-96b7e503456d,,Camellia oleifera
+STUDY-64c0a7a78f6c42e58a43,Raw sequence reads of Arachis hypogaea nodulating and non-nodulating lines,Arachis hypogaea nodules
+STUDY-e6bd9ab75419,,canine metagenome
+STUDY-3e8c57808dde,,Fusarium crop transcriptome
+STUDY-1f788cb31926,,cotton aphids
+STUDY-8ec9bb98b920,,deer grazing soil
+STUDY-7a2cdddcd01a,,deer grazing soil fungi
+STUDY-63b69499b4f6,Human or Rice microbiome Raw sequence reads,human/rice host-removal benchmark
+STUDY-efac88883928,Distinct patterns of metagenomic surveillance and respiratory microbiota between two P1 genotypes of Mycoplasma pneumoniae,human respiratory surveillance
+STUDY-2bd40417ce8a,,feline nasal microbiome
+STUDY-c9de7c1c9821,16S rRNA gene high-throughput sequencing of barley in acid and alkaline soil,barley
+STUDY-624ec0942d48,,human upper respiratory virome
+STUDY-abc904263030436396db,Brown adipose tissue comparison between naked mole-rats and mice,naked mole-rat adipose
+STUDY-91e658e85566,The rumen microbial metagenome associated with high methane production in cattle,cattle rumen
+STUDY-d78142e0549c4f0f8fe5,"Tetraploid Cotton and Diploid Progenitor Survey Sequencing of Genomic DNA, Total RNA and Small RNA",cotton
+STUDY-be831deb96ac48f6b0ee,Bacillus subtilis subsp. subtilis str. SMY Transcriptome or Gene expression,Bacillus subtilis lab strain
+STUDY-d301f24908034ef285cd,The mycovirome of grapevine endophytes,grapevine endophytes
+STUDY-dd13c3b5962d,The Distribution of Microbiomes and Resistomes Across Farm Environments in Conventional and Organic Dairy Herds in Pennsylvania,dairy farm resistome
+STUDY-4848b88c9492,Virome of Australian ticks,tick virome
+STUDY-689303784394,Revealing the virome of Ixodes ricinus ticks from northern Europe,tick virome
+STUDY-5d9b75b8cc1a,,canine nasal virome
+STUDY-7f99d8a62445429d96e4,"Simulated data of human gut, oral, skin and mouse gut, marine and soil Raw sequence reads","simulated human gut, mouse data"
+STUDY-719a58779002,Arabidopsis assembly project,Arabidopsis assembly
+STUDY-eaa053b89b3b,Metagenomic analysis of Pinus pinaster's forest soil in southern Spain,pine forest soil
+STUDY-5cb4c15c71024cda9758,Cicer arietinum Raw sequence reads,chickpea
+STUDY-6953bc81c8a9427382fa,Whole Metagenome Sequencing of soil samples,soil metagenome
+STUDY-86584768dddf4f5fb1ce,soil metagenome Raw sequence reads,soil metagenome
+STUDY-8d139a9a807b4cdebc13,"Switchgrass rhizosphere bacterial communities from Rose Lake, Michigan, USA - RL2 metagenome",switchgrass rhizosphere
+STUDY-ceb4125b80b24c799b03,"Switchgrass rhizosphere bacterial communities from Rose Lake, Michigan, USA - RL3 metagenome",switchgrass rhizosphere

@@ -2392,6 +2392,92 @@ discovery (RESTART_DISCOVERY=1, CHAIN_INDEX=2). Dry runs removed from the
 drop, CNCB load and cap-fill steps (user decision: backups and the
 snapshot audit are the check).
 
+### A2s. Audit of the mapped export (2026-12-19)
+
+Offline job 98569 hit the 48 h limit at 10,150 MAP_FAIRE done; 99798
+released 1 stale claim, mapped the last 136, copied
+data/snapshots/fair_ocean_mapped-2026-12-16.db (61.4 GB) and restarted
+discovery (99805). Export faire_2026-12-mapped_strict
+(mapped_check_2026-12-17.tgz). Aside: a mode=ro&immutable=1 read of the
+live DB during the job said "malformed": immutable ignores the rollback
+journal of a file being written; not damage.
+
+**Totals (relink export → mapped export).** Studies 19,060 → 18,359;
+distinct samples 661,068 → 751,039; library rows 608,662 → 771,385;
+samples with a library 487,667 → 583,482; sample kind "no source
+metadata" about 222,000 → 35,199. Kinds: environmental 518,730,
+host-associated 79,838, organism or tissue 52,247, isolate or strain
+40,970, no source metadata 35,199, single-cell genome 12,760, MAG or bin
+8,741, control 2,554. Of the 804 dropped studies (12-15 + 12-16 lists)
+none is exported and no sample row sits under one; 6,600 of their samples
+are still exported under kept studies (moved, as designed). 24 other
+studies are gone; all merges (their samples exported elsewhere). 125 new
+studies (13,303 samples), largest PRJNA385736 Phaeocystis fronts (5,073).
+
+**Why more samples than libraries.** 177,490 of 661,068 relink samples had
+no library row: assembled-genome BioSamples (MAG, SAG, isolate genomes; no
+reads of their own: GCM 10K 17,030, PRJEB33281 SAGs 12,414, Gulf of Maine
+SAGs 7,518, PRJNA821212 3,635), CNCB SAMC samples (22,360; runs are in GSA,
+we fetch only SRA/ENA runs), the 300-sample/500-run cap (13,003), and
+97,015 in studies where only part of the samples have runs.
+
+**Fill (pct present, relink → mapped).** lat/lon 44.1 → 74.9;
+geo_loc_name 50.6 → 82.0; eventDate 54.0 → 87.0; env_broad_scale 31.8 →
+76.2; env_local_scale 29.7 → 48.9; env_medium 48.3 → 80.1; depth 30.6 →
+46.3 (+73,446 not applicable); assay_type 25.3 → 74.4; platform 41.0 →
+79.5; lib_layout 54.1 → 93.4; lysis standard values 8,082 → 56,935.
+targetTaxonomicAssay 9,219 → 4,906 values: junk ("not found",
+"...metagenome") removed and non-PCR studies left empty; 4,155
+metabarcoding studies (337,047 samples; 3,299 without a publication) have
+no marker. 670 of those wrote bare "16S rRNA": new rule R36
+(correct_to_faire.md) resolves 755 studies / 59,878 samples to SSU
+prokaryote when a V region or prokaryote primer confirms it. Sample kind
+missed MIMAG spellings and "derived from ... metagenomic assembly":
+about 25,600 MAG samples were environmental; fixed (correct_to_faire.md,
+Sample kind). Both take effect at the next export.
+
+**Sample-to-study audit** (sample_project_audit.py, data/audits/
+sample_audit_mapped): own 580,565, foreign 26,040 (relink: 21,241), unchecked
+144,434; 308 studies with a foreign sample, 33 of them new. As before
+mostly multi-project papers whose extra projects are not recorded.
+
+**Title screen** (scripts/explore/export_titles.py: ENA titles for all
+14,532 accessions; data/audits/mapped_check_2026-12-19/). The 12-16 screen
+missed studies that hold no home samples (hubs) and studies already
+mapped. 2,830 studies (187,151 samples) have no aquatic word in the ENA
+title; most are marine with terse titles. Hand review of keyword hits
+(nonmarine_candidates.csv, 298 studies) and the large unscreened ones:
+- Non-marine, dropped: curation/drop_studies_2026-12-19.csv, 102 studies,
+  39,321 sample rows, 35,117 samples leave the export (largest: GCM 10K
+  CGMCC 17,423 type strains, KCTC 1,433; then crop, tree and animal
+  genomics, human and lab-mammal studies, lab strains, soil, clothes,
+  spacecraft, GenomeTrakr). Samples also held by kept studies stay with
+  them (drop_studies.py). Checked: the samples that leave with an aquatic
+  env value are lab controls (sterile water), flower nectar, salamander
+  skin, KCTC seawater type strains. Kept out of the list: STUDY-bdef8e4adf51
+  ("peanut" accession, 393 freshwater sediment samples only here: hub) and
+  STUDY-0e59eefa1e8d (Rifle aquifer groundwater). Db step
+  drop_nonmarine_studies_2026-12-19.sh.
+- JGI GOLD hubs (A2j) are still here: the GOLD study name, the project
+  accession and the samples disagree. STUDY-c284867d8519 is GOLD "Sponge
+  CO2 seep, PNG" with PRJEB19677 (infant NEC faeces) and holds 7,998
+  samples, 7,975 also under the Parks 2017 (PRJNA348753) and 3,087-MAG
+  (PRJNA417962) reanalyses. STUDY-f52316b7c62e (GOLD "Human lung", ENA
+  Jomon genomes) and STUDY-6c38e5514f35 (Anglo-Saxon genomes) both hold
+  the same 382 eulachon fin samples of the Thaleichthys RAD study.
+  STUDY-983180d4a65a (PRJDA42805, B. anthracis) holds 2,057 marine
+  samples, 1,938 also under metaPR2 / PRJDB2125 studies. GOLD study and
+  ENA title share no word for 330 of 1,047 GOLD studies (52,193 sample
+  rows), but many are just different wording. Non-marine hubs are in the
+  drop list; marine-titled hubs need a per-study unlink (not automatic:
+  54,379 sample links sit under a study that is not the sample's own
+  project while the owner also holds it, in 256 studies, and most are
+  legitimate reanalysis papers such as metaPR2 and Arctic picoeukaryotes;
+  stray_links.csv).
+- Flagged 12-16: STUDY-00664113 (UCSD fish microbiome, 1,841 fish gut,
+  mucus and seawater) and STUDY-f1e67864 (151 European water/sediment
+  samples) look right now.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map

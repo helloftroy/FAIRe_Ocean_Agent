@@ -86,6 +86,11 @@ def test_joined_lat_lon():
 @pytest.mark.parametrize("attrs,row,kind", [
     ({}, {"samp_category": "negative control"}, "control"),
     ({"completeness score": "90"}, {}, "MAG or bin"),
+    ({"completeness_estimated": "54.81%", "metagenomic": "TRUE"}, {}, "MAG or bin"),
+    ({"derived-from": "This BioSample is a metagenomic assembly obtained from the BioSample: SAMN09093795",
+      "metagenomic": "1"}, {}, "MAG or bin"),
+    ({"subsrc_note": "Genome binned from sequencing reads"}, {}, "MAG or bin"),
+    ({"derived-from": "SAMN09093795", "metagenomic": "1"}, {}, "environmental"),
     ({"completeness score": "90", "sorting technology": "FACS"}, {}, "single-cell genome"),
     ({"strain": "K12"}, {}, "isolate or strain"),
     ({"strain": "K12", "metagenome_source": "x"}, {}, "environmental"),
@@ -218,3 +223,22 @@ def test_method_keywords(column, item, want):
 def test_filter_diameter_number():
     assert ctf._plain_number("filter_diameter", "47-mm diameter") == ["47"]
     assert ctf._plain_number("filter_diameter", "25 mm diameter | 47 mm") == []
+
+
+@pytest.mark.parametrize("row,gene", [
+    ({"target_gene": "other: 16S rRNA", "target_subfragment": "V4"}, "16S rRNA (SSU prokaryote)"),
+    ({"target_gene": "other: 16S rRNA", "pcr_primer_name_forward": "Bakt_341F"}, "16S rRNA (SSU prokaryote)"),
+    ({"target_gene": "other: 16S rRNA", "pcr_primer_name_forward": "515F-Y"}, "16S rRNA (SSU prokaryote)"),
+    ({"target_gene": "other: 16S rRNA | 18S rRNA (SSU eukaryote)", "target_subfragment": "V4"},
+     "16S rRNA (SSU prokaryote) | 18S rRNA (SSU eukaryote)"),
+    ({"target_gene": "other: bacterial 16S rRNA gene"}, "16S rRNA (SSU prokaryote)"),
+    ({"target_gene": "other: 16S rRNA"}, "other: 16S rRNA"),
+    ({"target_gene": "other: 16S rRNA", "pcr_primer_name_forward": "16Sar"}, "other: 16S rRNA"),
+    ({"target_gene": "other: 16S rRNA", "pcr_primer_name_forward": "Fish16SF", "target_subfragment": "V4"},
+     "other: 16S rRNA"),
+    ({"target_gene": "COI | other: 16S rRNA", "target_subfragment": "V4"}, "COI | other: 16S rRNA"),
+])
+def test_bare_16s(row, gene):
+    row = {"target_subfragment": "", "pcr_primer_name_forward": "", "pcr_primer_name_reverse": "", **row}
+    ctf.fix_bare_16s(row, {}, ctf.Log())
+    assert row["target_gene"] == gene

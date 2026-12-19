@@ -659,7 +659,15 @@ def fill_from_source_unmapped(row: dict[str, str], attrs: dict[str, str], log: L
 # as x_sample_kind for every sample.
 SAMPLE_KIND = "x_sample_kind"
 _MAG_NAMES = ("completeness score", "contamination score", "assembly quality", "binning software", "binning parameters",
-              "completeness software", "metagenome-assembled genome")
+              "completeness software", "metagenome-assembled genome",
+              # NCBI MIMAG spellings (2026-12-19: ~20k MAG samples were
+              # labelled environmental without these).
+              "completeness_estimated", "completeness estimated", "contamination_estimated",
+              "contamination estimated", "completeness_score", "contamination_score")
+# A MAG BioSample also says it in a value: derived-from "... is a metagenomic
+# assembly obtained from ..." (JGI) or subsrc_note "Genome binned from ...".
+_MAG_VALUE = re.compile(r"metagenomic assembly obtained from|genome binned from|binned from (the )?metagenom", re.I)
+_MAG_VALUE_NAMES = ("derived-from", "derived_from", "subsrc_note", "note")
 _SINGLE_CELL_NAMES = ("single cell or viral particle lysis approach", "wga amplification approach", "wga_amp_appr",
                       "sorting technology", "single_cell_lysis_appr")
 _METAGENOME_NAMES = ("metagenome_source", "metagenome-source", "metagenomic source", "metagenomic", "environmental-sample",
@@ -696,7 +704,7 @@ def sample_kind(new_row: dict[str, str], attrs: dict[str, str]) -> str:
     names = set(attrs)
     if names & set(_SINGLE_CELL_NAMES):
         return "single-cell genome"
-    if names & set(_MAG_NAMES):
+    if names & set(_MAG_NAMES) or any(_MAG_VALUE.search(attrs.get(n, "")) for n in _MAG_VALUE_NAMES):
         return "MAG or bin"
     metagenome = bool(names & set(_METAGENOME_NAMES))
     cncb = _cncb_kind(attrs.get("cncb_sample_type", ""))
@@ -783,6 +791,42 @@ _LIBRARY_ASSAY = (
     (re.compile(r"^(WGS|WGA|WCS)/GENOMIC"), "other: whole genome sequencing"),
     (re.compile(r"^RNA-SEQ/TRANSCRIPTOMIC"), "other: transcriptomics"),
 )
+
+
+# --- R36 bare "16S rRNA" -> prokaryote when the study confirms it (2026-12-19) --
+# 670 studies wrote just "16S rRNA", which FAIRe splits into SSU prokaryote
+# and LSU mitochondria, so it stayed "other:" and got no taxa default. It is
+# prokaryote when the target subfragment names a hypervariable region (V1-V9)
+# or the forward/reverse primer is a known prokaryote 16S primer; never when
+# the study also targets an animal marker (COI, 12S, CytB, mitochondrial 16S).
+_BARE_16S = re.compile(r"^other:\s*(bacterial |prokaryotic |archaeal )?16S( rRNA)?( gene)?$", re.I)
+_EXPLICIT_PROK_16S = re.compile(r"^other:\s*(bacterial|prokaryotic|archaeal) 16S", re.I)
+_V_REGION = re.compile(r"\bV[1-9]\b", re.I)
+# E. coli positions of the common prokaryote 16S primers (27F, 341F, 515F,
+# 806R, 1492R ...), as a whole number inside the name; animal 16S primers
+# (16Sar/16Sbr, MiFish, Fish16S, Ac16S, L2513/H2714 ...) never use these.
+_PROK_16S_PRIMER = re.compile(
+    r"(?<!\d)(21|27|28|338|341|357|515|518|519|533|563|784|785|799|806|907|926|956|968|1046|1061|1391|1492)(?!\d)"
+    r"|bakt_|s-d-bact|s-d-arch", re.I)
+_ANIMAL_PRIMER = re.compile(r"fish|12s|16sa|16sb|ac16s|vert|coi|mito|tele|elas|mamm|amph|rept|moll|crust|insect", re.I)
+_ANIMAL_MARKERS = ("COI", "12S rRNA (SSU mitochondria)", "CytB", "16S rRNA (LSU mitochondria)")
+
+
+def fix_bare_16s(new_row: dict[str, str], extras: dict[str, str], log: Log) -> None:
+    genes = _split_items(new_row.get("target_gene", ""))
+    if not any(_BARE_16S.match(g) for g in genes) or any(g in _ANIMAL_MARKERS for g in genes):
+        return
+    primers = " ".join(new_row.get(c, "") for c in ("pcr_primer_name_forward", "pcr_primer_name_reverse"))
+    explicit = any(_EXPLICIT_PROK_16S.match(g) for g in genes)
+    if _ANIMAL_PRIMER.search(primers):
+        return
+    if not (explicit or _V_REGION.search(new_row.get("target_subfragment", "")) or _PROK_16S_PRIMER.search(primers)):
+        return
+    new_genes = list(dict.fromkeys("16S rRNA (SSU prokaryote)" if _BARE_16S.match(g) else g for g in genes))
+    before = new_row["target_gene"]
+    new_row["target_gene"] = LIST_SEPARATOR.join(new_genes)
+    extras["target_gene__bare_16s_resolved"] = before
+    log.change("projectMetadata", "target_gene", "R36_bare_16s_to_prokaryote", before, new_row["target_gene"])
 
 
 def fill_assay_type(raw_row: dict[str, str], new_row: dict[str, str], log: Log) -> None:
@@ -1509,6 +1553,7 @@ def process_table(
                     fix_broad_scale(new_row, extras[SAMPLE_KIND], extras, log)
                 if table == "projectMetadata":
                     fill_primer_sequences(new_row, extras, log)
+                    fix_bare_16s(new_row, extras, log)
                     fill_assay_type(row, new_row, log)
                     fix_target_taxa(new_row, extras, log)
                 _fill_mandatory(table, new_row, terms, studies, extras.get("samp_category__sample_label", ""), log)
