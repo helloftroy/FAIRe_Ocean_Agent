@@ -1,5 +1,5 @@
 #!/bin/bash
-# Take 102 more non-marine studies out (2026-12-19, title screen of the
+# Take 103 more non-marine studies out (2026-12-19, title screen of the
 # mapped export with ENA titles, explore.md A2s): crop and plant genomics,
 # terrestrial animals, human and lab-mammal studies, lab strains, soil,
 # culture-collection catalogues (GCM 10K), and non-marine JGI GOLD hub

@@ -2478,6 +2478,52 @@ title; most are marine with terse titles. Hand review of keyword hits
   mucus and seawater) and STUDY-f1e67864 (151 European water/sediment
   samples) look right now.
 
+### A2t. Hand review of the largest hubs; unlink list (2026-12-19)
+
+User: build the unlink list for the largest GOLD hubs, by hand. Per hub
+(scratch script, output data/audits/mapped_check_2026-12-19/
+hub_review_rows.csv) every sample it holds is put in one class: gold_own
+(GOLD lists the BioSample for the study, matched by GOLD study name in
+gold_sharded.sqlite), project_own (its ENA project is the hub's),
+stray_owner_has_it (the study owning its project also holds it),
+shared_no_owner, alone_foreign, alone_unknown_project. Only the
+stray_owner_has_it class can be unlinked without a sample losing its
+study. A recurring block: about 730 "particulate matter" and 90 saline
+water Tara Oceans samples sit on many unrelated records.
+Reviewed 29 hubs (87 GOLD-sourced studies hold 19,293 stray links; the
+largest non-GOLD ones too). Decisions:
+- Unlink (18 hubs, curation/hub_unlinks_2026-12-19.csv, 23,030 links):
+  GOLD sponge PNG record c284867d8519 (7,923 Parks 2017 / 3,087-MAG
+  samples); 1a54865d2803 coastal microbiome paper (1,317 Tara; its 2,688
+  CalCOFI NCOG links kept); e72e01dfd02a, a duplicate of Fish microbiota
+  101 (STUDY-2e784c75b0d4) under a Malawi-pond accession (2,055); metaPR2
+  database paper 41539d1b6403 (1,927); untitled 983180d4a65a (B. anthracis
+  accession, 1,364), 8b2ea4c901d1 (PRJDB2125, 1,169) and 05ff03e73e31 (no
+  accession, 826); EBI Metagenomics 2017 paper 55a737368fb0 (1,134);
+  dinoflagellate core paper ca41a115771e (926); GOLD Flavobacteriaceae
+  genome da5b0d0ca73a (847); GOLD North Sea / bog-lake d1d118b648de
+  (844); GOLD Tara Polar Circle 32d77cb82530 (833 non-polar); Puerto Rico
+  coral skims ad4f72143289 (584 Gulf of Mexico seawater); GOLD world
+  water/soil record 7a648cd71575 (418 Antarctic); mOTUs paper 4302ccc56ad6
+  (350); BC watersheds cdef8784d2fb (293 Maryland ponds); snail/peanut
+  bdef8e4adf51 (126); Lake Zurich/Amadorio bd4ab1cfad41 (94 Rimov).
+- Kept as legitimate reuse: Red Sea coral atlas (meta-analysis), primer
+  coverage paper (global ocean metagenomes), Diplonemids (Tara V9), Tara
+  Pacific Pocillopora, eDNAbyss projects, Monterey Bay AOA, SCOPE
+  metatranscriptomes, CalCOFI NCOG (3cc322248486), Delmont N-fixers
+  (Tara metagenomes), subseafloor compilation 08922796bbdd.
+- Dropped: a6b5841a4cb9 (GOLD "baked cookie" record / peanut and
+  chickpea SNPs), added to drop_studies_2026-12-19.csv (103 studies).
+- Left for later: samples that only the hub holds (alone_*: e.g. 2,273
+  Rimov samples under bd4ab1cfad41, 2,068 Malawi/fish samples under
+  e72e01dfd02a, 606 under mOTUs) need their own study; unlinking would
+  orphan them.
+scripts/unlink_hub_samples.py applies it (tests/unit/
+test_unlink_hub_samples.py): per link, skips when the hub's paper text
+names the sample or its project, or when no other kept study holds the
+sample; otherwise relink_samples.apply_plan (re-home if the hub was home,
+exclusion records). Db step hub_unlinks_2026-12-19.sh, after the drop step.
+
 ### W2. Program or expedition filter on the website (2026-12-12)
 
 PI request: list the expedition, cruise or sampling program in the map
